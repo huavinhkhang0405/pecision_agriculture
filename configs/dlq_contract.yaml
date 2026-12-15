@@ -1,0 +1,20 @@
+version: '1.0'
+dlq_topic: sensor-telemetry-dlq
+retention: 30 days
+error_codes:
+  MALFORMED_JSON: Payload could not be parsed as valid JSON
+  SCHEMA_VALIDATION_FAILED: Payload does not conform to telemetry.v1.json
+  OUT_OF_BOUNDS_VALUE: Physical sensor value outside realistic bounds (e.g. RH > 100,
+    temp < 0)
+  UNKNOWN_CELL_ID: cell_id not in 42 deployment cells manifest
+  LATE_DATA_BEYOND_WATERMARK: Event timestamp exceeds 4h watermark delay in streaming
+    mode
+  MISSING_REQUIRED_FIELDS: Critical field missing (e.g. timestamp, cell_id)
+forensic_metadata_fields:
+- error_code
+- error_message
+- source_topic
+- source_partition
+- source_offset
+- ingest_timestamp
+- raw_payload

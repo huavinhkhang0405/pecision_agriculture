@@ -1,0 +1,38 @@
+{
+  "model_id": "dl4j_swvl1_t2_v1",
+  "target": "target_swvl1_t2",
+  "horizon": 2,
+  "framework": {
+    "training": "PyTorch 2.14.0+cpu",
+    "inference_target": "DL4J 1.0.0-M2.1",
+    "java_version": 17,
+    "os": "Linux Ubuntu 22.04 (WSL2)",
+    "backend": "CPU"
+  },
+  "architecture": {
+    "type": "HorizonHeadsResidualLSTM",
+    "input_size": 14,
+    "hidden_size": 64,
+    "num_layers": 2,
+    "sequence_length": 7,
+    "tensor_shape_pytorch": [
+      1,
+      7,
+      14
+    ],
+    "tensor_shape_dl4j": [
+      1,
+      14,
+      7
+    ]
+  },
+  "selection": {
+    "selected_on": "validation_2023",
+    "validation_rmse": 0.028624,
+    "seed": 42,
+    "epochs": 8,
+    "test_used_for_selection": false
+  },
+  "file": "dl4j_swvl1_t2_checkpoint.pt",
+  "file_size_bytes": 248673
+}

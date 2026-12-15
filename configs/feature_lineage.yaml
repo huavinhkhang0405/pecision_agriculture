@@ -1,0 +1,67 @@
+version: '1.0'
+description: Complete derivation graph proving 100% reconstructibility of 55 features
+primitive_sources:
+  count: 10
+  variables:
+  - name: t2m
+    unit: celsius
+    desc: 2m air temperature
+    source: ambient temperature sensor
+  - name: d2m
+    unit: celsius
+    desc: 2m dewpoint temperature
+    source: derived from t2m, rh via Magnus-Tetens
+  - name: stl1
+    unit: celsius
+    desc: soil temperature 0-7cm
+    source: soil temp probe 5cm
+  - name: stl2
+    unit: celsius
+    desc: soil temperature 7-28cm
+    source: soil temp probe 15cm
+  - name: ssrd
+    unit: MJ/m2
+    desc: solar radiation daily sum
+    source: pyranometer
+  - name: tp
+    unit: mm
+    desc: precipitation daily sum
+    source: tipping bucket rain gauge
+  - name: et0
+    unit: mm
+    desc: reference evapotranspiration
+    source: Hargreaves-Samani method approximation
+  - name: swvl1
+    unit: m3/m3
+    desc: soil moisture 0-7cm
+    source: FDR/TDR probe 5cm
+  - name: swvl2
+    unit: m3/m3
+    desc: soil moisture 7-28cm
+    source: FDR/TDR probe 15cm
+  - name: swvl3
+    unit: m3/m3
+    desc: soil moisture 28-100cm
+    source: FDR/TDR probe 50cm
+static_sources:
+  count: 2
+  variables:
+  - dist_tien_km
+  - dist_hau_km
+  source: configs/static_features.yaml lookup
+calendar_sources:
+  count: 3
+  variables:
+  - doy_sin
+  - doy_cos
+  - month
+  formula: sin/cos(2*pi*DOY/365.25), month(date)
+feature_count_breakdown:
+  static_features: 2
+  calendar_features: 3
+  instantaneous_primitives: 10
+  lag_features: 28
+  rolling_features: 10
+  water_balance_features: 2
+  total: 55
+max_dependency_horizon_days: 7

@@ -1,0 +1,75 @@
+{
+  "assistant": {
+    "name": "Sentinel Assistant",
+    "version": "1.0.0",
+    "role": "LLM-assisted Decision Explanation Interface",
+    "provider": "hosted_or_deterministic",
+    "model": "gemini-1.5-flash",
+    "temperature": 0.2,
+    "limits": {
+      "max_input_chars": 800,
+      "max_history_messages": 6,
+      "rate_limit_per_minute": 20,
+      "max_concurrent_requests_per_session": 2,
+      "max_output_tokens": 700
+    },
+    "retrieval": {
+      "top_k": 3,
+      "min_similarity_threshold": 0.45,
+      "knowledge_sources": {
+        "system_overview": {
+          "filename": "system_overview.md",
+          "path": "src/assistant/knowledge/system_overview.md",
+          "sha256": "5307eb53de5e0dd8d965396270af0f4ce4e1c55ff878434f57d78017f2c04557"
+        },
+        "data_contract": {
+          "filename": "data_contract.md",
+          "path": "src/assistant/knowledge/data_contract.md",
+          "sha256": "2237e763262612df8d8a375da5f2c218184074c93209833ed343b0e8e0daa310"
+        },
+        "model_description": {
+          "filename": "model_description.md",
+          "path": "src/assistant/knowledge/model_description.md",
+          "sha256": "70333b6ac6c2894ff868675bd3aaf9c83c86b299fd1ea248faf2c1a195f989a6"
+        },
+        "feature_dictionary": {
+          "filename": "feature_dictionary.md",
+          "path": "src/assistant/knowledge/feature_dictionary.md",
+          "sha256": "d128c80275d79a9ab5b5608c94355fdabe38af71626315717e81c4c9e196c302"
+        },
+        "forecast_interpretation": {
+          "filename": "forecast_interpretation.md",
+          "path": "src/assistant/knowledge/forecast_interpretation.md",
+          "sha256": "47d0533a308da018e7a58022ba9aa43eb29f113e51a7a01c616edd5946ed8c1b"
+        },
+        "irrigation_policy": {
+          "filename": "irrigation_policy.md",
+          "path": "src/assistant/knowledge/irrigation_policy.md",
+          "sha256": "808b5aecb130d9728de89467b32f6a2c49ca6fc0d372c03fbf37f8b5d7a88338"
+        },
+        "system_architecture": {
+          "filename": "system_architecture.md",
+          "path": "src/assistant/knowledge/system_architecture.md",
+          "sha256": "6d7d4453d5f3ae75e839f0fa79a46666fa5b2c3b9ee89ffd62fa3844797f3916"
+        },
+        "faq": {
+          "filename": "faq.md",
+          "path": "src/assistant/knowledge/faq.md",
+          "sha256": "0ef1450a21107270b97251067fff474aba0d6cdb83916a8bd0d13b9b7d02cd74"
+        },
+        "limitations": {
+          "filename": "limitations.md",
+          "path": "src/assistant/knowledge/limitations.md",
+          "sha256": "1a28911eb57c9690b2a67c8ef93b1fc30d6902a83de1d14aefb77ff9faaf29c4"
+        }
+      }
+    },
+    "security": {
+      "enforce_secret_non_observability": true,
+      "enforce_read_only_db": true,
+      "enforce_no_operational_side_effects": true,
+      "fail_closed_on_secret_detection": true,
+      "mask_logging_prompts": true
+    }
+  }
+}

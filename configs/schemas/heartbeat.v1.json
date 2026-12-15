@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "MekongHeartbeatV1",
+  "description": "Strict contract for Machine A edge sensor node periodic health beacon",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "device_id",
+    "run_id",
+    "timestamp",
+    "sequence",
+    "uptime_s",
+    "publish_rate_eps",
+    "queue_depth",
+    "dropped_events_total",
+    "status"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "enum": ["heartbeat.v1"]
+    },
+    "device_id": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 64
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^demo-[0-9]{8}-[0-9]{6}(-[a-zA-Z0-9]+)?$"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "uptime_s": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "publish_rate_eps": {
+      "type": "number",
+      "minimum": 0.0
+    },
+    "queue_depth": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "dropped_events_total": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "status": {
+      "type": "string",
+      "enum": ["STARTING", "HEALTHY", "DEGRADED", "STOPPING"]
+    }
+  },
+  "additionalProperties": false
+}

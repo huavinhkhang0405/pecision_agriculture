@@ -1,0 +1,25 @@
+version: '1.0'
+canonical_timezone: UTC
+daily_aggregation_window:
+  type: tumbling
+  duration: 24h
+  boundary_start: 00:00:00 UTC
+  boundary_end: 23:59:59.999 UTC
+  corresponds_to_ict: 07:00:00 ICT to 06:59:59.999 ICT (Next Day)
+watermark:
+  enabled: true
+  duration: 4h
+  definition: maxEventTimeSeen - 4 hours
+  safety_role: Streaming state eviction boundary
+lateness_classification:
+  event_time_lateness:
+    formula: maxEventTimeSeen - event_time
+    threshold: 4h
+    action_within: Accept and update current daily window
+    action_exceeded: Reject from stream, route to sensor-telemetry-dlq or historical-correction
+  network_ingestion_delay:
+    formula: ingest_time - event_time
+    sla_target_p95: 12s
+inference_trigger:
+  cadence: per_cell_on_window_finalization
+  condition: daily_feature_record.is_final == True

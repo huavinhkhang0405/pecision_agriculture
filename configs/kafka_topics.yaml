@@ -1,0 +1,39 @@
+version: '1.0'
+bootstrap_servers: localhost:9092
+topics:
+  sensor-telemetry:
+    partitions: 3
+    replication_factor: 1
+    retention_ms: 2592000000
+    partitioning_key: cell_id
+    description: Raw incoming IoT sensor observations
+  daily-features:
+    partitions: 3
+    replication_factor: 1
+    retention_ms: 2592000000
+    partitioning_key: cell_id
+    description: 'K3: Canonical daily aggregated feature records (is_final=true)'
+  soil-moisture-predictions:
+    partitions: 3
+    replication_factor: 1
+    retention_ms: 2592000000
+    partitioning_key: cell_id
+    description: Published 3x3 forecast matrices with versioning & supersession
+  irrigation-recommendations:
+    partitions: 3
+    replication_factor: 1
+    retention_ms: 2592000000
+    partitioning_key: cell_id
+    description: Published water stress alerts and irrigation depth recommendations
+  sensor-telemetry-dlq:
+    partitions: 1
+    replication_factor: 1
+    retention_ms: 2592000000
+    partitioning_key: cell_id
+    description: Forensic dead-letter queue for rejected or malformed records
+  historical-correction:
+    partitions: 1
+    replication_factor: 1
+    retention_ms: 2592000000
+    partitioning_key: cell_id
+    description: Dedicated ingestion channel for late historical corrections (3-15d)

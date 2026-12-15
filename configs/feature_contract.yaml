@@ -1,0 +1,758 @@
+contract_version: '1.0'
+total_features: 55
+identifiers:
+- name: cell_id
+  dtype: int32
+  role: routing_key
+  valid_range:
+  - 0
+  - 115
+- name: date
+  dtype: string
+  role: timestamp_key
+  format: YYYY-MM-DD
+sequence_specs:
+  num_sequence_features: 14
+  sequence_length_days: 7
+  tensor_shape_pytorch:
+  - 1
+  - 7
+  - 14
+  tensor_shape_dl4j:
+  - 1
+  - 14
+  - 7
+  parity_vars:
+  - t2m_scaled
+  - d2m_scaled
+  - stl1_scaled
+  - stl2_scaled
+  - ssrd_scaled
+  - tp_scaled
+  - et0_scaled
+  - swvl1_scaled
+  - swvl2_scaled
+  - swvl3_scaled
+  - dist_tien_km_scaled
+  - dist_hau_km_scaled
+  - latitude_scaled
+  - longitude_scaled
+history_buffer:
+  buffer_capacity_days: 21
+  history_required_days: 8
+features:
+- order: 0
+  name: dist_tien_km
+  scaled_name: dist_tien_km_scaled
+  dtype: float32
+  unit: km
+  role: feature
+  scale_params:
+    mean: 47.12392270634075
+    std: 19.222263050167914
+  missing_policy:
+    type: forbidden
+    max_gap: 0
+    action_on_exceed: reject_inference
+- order: 1
+  name: dist_hau_km
+  scaled_name: dist_hau_km_scaled
+  dtype: float32
+  unit: km
+  role: feature
+  scale_params:
+    mean: 49.31581627020124
+    std: 20.68301564126199
+  missing_policy:
+    type: forbidden
+    max_gap: 0
+    action_on_exceed: reject_inference
+- order: 2
+  name: doy_sin
+  scaled_name: doy_sin_scaled
+  dtype: float32
+  unit: dimensionless
+  role: feature
+  scale_params:
+    mean: -0.0002617731024624993
+    std: 0.7085002057350602
+  missing_policy:
+    type: forbidden
+    max_gap: 0
+    action_on_exceed: reject_inference
+- order: 3
+  name: doy_cos
+  scaled_name: doy_cos_scaled
+  dtype: float32
+  unit: dimensionless
+  role: feature
+  scale_params:
+    mean: -0.0039743672818676485
+    std: 0.7057027232105985
+  missing_policy:
+    type: forbidden
+    max_gap: 0
+    action_on_exceed: reject_inference
+- order: 4
+  name: month
+  scaled_name: month_scaled
+  dtype: float32
+  unit: dimensionless
+  role: feature
+  scale_params:
+    mean: 6.54480483782298
+    std: 3.4380722817312073
+  missing_policy:
+    type: forbidden
+    max_gap: 0
+    action_on_exceed: reject_inference
+- order: 5
+  name: t2m
+  scaled_name: t2m_scaled
+  dtype: float32
+  unit: celsius
+  role: feature
+  scale_params:
+    mean: 25.094316482543945
+    std: 1.6396745443344116
+  missing_policy:
+    type: forward_fill
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 6
+  name: d2m
+  scaled_name: d2m_scaled
+  dtype: float32
+  unit: celsius
+  role: feature
+  scale_params:
+    mean: 23.203868865966797
+    std: 2.0449233055114746
+  missing_policy:
+    type: forward_fill
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 7
+  name: stl1
+  scaled_name: stl1_scaled
+  dtype: float32
+  unit: celsius
+  role: feature
+  scale_params:
+    mean: 26.31744956970215
+    std: 1.4953811168670654
+  missing_policy:
+    type: forward_fill
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 8
+  name: stl2
+  scaled_name: stl2_scaled
+  dtype: float32
+  unit: celsius
+  role: feature
+  scale_params:
+    mean: 28.067352294921875
+    std: 1.4403084516525269
+  missing_policy:
+    type: forward_fill
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 9
+  name: ssrd
+  scaled_name: ssrd_scaled
+  dtype: float32
+  unit: MJ/m2
+  role: feature
+  scale_params:
+    mean: 18.01033592224121
+    std: 4.160174369812012
+  missing_policy:
+    type: forward_fill
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 10
+  name: tp
+  scaled_name: tp_scaled
+  dtype: float32
+  unit: mm
+  role: feature
+  scale_params:
+    mean: 5.267951011657715
+    std: 7.020477771759033
+  missing_policy:
+    type: zero_only_if_explicit_zero
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 11
+  name: et0
+  scaled_name: et0_scaled
+  dtype: float32
+  unit: mm
+  role: feature
+  scale_params:
+    mean: 2.9333810806274414
+    std: 0.7021816968917847
+  missing_policy:
+    type: forward_fill
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 12
+  name: swvl1
+  scaled_name: swvl1_scaled
+  dtype: float32
+  unit: m3/m3
+  role: feature
+  scale_params:
+    mean: 0.35787785053253174
+    std: 0.1039319857954979
+  missing_policy:
+    type: forward_fill
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 13
+  name: swvl2
+  scaled_name: swvl2_scaled
+  dtype: float32
+  unit: m3/m3
+  role: feature
+  scale_params:
+    mean: 0.3564988076686859
+    std: 0.10309451073408127
+  missing_policy:
+    type: forward_fill
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 14
+  name: swvl3
+  scaled_name: swvl3_scaled
+  dtype: float32
+  unit: m3/m3
+  role: feature
+  scale_params:
+    mean: 0.3552653193473816
+    std: 0.09191615879535675
+  missing_policy:
+    type: forward_fill
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 15
+  name: t2m_lag1
+  scaled_name: t2m_lag1_scaled
+  dtype: float32
+  unit: celsius
+  role: feature
+  scale_params:
+    mean: 25.09581756591797
+    std: 1.6377731561660767
+  missing_policy:
+    type: forward_fill
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 16
+  name: t2m_lag2
+  scaled_name: t2m_lag2_scaled
+  dtype: float32
+  unit: celsius
+  role: feature
+  scale_params:
+    mean: 25.096813201904297
+    std: 1.6363824605941772
+  missing_policy:
+    type: forward_fill
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 17
+  name: t2m_lag3
+  scaled_name: t2m_lag3_scaled
+  dtype: float32
+  unit: celsius
+  role: feature
+  scale_params:
+    mean: 25.09911346435547
+    std: 1.632744550704956
+  missing_policy:
+    type: forward_fill
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 18
+  name: t2m_lag7
+  scaled_name: t2m_lag7_scaled
+  dtype: float32
+  unit: celsius
+  role: feature
+  scale_params:
+    mean: 25.105632781982422
+    std: 1.616475224494934
+  missing_policy:
+    type: forward_fill
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 19
+  name: tp_lag1
+  scaled_name: tp_lag1_scaled
+  dtype: float32
+  unit: mm
+  role: feature
+  scale_params:
+    mean: 5.269057273864746
+    std: 7.019861698150635
+  missing_policy:
+    type: zero_only_if_explicit_zero
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 20
+  name: tp_lag2
+  scaled_name: tp_lag2_scaled
+  dtype: float32
+  unit: mm
+  role: feature
+  scale_params:
+    mean: 5.271942615509033
+    std: 7.01889181137085
+  missing_policy:
+    type: zero_only_if_explicit_zero
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 21
+  name: tp_lag3
+  scaled_name: tp_lag3_scaled
+  dtype: float32
+  unit: mm
+  role: feature
+  scale_params:
+    mean: 5.271997928619385
+    std: 7.0188517570495605
+  missing_policy:
+    type: zero_only_if_explicit_zero
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 22
+  name: tp_lag7
+  scaled_name: tp_lag7_scaled
+  dtype: float32
+  unit: mm
+  role: feature
+  scale_params:
+    mean: 5.2720465660095215
+    std: 7.018815517425537
+  missing_policy:
+    type: zero_only_if_explicit_zero
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 23
+  name: ssrd_lag1
+  scaled_name: ssrd_lag1_scaled
+  dtype: float32
+  unit: MJ/m2
+  role: feature
+  scale_params:
+    mean: 18.009658813476562
+    std: 4.1604204177856445
+  missing_policy:
+    type: forward_fill
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 24
+  name: ssrd_lag2
+  scaled_name: ssrd_lag2_scaled
+  dtype: float32
+  unit: MJ/m2
+  role: feature
+  scale_params:
+    mean: 18.006343841552734
+    std: 4.161088466644287
+  missing_policy:
+    type: forward_fill
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 25
+  name: ssrd_lag3
+  scaled_name: ssrd_lag3_scaled
+  dtype: float32
+  unit: MJ/m2
+  role: feature
+  scale_params:
+    mean: 18.00540542602539
+    std: 4.160892486572266
+  missing_policy:
+    type: forward_fill
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 26
+  name: ssrd_lag7
+  scaled_name: ssrd_lag7_scaled
+  dtype: float32
+  unit: MJ/m2
+  role: feature
+  scale_params:
+    mean: 18.002931594848633
+    std: 4.160233020782471
+  missing_policy:
+    type: forward_fill
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 27
+  name: et0_lag1
+  scaled_name: et0_lag1_scaled
+  dtype: float32
+  unit: mm
+  role: feature
+  scale_params:
+    mean: 2.9328665733337402
+    std: 0.702323853969574
+  missing_policy:
+    type: forward_fill
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 28
+  name: et0_lag2
+  scaled_name: et0_lag2_scaled
+  dtype: float32
+  unit: mm
+  role: feature
+  scale_params:
+    mean: 2.9320919513702393
+    std: 0.7025479078292847
+  missing_policy:
+    type: forward_fill
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 29
+  name: et0_lag3
+  scaled_name: et0_lag3_scaled
+  dtype: float32
+  unit: mm
+  role: feature
+  scale_params:
+    mean: 2.931847333908081
+    std: 0.7025622129440308
+  missing_policy:
+    type: forward_fill
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 30
+  name: et0_lag7
+  scaled_name: et0_lag7_scaled
+  dtype: float32
+  unit: mm
+  role: feature
+  scale_params:
+    mean: 2.9314799308776855
+    std: 0.70247882604599
+  missing_policy:
+    type: forward_fill
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 31
+  name: swvl1_lag1
+  scaled_name: swvl1_lag1_scaled
+  dtype: float32
+  unit: m3/m3
+  role: feature
+  scale_params:
+    mean: 0.3579486310482025
+    std: 0.10389645397663116
+  missing_policy:
+    type: forward_fill
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 32
+  name: swvl1_lag2
+  scaled_name: swvl1_lag2_scaled
+  dtype: float32
+  unit: m3/m3
+  role: feature
+  scale_params:
+    mean: 0.35801979899406433
+    std: 0.10386226326227188
+  missing_policy:
+    type: forward_fill
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 33
+  name: swvl1_lag3
+  scaled_name: swvl1_lag3_scaled
+  dtype: float32
+  unit: m3/m3
+  role: feature
+  scale_params:
+    mean: 0.3580643832683563
+    std: 0.10383298993110657
+  missing_policy:
+    type: forward_fill
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 34
+  name: swvl1_lag7
+  scaled_name: swvl1_lag7_scaled
+  dtype: float32
+  unit: m3/m3
+  role: feature
+  scale_params:
+    mean: 0.3582707643508911
+    std: 0.10373954474925995
+  missing_policy:
+    type: forward_fill
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 35
+  name: swvl2_lag1
+  scaled_name: swvl2_lag1_scaled
+  dtype: float32
+  unit: m3/m3
+  role: feature
+  scale_params:
+    mean: 0.35653379559516907
+    std: 0.10308258980512619
+  missing_policy:
+    type: forward_fill
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 36
+  name: swvl2_lag2
+  scaled_name: swvl2_lag2_scaled
+  dtype: float32
+  unit: m3/m3
+  role: feature
+  scale_params:
+    mean: 0.3565666973590851
+    std: 0.10307186096906662
+  missing_policy:
+    type: forward_fill
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 37
+  name: swvl2_lag3
+  scaled_name: swvl2_lag3_scaled
+  dtype: float32
+  unit: m3/m3
+  role: feature
+  scale_params:
+    mean: 0.356597363948822
+    std: 0.10306289047002792
+  missing_policy:
+    type: forward_fill
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 38
+  name: swvl2_lag7
+  scaled_name: swvl2_lag7_scaled
+  dtype: float32
+  unit: m3/m3
+  role: feature
+  scale_params:
+    mean: 0.35673752427101135
+    std: 0.10304374247789383
+  missing_policy:
+    type: forward_fill
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 39
+  name: swvl3_lag1
+  scaled_name: swvl3_lag1_scaled
+  dtype: float32
+  unit: m3/m3
+  role: feature
+  scale_params:
+    mean: 0.35526835918426514
+    std: 0.09191751480102539
+  missing_policy:
+    type: forward_fill
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 40
+  name: swvl3_lag2
+  scaled_name: swvl3_lag2_scaled
+  dtype: float32
+  unit: m3/m3
+  role: feature
+  scale_params:
+    mean: 0.355270653963089
+    std: 0.09191892296075821
+  missing_policy:
+    type: forward_fill
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 41
+  name: swvl3_lag3
+  scaled_name: swvl3_lag3_scaled
+  dtype: float32
+  unit: m3/m3
+  role: feature
+  scale_params:
+    mean: 0.3552720844745636
+    std: 0.09192033112049103
+  missing_policy:
+    type: forward_fill
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 42
+  name: swvl3_lag7
+  scaled_name: swvl3_lag7_scaled
+  dtype: float32
+  unit: m3/m3
+  role: feature
+  scale_params:
+    mean: 0.35527122020721436
+    std: 0.09192550182342529
+  missing_policy:
+    type: forward_fill
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 43
+  name: tp_roll_mean_3d
+  scaled_name: tp_roll_mean_3d_scaled
+  dtype: float32
+  unit: mm
+  role: feature
+  scale_params:
+    mean: 5.270999346562158
+    std: 5.544577267217177
+  missing_policy:
+    type: zero_only_if_explicit_zero
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 44
+  name: tp_roll_sum_3d
+  scaled_name: tp_roll_sum_3d_scaled
+  dtype: float32
+  unit: mm
+  role: feature
+  scale_params:
+    mean: 15.812998039686473
+    std: 16.633731801651532
+  missing_policy:
+    type: zero_only_if_explicit_zero
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 45
+  name: tp_roll_mean_7d
+  scaled_name: tp_roll_mean_7d_scaled
+  dtype: float32
+  unit: mm
+  role: feature
+  scale_params:
+    mean: 5.271598234505687
+    std: 4.739447794323548
+  missing_policy:
+    type: zero_only_if_explicit_zero
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 46
+  name: tp_roll_sum_7d
+  scaled_name: tp_roll_sum_7d_scaled
+  dtype: float32
+  unit: mm
+  role: feature
+  scale_params:
+    mean: 36.901187641539806
+    std: 33.17613456026483
+  missing_policy:
+    type: zero_only_if_explicit_zero
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 47
+  name: et0_roll_mean_3d
+  scaled_name: et0_roll_mean_3d_scaled
+  dtype: float32
+  unit: mm
+  role: feature
+  scale_params:
+    mean: 2.9322685405651447
+    std: 0.6054571668098729
+  missing_policy:
+    type: forward_fill
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 48
+  name: et0_roll_sum_3d
+  scaled_name: et0_roll_sum_3d_scaled
+  dtype: float32
+  unit: mm
+  role: feature
+  scale_params:
+    mean: 8.796805621695434
+    std: 1.8163715004296188
+  missing_policy:
+    type: forward_fill
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 49
+  name: et0_roll_mean_7d
+  scaled_name: et0_roll_mean_7d_scaled
+  dtype: float32
+  unit: mm
+  role: feature
+  scale_params:
+    mean: 2.931921927670638
+    std: 0.529912641359798
+  missing_policy:
+    type: forward_fill
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 50
+  name: et0_roll_sum_7d
+  scaled_name: et0_roll_sum_7d_scaled
+  dtype: float32
+  unit: mm
+  role: feature
+  scale_params:
+    mean: 20.52345349369447
+    std: 3.7093884895185862
+  missing_policy:
+    type: forward_fill
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 51
+  name: t2m_roll_mean_3d
+  scaled_name: t2m_roll_mean_3d_scaled
+  dtype: float32
+  unit: celsius
+  role: feature
+  scale_params:
+    mean: 25.09724783940337
+    std: 1.5622778888151372
+  missing_policy:
+    type: forward_fill
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 52
+  name: t2m_roll_mean_7d
+  scaled_name: t2m_roll_mean_7d_scaled
+  dtype: float32
+  unit: celsius
+  role: feature
+  scale_params:
+    mean: 25.100834823983323
+    std: 1.492852725037096
+  missing_policy:
+    type: forward_fill
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 53
+  name: water_balance_3d
+  scaled_name: water_balance_3d_scaled
+  dtype: float32
+  unit: mm
+  role: feature
+  scale_params:
+    mean: 7.01619241799104
+    std: 17.8183507232235
+  missing_policy:
+    type: forward_fill
+    max_gap: 1
+    action_on_exceed: reject_inference
+- order: 54
+  name: water_balance_7d
+  scaled_name: water_balance_7d_scaled
+  dtype: float32
+  unit: mm
+  role: feature
+  scale_params:
+    mean: 16.37773414784534
+    std: 35.64482569524029
+  missing_policy:
+    type: forward_fill
+    max_gap: 1
+    action_on_exceed: reject_inference

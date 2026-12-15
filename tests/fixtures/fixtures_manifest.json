@@ -1,0 +1,7 @@
+{
+  "smoke_cases_sha256": "e692644274554129ff5cc9ef0d994ab63ed403b4d443a42de5e47377ff691d56",
+  "regression_cases_sha256": "823f84017d0511ec964d84f0efebc67ca73ad84fd35fe62ae634411738c696ef",
+  "smoke_count": 5,
+  "regression_count": 100,
+  "fixture_contract_version": "1.0"
+}

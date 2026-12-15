@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "CodeGraphContext": {
+      "command": "/home/rockyhua/.local/bin/cgc",
+      "args": ["mcp", "start"]
+    }
+  }
+}

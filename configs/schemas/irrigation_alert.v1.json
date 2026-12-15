@@ -1,0 +1,65 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "IrrigationAlertV1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "alert_event_id",
+    "cell_id",
+    "forecast_date",
+    "feature_revision",
+    "predicted_rootzone_moisture",
+    "water_stress_flag",
+    "recommended_irrigation_mm",
+    "action"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "enum": [
+        "irrigation_alert.v1"
+      ]
+    },
+    "alert_event_id": {
+      "type": "string"
+    },
+    "cell_id": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 115
+    },
+    "forecast_date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "feature_revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "predicted_rootzone_moisture": {
+      "type": "number"
+    },
+    "water_stress_flag": {
+      "type": "boolean"
+    },
+    "recommended_irrigation_mm": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 45.0
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "TRIGGER_IRRIGATION",
+        "NO_ACTION"
+      ]
+    },
+    "agronomic_profile": {
+      "type": "string"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

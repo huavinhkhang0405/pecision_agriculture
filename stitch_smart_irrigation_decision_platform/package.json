@@ -1,0 +1,14 @@
+{
+  "name": "mekong-smart-irrigation-platform",
+  "version": "1.0.0",
+  "description": "Production-Oriented Precision Agriculture Decision Platform for Mekong Delta (An Giang & \u0110\u1ed3ng Th\u00e1p)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "cors": "^2.8.5"
+  }
+}

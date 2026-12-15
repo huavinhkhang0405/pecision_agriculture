@@ -1,0 +1,2348 @@
+<!DOCTYPE html>
+<html lang="vi" class="light h-full">
+<head>
+<meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><title>Mekong Hydro-AI DSS — Hỗ Trợ Quyết Định Tưới Thông Minh</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,300..600,0..1,-50..200" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;font-family:'Be Vietnam Pro','Inter',system-ui,sans-serif;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "surface": "#f8f9ff",
+          "on-primary-fixed": "#002114",
+          "surface-container-highest": "#d3e4fe",
+          "error": "#ba1a1a",
+          "primary-fixed-dim": "#a5d0b9",
+          "surface-container-lowest": "#ffffff",
+          "surface-container-high": "#dce9ff",
+          "surface-bright": "#f8f9ff",
+          "on-secondary-fixed-variant": "#004b73",
+          "surface-container-low": "#eff4ff",
+          "error-container": "#ffdad6",
+          "on-primary-fixed-variant": "#274e3d",
+          "inverse-on-surface": "#eaf1ff",
+          "outline": "#717973",
+          "on-surface": "#0b1c30",
+          "on-error-container": "#93000a",
+          "primary-container": "#1b4332",
+          "primary": "#012d1d",
+          "on-secondary": "#ffffff",
+          "surface-variant": "#d3e4fe",
+          "secondary-fixed": "#cce5ff",
+          "on-tertiary": "#ffffff",
+          "on-primary-container": "#86af99",
+          "surface-dim": "#cbdbf5",
+          "on-error": "#ffffff",
+          "on-primary": "#ffffff",
+          "on-surface-variant": "#414844",
+          "on-secondary-fixed": "#001d31",
+          "outline-variant": "#c1c8c2",
+          "tertiary-fixed-dim": "#95d4b3",
+          "background": "#f8f9ff",
+          "primary-fixed": "#c1ecd4",
+          "secondary-container": "#5bb8fe",
+          "tertiary-fixed": "#b1f0ce",
+          "on-secondary-container": "#00476e",
+          "surface-container": "#e5eeff",
+          "secondary-fixed-dim": "#93ccff",
+          "tertiary-container": "#00452e",
+          "on-tertiary-container": "#75b393",
+          "on-tertiary-fixed": "#002114",
+          "inverse-surface": "#213145",
+          "on-tertiary-fixed-variant": "#0e5138",
+          "secondary": "#006398",
+          "on-background": "#0b1c30",
+          "surface-tint": "#3f6653",
+          "tertiary": "#002d1c",
+          "inverse-primary": "#a5d0b9"
+        },
+        "borderRadius": {
+          "DEFAULT": "0.25rem",
+          "lg": "0.5rem",
+          "xl": "0.75rem",
+          "full": "9999px"
+        },
+        "spacing": {
+          "space-xl": "2rem",
+          "space-xs": "0.25rem",
+          "margin-desktop": "1.5rem",
+          "space-sm": "0.5rem",
+          "space-lg": "1.25rem",
+          "margin": "1rem",
+          "gutter-desktop": "1.5rem",
+          "gutter": "1rem",
+          "space-md": "0.75rem"
+        },
+        "fontFamily": {
+          "sans": ["Be Vietnam Pro", "Inter", "system-ui", "sans-serif"],
+          "body": ["Be Vietnam Pro", "Inter", "system-ui", "sans-serif"],
+          "headline-lg-mobile": ["Be Vietnam Pro", "Inter", "sans-serif"],
+          "label-sm": ["Be Vietnam Pro", "Inter", "sans-serif"],
+          "headline-sm": ["Be Vietnam Pro", "Inter", "sans-serif"],
+          "body-lg": ["Be Vietnam Pro", "Inter", "sans-serif"],
+          "headline-md": ["Be Vietnam Pro", "Inter", "sans-serif"],
+          "label-numeric": ["Be Vietnam Pro", "Inter", "sans-serif"],
+          "body-md": ["Be Vietnam Pro", "Inter", "sans-serif"],
+          "headline-lg": ["Be Vietnam Pro", "Inter", "sans-serif"],
+          "body-sm": ["Be Vietnam Pro", "Inter", "sans-serif"]
+        },
+        "fontSize": {
+          "headline-lg-mobile": ["22px", { "lineHeight": "30px", "fontWeight": "700" }],
+          "label-sm": ["12px", { "lineHeight": "18px", "fontWeight": "500" }],
+          "headline-sm": ["17px", { "lineHeight": "24px", "fontWeight": "600" }],
+          "body-lg": ["15px", { "lineHeight": "24px", "fontWeight": "400" }],
+          "headline-md": ["22px", { "lineHeight": "30px", "fontWeight": "600" }],
+          "label-numeric": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+          "body-md": ["14px", { "lineHeight": "21px", "fontWeight": "400" }],
+          "headline-lg": ["30px", { "lineHeight": "38px", "fontWeight": "700" }],
+          "body-sm": ["13px", { "lineHeight": "19px", "fontWeight": "400" }]
+        }
+      }
+    }
+  }</script>
+
+  <!-- Leaflet GIS Map CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Custom Styling -->
+  <link rel="stylesheet" href="/css/custom.css" />
+
+</head>
+<body class="bg-surface text-on-surface antialiased overflow-x-hidden font-body selection:bg-secondary-fixed selection:text-on-secondary-fixed min-h-screen">
+
+  <!-- Realistic Hardware Marker SVG Sprite Sheet (Soil, Weather, EC Probe, Central Station) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="steel" x1="0" x2="1"><stop offset="0" stop-color="#8796A0"/><stop offset=".35" stop-color="#E3EAED"/><stop offset=".7" stop-color="#A9B6BD"/><stop offset="1" stop-color="#78878F"/></linearGradient>
+      <linearGradient id="enc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6F9FA"/><stop offset="1" stop-color="#C9D4D9"/></linearGradient>
+      <linearGradient id="solar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3C63B0"/><stop offset="1" stop-color="#16295A"/></linearGradient>
+
+      <!-- 1. Soil moisture capacitive PCB probe + LoRa box + mini solar -->
+      <symbol id="hw-soil" viewBox="0 0 48 64">
+        <path d="M20.5 33h7v21l-3.5 6-3.5-6z" fill="#1B4A40" stroke="#0F2D27" stroke-width=".6"/>
+        <path d="M22.3 37v16M25.7 37v16" stroke="#E3B341" stroke-width=".9"/>
+        <rect x="21.4" y="41" width="5.2" height="1.5" fill="#E3B341"/><rect x="21.4" y="46" width="5.2" height="1.5" fill="#E3B341"/>
+        <path d="M10 58c3-4.5 8-6 14-6s11 1.500 14 6c-4 3-9 4-14 4s-10-1-14-4z" fill="#6B4A2F"/>
+        <path d="M13 57c3-3 7-4 11-4s8 1 11 4c-3.500 1.800-7 2.500-11 2.500s-7.500-.7-11-2.500z" fill="#8A6542"/>
+        <rect x="22" y="31" width="4" height="4" rx="1" fill="#2A2F33"/>
+        <path d="M31 10V2" stroke="#3A444A" stroke-width="1.4" stroke-linecap="round"/><circle cx="31" cy="2" r="1.4" fill="#3A444A"/>
+        <path d="M13.500 15l3.200-6h14.600l3.200 6z" fill="url(#solar)" stroke="#0F2347" stroke-width=".6"/>
+        <path d="M20 9v6M24 9v6M28 9v6M15.500 12h17" stroke="#7FA2E0" stroke-width=".4" opacity=".7"/>
+        <rect x="15" y="15" width="18" height="17" rx="3" fill="url(#enc)" stroke="#8FA0A7" stroke-width=".8"/>
+        <rect x="18" y="18.500" width="12" height="5" rx="1" fill="#D4DDE1"/><path d="M19.500 21h5" stroke="#7A8A91" stroke-width=".8"/>
+        <circle class="led" cx="24" cy="28" r="2"/>
+      </symbol>
+
+      <!-- 2. Mini weather station: tripod, anemometer, radiation shield, logger, solar -->
+      <symbol id="hw-met" viewBox="0 0 48 64">
+        <path d="M24 46L13 60M24 46L35 60M24 46V60" stroke="#46535A" stroke-width="1.700" stroke-linecap="round"/>
+        <rect x="23" y="11" width="2" height="36" fill="#5C6B73"/>
+        <path d="M23 18.500H13.500" stroke="#C0392B" stroke-width="1.100"/><path d="M13.500 18.500l-2.800-2.600v5.200z" fill="#C0392B"/>
+        <g stroke="#A9B6BB" stroke-width=".5" fill="#F4F7F8">
+          <path d="M23 39H15" stroke="#5C6B73" stroke-width="1.200"/>
+          <ellipse cx="14.500" cy="43.500" rx="6" ry="1.600"/><ellipse cx="14.500" cy="40.800" rx="6" ry="1.600"/><ellipse cx="14.500" cy="38.100" rx="5.500" ry="1.500"/>
+        </g>
+        <path d="M25 33l10 1" stroke="#5C6B73" stroke-width="1.200"/>
+        <path d="M34 25l11-4 2 9-11 4z" fill="url(#solar)" stroke="#0F2347" stroke-width=".6"/>
+        <path d="M37.700 23.700l2 8.600M41.400 22.300l2 8.600M35.500 29.500l11-4" stroke="#7FA2E0" stroke-width=".4" opacity=".7"/>
+        <rect x="25.500" y="26" width="7.500" height="9" rx="1.500" fill="url(#enc)" stroke="#8FA0A7" stroke-width=".6"/>
+        <circle class="led" cx="29.200" cy="30.500" r="1.600"/>
+        <g class="spin">
+          <path d="M24 8h7M24 8l-3.500 6.100M24 8l-3.500-6.100" stroke="#3A444A" stroke-width="1.100" stroke-linecap="round"/>
+          <circle cx="31" cy="8" r="2.300" fill="#F1F4F5" stroke="#8FA0A7" stroke-width=".6"/>
+          <circle cx="20.500" cy="14.100" r="2.300" fill="#F1F4F5" stroke="#8FA0A7" stroke-width=".6"/>
+          <circle cx="20.500" cy="1.900" r="2.300" fill="#F1F4F5" stroke="#8FA0A7" stroke-width=".6"/>
+        </g>
+        <circle cx="24" cy="8" r="2" fill="#3A444A"/>
+      </symbol>
+
+      <!-- 3. Stainless EC / salinity water probe -->
+      <symbol id="hw-ec" viewBox="0 0 48 64">
+        <path d="M24 15C24 7 33 9 35 2" fill="none" stroke="#1F2528" stroke-width="2" stroke-linecap="round"/>
+        <rect x="19" y="14" width="10" height="9" rx="2.500" fill="#2A3135"/>
+        <circle class="led" cx="24" cy="18.500" r="1.800"/>
+        <rect x="20" y="22" width="8" height="33" fill="url(#steel)"/>
+        <rect x="20" y="29" width="8" height="1.600" fill="#2A3135" opacity=".85"/><rect x="20" y="33" width="8" height="1.600" fill="#2A3135" opacity=".85"/>
+        <rect x="21.500" y="44" width="5" height="8" rx="1" fill="#27343A"/>
+        <path d="M22.500 45.500v5M24 45.500v5M25.500 45.500v5" stroke="#D8DEE1" stroke-width=".6"/>
+        <path d="M20 55h8l-1.500 3h-5z" fill="#6E7D86"/>
+        <ellipse cx="24" cy="54" rx="15" ry="5" fill="#2C7FA3" fill-opacity=".55" stroke="#8AD3E8" stroke-width=".8"/>
+        <ellipse class="rip" cx="24" cy="54" rx="15" ry="5"/>
+      </symbol>
+
+      <!-- 4. Central gateway station: tripod tower, IP67 cabinet, solar panel, LoRa/4G antenna -->
+      <symbol id="hw-station" viewBox="0 0 48 64">
+        <path d="M24 44L11 60M24 44L37 60M24 44V60M16.500 52h15" stroke="#46535A" stroke-width="1.800" stroke-linecap="round"/>
+        <rect x="23" y="13" width="2.400" height="33" fill="#5C6B73"/>
+        <path d="M36 23v-7" stroke="#3A444A" stroke-width="1.600" stroke-linecap="round"/><circle cx="36" cy="15.500" r="1.500" fill="#3A444A"/>
+        <g class="sig"><path d="M39 14.300a3.600 3.600 0 0 1 0 4.400"/><path d="M41.800 12.200a7 7 0 0 1 0 8.600"/></g>
+        <rect x="15.500" y="23" width="17" height="15" rx="2.500" fill="url(#enc)" stroke="#8FA0A7" stroke-width=".8"/>
+        <path d="M24 23v15" stroke="#B4C0C5" stroke-width=".5"/>
+        <rect x="18" y="26" width="5" height="3" rx=".6" fill="#1E2A30"/>
+        <circle class="led" cx="28.500" cy="27.500" r="1.800"/>
+        <circle cx="17.500" cy="36" r=".6" fill="#8FA0A7"/><circle cx="30.500" cy="36" r=".6" fill="#8FA0A7"/>
+        <rect x="20" y="38" width="2" height="3" fill="#2A2F33"/><rect x="26" y="38" width="2" height="3" fill="#2A2F33"/>
+        <path d="M9 13h30l4-8.500H13z" fill="url(#solar)" stroke="#0F2347" stroke-width=".7"/>
+        <path d="M16.500 4.500v8.500M24 4.500v8.500M31.500 4.500v8.500M11 9h31" stroke="#7FA2E0" stroke-width=".45" opacity=".75"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- Top App Navigation Header (Version 2 Dark Hydro-Teal Banner & Animated Logo) -->
+  <header class="mekong-navbar fixed top-0 left-0 right-0 h-16 z-50 px-4 lg:px-6 flex items-center justify-between flex-nowrap text-white">
+    <!-- Zone 1: Brand Lockup (Version 2: Animated Water Drop + AI Nodes) -->
+    <div class="flex items-center gap-3 shrink-0 whitespace-nowrap">
+      <svg class="w-11 h-11 shrink-0 drop-shadow-[0_2px_6px_rgba(0,0,0,0.28)]" viewBox="0 0 64 64" fill="none" aria-label="Mekong Hydro-AI DSS Logo">
+        <defs>
+          <linearGradient id="mhTile" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#0E6F7E"/>
+            <stop offset="1" stop-color="#06323F"/>
+          </linearGradient>
+          <linearGradient id="mhWater" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#6FE3DF"/>
+            <stop offset="1" stop-color="#1A9CB0"/>
+          </linearGradient>
+          <clipPath id="mhDropClip">
+            <path d="M32 11C32 11 17 27 17 38a15 15 0 0 0 30 0C47 27 32 11 32 11Z"/>
+          </clipPath>
+        </defs>
+        <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="15.5" fill="url(#mhTile)" stroke="rgba(111,227,223,0.35)" stroke-width="1.5"/>
+        <path d="M32 11C32 11 17 27 17 38a15 15 0 0 0 30 0C47 27 32 11 32 11Z" fill="#fff" fill-opacity="0.1"/>
+        <g clip-path="url(#mhDropClip)">
+          <g class="logo-wave back"><path d="M-32 38q8-5 16 0t16 0 16 0 16 0 16 0 16 0 16 0V60H-32Z" fill="#35C2C1"/></g>
+          <g class="logo-wave"><path d="M-32 41q8-5 16 0t16 0 16 0 16 0 16 0 16 0 16 0V60H-32Z" fill="url(#mhWater)"/></g>
+        </g>
+        <path d="M32 11C32 11 17 27 17 38a15 15 0 0 0 30 0C47 27 32 11 32 11Z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+        <g stroke="#F2B84B" stroke-width="1.4" stroke-linecap="round">
+          <line x1="47" y1="17" x2="53" y2="24"/>
+          <line x1="53" y1="24" x2="49" y2="32"/>
+          <line x1="47" y1="17" x2="49" y2="32"/>
+        </g>
+        <circle cx="47" cy="17" r="2.4" fill="#F2B84B"/>
+        <circle cx="53" cy="24" r="2" fill="#F2B84B"/>
+        <circle class="logo-node" cx="49" cy="32" r="2" fill="#F2B84B"/>
+      </svg>
+      <div class="flex flex-col">
+        <div class="flex items-center gap-1.5 text-[16px] font-bold tracking-tight leading-tight text-white">
+          <span>Mekong</span>
+          <span class="brand-ai">Hydro-AI</span>
+          <span class="brand-dss">DSS</span>
+        </div>
+        <span class="brand-sub text-[12px] font-medium leading-tight mt-0.5 hidden sm:inline">Điều phối tưới thông minh ĐBSCL</span>
+      </div>
+    </div>
+
+    <!-- Zone 2: Frosted Glass Weather & Live Connection Pill -->
+    <div class="hidden md:flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-[13px] shrink-0 whitespace-nowrap shadow-sm">
+      <span id="header-sse-status" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" title="Kết nối dữ liệu trực tiếp"></span>
+      <span id="weather-location" class="text-white font-semibold">An Giang</span>
+      <span class="text-white/25">|</span>
+      <span id="weather-temp" class="text-[#6FE3DF] font-semibold font-label-numeric">30.5°C</span>
+      <span class="text-white/25">|</span>
+      <span id="weather-et0" class="text-[#F2B84B] font-semibold font-label-numeric">ET₀: 4.5</span>
+      <span class="text-white/25 hidden xl:inline">|</span>
+      <span class="hidden xl:inline-flex items-center gap-1 text-[#BFE6E8] text-[12px]">
+        <span class="material-symbols-outlined text-[15px] text-[#6FE3DF]">location_on</span>
+        <strong id="header-active-cell" class="text-white font-semibold">CELL_000 (An Giang)</strong>
+      </span>
+      <!-- Engineering telemetry IDs preserved off-visual for app.js SSE updates; full metrics live in Tab Hệ thống -->
+      <span class="sr-only">
+        <strong id="header-kafka-eps">512 msg/s</strong>
+        <strong id="header-model-ver">DL4J v1.4</strong>
+        <strong id="header-db-latency">11.4ms</strong>
+      </span>
+    </div>
+
+    <!-- Zone 3: Operational Controls (Data Mode + Alerts) -->
+    <div class="flex items-center gap-2.5 shrink-0 whitespace-nowrap">
+      <!-- Data Source Mode Switcher -->
+      <div id="data-source-mode-switcher" class="flex items-center bg-black/20 p-0.5 rounded-xl border border-white/15 text-[12px] shrink-0">
+        <button id="btn-mode-realtime" onclick="window.switchDataMode('REALTIME')" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition-all shadow-sm cursor-pointer bg-emerald-500 text-white" title="Sử dụng dữ liệu quan trắc thời gian thực từ trạm IoT và Open-Meteo">
+          <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+          <span>Real-time</span>
+        </button>
+        <button id="btn-mode-synthetic" onclick="window.switchDataMode('SYNTHETIC')" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-medium transition-all text-cyan-100/80 hover:text-white hover:bg-white/10 cursor-pointer" title="Chuyển sang chế độ dữ liệu mô phỏng để thử nghiệm kịch bản">
+          <span class="material-symbols-outlined text-[15px]">science</span>
+          <span id="synthetic-mode-label">Mô phỏng</span>
+        </button>
+      </div>
+
+      <!-- Telegram Alerts Button -->
+      <button id="btn-telegram-modal" onclick="window.openTelegramModal()" class="hidden items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 px-3 py-1.5 rounded-lg transition-all cursor-pointer shrink-0 text-[12px] font-semibold whitespace-nowrap" type="button" title="Cấu hình thông báo Telegram Bot">
+        <span class="material-symbols-outlined text-[16px] text-[#F2B84B]">notifications_active</span>
+        <span class="hidden sm:inline">Cảnh báo</span>
+        <span id="tg-header-badge" class="w-2 h-2 rounded-full bg-[#F2B84B]"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Left Sidebar Navigation (Grouped by User Workflow) -->
+  <aside class="fixed left-0 top-16 bottom-0 w-64 bg-white z-40 flex flex-col py-5 justify-between border-r border-slate-200/80">
+    <div class="flex flex-col gap-5 px-3">
+      <!-- Group 1: Daily Irrigation Operations -->
+      <div>
+        <div class="px-3 mb-2">
+          <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Vận hành hằng ngày</span>
+        </div>
+        <nav id="app-nav" class="flex flex-col gap-1">
+          <a class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all bg-primary-container text-white font-semibold shadow-sm cursor-pointer" data-path="tong-quan">
+            <span class="material-symbols-outlined text-[20px]">map</span>
+            <div class="flex flex-col">
+              <span class="text-[14px] leading-snug">Tổng quan</span>
+              <span class="text-[11px] opacity-80 font-normal">Bản đồ &amp; Quyết định nhanh</span>
+            </div>
+          </a>
+          <a class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-all cursor-pointer" data-path="tuoi-tieu">
+            <span class="material-symbols-outlined text-[20px]">water_drop</span>
+            <div class="flex flex-col">
+              <span class="text-[14px] leading-snug">Tưới tiêu</span>
+              <span class="text-[11px] opacity-75 font-normal">Danh sách &amp; Lệnh tưới</span>
+            </div>
+          </a>
+          <a class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-all cursor-pointer" data-path="du-bao">
+            <span class="material-symbols-outlined text-[20px]">trending_up</span>
+            <div class="flex flex-col">
+              <span class="text-[14px] leading-snug">Dự báo</span>
+              <span class="text-[11px] opacity-75 font-normal">Chi tiết ẩm độ T+1 → T+3</span>
+            </div>
+          </a>
+
+          <!-- Group 2 Divider -->
+          <div class="px-3 pt-4 pb-1.5 mt-2 border-t border-slate-100">
+            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Phân tích &amp; Quản trị</span>
+          </div>
+
+          <a class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-all cursor-pointer" data-path="lich-su">
+            <span class="material-symbols-outlined text-[20px]">history</span>
+            <div class="flex flex-col">
+              <span class="text-[14px] leading-snug">Lịch sử</span>
+              <span class="text-[11px] opacity-75 font-normal">Đối chiếu Thực tế vs Dự báo</span>
+            </div>
+          </a>
+          <a class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-all cursor-pointer" data-path="he-thong">
+            <span class="material-symbols-outlined text-[20px]">settings</span>
+            <div class="flex flex-col">
+              <span class="text-[14px] leading-snug">Hệ thống</span>
+              <span class="text-[11px] opacity-75 font-normal">AI Pipeline &amp; Cảm biến</span>
+            </div>
+          </a>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Station Health Summary -->
+    <div class="px-4">
+      <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col gap-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[12px] text-slate-500 font-medium">Trạm thí điểm Mekong</span>
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        </div>
+        <span class="font-label-numeric text-[13px] text-slate-900 font-bold">42/42 Ô đang hoạt động</span>
+        <div class="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden mt-0.5">
+          <div class="bg-emerald-600 h-full w-full rounded-full"></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content Wrapper with Sub-views -->
+  <div class="pl-64">
+    <main class="relative w-full pt-16 bg-surface min-h-[calc(100vh-4rem)]">
+      <!-- VIEW 1: TỔNG QUAN (Action-First & Guided Workflow) -->
+      <section id="view-tong-quan" class="app-view w-full pb-16">
+        <div class="flex flex-col w-full">
+          <!-- Top Operational Filter Bar -->
+          <div class="w-full bg-white px-6 py-3.5 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <h1 class="text-[17px] font-bold text-slate-900 tracking-tight flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary text-[20px]">map</span>
+                <span>Bản đồ Giám sát Độ ẩm ĐBSCL</span>
+              </h1>
+              <span class="text-[12px] text-slate-500 hidden lg:inline">• 42 ô quan trắc lúa AWD (An Giang – Đồng Tháp)</span>
+            </div>
+
+            <!-- Quick Status Filters -->
+            <div class="flex items-center gap-2 flex-wrap">
+              <button class="px-3.5 py-1.5 rounded-full bg-primary text-white text-[12px] font-semibold shadow-sm transition-all hover:bg-primary-container cursor-pointer" id="btn-filter-all" onclick="filterCells('all')" type="button">
+                Tất cả <span id="count-filter-all">0</span> ô
+              </button>
+              <button class="px-3.5 py-1.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[12px] font-semibold hover:bg-rose-100 transition-all flex items-center gap-1.5 cursor-pointer" id="btn-filter-dry" onclick="filterCells('dry')" type="button">
+                <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                Cần tưới ngay (<span id="count-filter-dry">0</span>)
+              </button>
+              <button class="px-3.5 py-1.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[12px] font-semibold hover:bg-amber-100 transition-all flex items-center gap-1.5 cursor-pointer" id="btn-filter-watch" onclick="filterCells('watch')" type="button">
+                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                Cần theo dõi (<span id="count-filter-watch">0</span>)
+              </button>
+              <button class="px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[12px] font-semibold hover:bg-emerald-100 transition-all flex items-center gap-1.5 cursor-pointer" id="btn-filter-normal" onclick="filterCells('normal')" type="button">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                Ổn định (<span id="count-filter-normal">0</span>)
+              </button>
+            </div>
+          </div>
+
+          <!-- Compact 3-Step Operator Guide Strip (Dismissible) -->
+          <div id="quick-workflow-guide" class="mx-6 mt-4 px-4 py-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80 flex flex-wrap items-center justify-between gap-2 text-[13px] text-slate-700">
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <span class="font-semibold text-emerald-900 flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[17px] text-emerald-700">tips_and_updates</span>
+                Thao tác nhanh:
+              </span>
+              <span><strong class="text-emerald-800">1.</strong> Lọc &amp; chọn ô trên bản đồ</span>
+              <span class="text-slate-300 hidden sm:inline">→</span>
+              <span><strong class="text-emerald-800">2.</strong> Xem độ ẩm &amp; khuyến nghị bên phải</span>
+              <span class="text-slate-300 hidden sm:inline">→</span>
+              <span><strong class="text-emerald-800">3.</strong> Bấm kích hoạt tưới hoặc mở tab <strong>Dự báo</strong></span>
+            </div>
+            <button type="button" onclick="document.getElementById('quick-workflow-guide').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 transition-colors cursor-pointer p-0.5 rounded" title="Ẩn hướng dẫn">
+              <span class="material-symbols-outlined text-[18px]">close</span>
+            </button>
+          </div>
+
+          <!-- Main Canvas: Clean 2-Column Split Workspace -->
+          <div class="w-full grid grid-cols-1 xl:grid-cols-12 gap-6 px-6 py-4">
+            <!-- LEFT COLUMN: INTERACTIVE GIS MAP [7 Cols] -->
+            <div class="xl:col-span-7 flex flex-col gap-3">
+              <div class="relative w-full bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden flex flex-col">
+                <div class="relative w-full h-[590px] bg-slate-100">
+                  <div id="leaflet-map" class="w-full h-full" style="z-index: 5;"></div>
+
+                  <!-- Single Authoritative AWD Legend (Bottom-Left) -->
+                  <div class="absolute bottom-3.5 left-3.5 z-[1000] bg-white/95 backdrop-blur-md px-3.5 py-2 rounded-xl shadow-md border border-slate-200/80 text-[12px] flex flex-wrap items-center gap-3.5">
+                    <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span><span class="font-medium text-slate-700">Đủ ẩm (&gt;30%)</span></div>
+                    <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span><span class="font-medium text-slate-700">Theo dõi (25–30%)</span></div>
+                    <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span><span class="font-medium text-slate-700">Cần tưới (&lt;25%)</span></div>
+                    <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-500 inline-block"></span><span class="font-medium text-slate-700">Đang tưới</span></div>
+                  </div>
+
+                  <!-- Compact Non-Blocking Map Toolbar (Top-Left) -->
+                  <div class="absolute top-3 left-14 z-[1000] flex flex-wrap items-center gap-2">
+                    <div class="bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-lg shadow-sm border border-slate-200/80 text-[12px] flex items-center gap-1.5">
+                      <span class="material-symbols-outlined text-[15px] text-secondary">explore</span>
+                      <span class="font-label-numeric font-medium text-slate-700" id="map-coords-indicator">10.5° N, 105.4° E • 42 ô</span>
+                    </div>
+
+                    <div class="bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-lg shadow-sm border border-slate-200/80 text-[12px] flex items-center gap-1">
+                      <span class="material-symbols-outlined text-[15px] text-slate-500">label</span>
+                      <select id="map-label-mode" onchange="window.setMapLabelMode(this.value)" class="text-[12px] bg-transparent text-slate-800 font-medium focus:outline-none cursor-pointer py-0.5">
+                        <option value="auto">Nhãn: Tự động</option>
+                        <option value="all">Nhãn: Tất cả</option>
+                        <option value="minimal">Nhãn: Tối giản</option>
+                      </select>
+                    </div>
+
+                    <button type="button" onclick="window.fitFarmBounds()" class="bg-white/95 backdrop-blur-md hover:bg-slate-50 px-2.5 py-1.5 rounded-lg shadow-sm border border-slate-200/80 text-[12px] font-semibold text-primary flex items-center gap-1 transition-all cursor-pointer" title="Căn chỉnh khung nhìn vừa 42 ô canh tác">
+                      <span class="material-symbols-outlined text-[15px]">crop_free</span>
+                      <span class="hidden sm:inline">Vừa vùng</span>
+                    </button>
+
+                    <button type="button" onclick="window.zoomToCellSensors()" class="bg-white/95 backdrop-blur-md hover:bg-emerald-50 px-2.5 py-1.5 rounded-lg shadow-sm border border-emerald-200 text-[12px] font-semibold text-emerald-800 flex items-center gap-1 transition-all cursor-pointer" title="Phóng to vào ô đang chọn để xem 6 cảm biến IoT nội ô">
+                      <span class="material-symbols-outlined text-[15px]">sensors</span>
+                      <span class="hidden sm:inline">Soi cảm biến ô</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Clean Single-Line Canal & Pump Footer -->
+                <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                  <div class="flex items-center gap-2 text-slate-700">
+                    <span class="material-symbols-outlined text-[16px] text-sky-600">water</span>
+                    <span id="canal-salinity-badge" class="font-label-numeric font-medium">Độ mặn Kênh Vĩnh Tế: 0.18 g/L (An toàn)</span>
+                  </div>
+                  <div class="flex items-center gap-1.5 text-emerald-700 font-semibold">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <span>Trạm bơm Thoại Hà: Sẵn sàng</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT COLUMN: ACTION-FIRST DECISION PANEL [5 Cols] -->
+            <div class="xl:col-span-5 flex flex-col gap-4">
+              <!-- CARD 1: Selected Cell Identity & Current Moisture -->
+              <div class="w-full bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 flex flex-col gap-4">
+                <!-- Header of Selected Cell -->
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex flex-col gap-1">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="px-2.5 py-0.5 rounded-md bg-primary text-white font-label-numeric text-[13px] font-bold"><span data-inspector="cell-title">CELL_000</span></span>
+                      <span class="px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200/80 text-[12px] font-semibold"><span data-inspector="cell-subtitle">An Giang • Trạm #0</span></span>
+                      <span id="inspector-header-irrigating-badge" class="hidden px-2 py-0.5 rounded-md bg-sky-600 text-white text-[11px] font-bold animate-pulse items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span> ĐANG TƯỚI</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 text-slate-500 text-[12px]">
+                      <span class="material-symbols-outlined text-[15px]">pin_drop</span>
+                      <span data-inspector="cell-coords" class="font-label-numeric">10.421°N, 105.012°E</span>
+                      <span>•</span>
+                      <span data-inspector="cell-soil">Phù sa ngọt pha sét nhẹ</span>
+                    </div>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <span data-inspector="crop-variety" class="text-[15px] text-primary font-bold block leading-tight">Lúa OM18</span>
+                    <span data-inspector="crop-stage" class="text-[12px] text-slate-500 block mt-0.5">Ngày thứ 45 (Làm đòng)</span>
+                  </div>
+                </div>
+
+                <!-- Real-Time Active Irrigation Progress Banner (shown only while irrigating) -->
+                <div id="inspector-irrigation-card" class="hidden p-4 rounded-xl bg-gradient-to-r from-sky-950 via-sky-900 to-slate-900 border border-sky-400/50 shadow-md text-white flex-col gap-2 transition-all">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                      <span class="w-2 h-2 rounded-full bg-sky-400 animate-ping"></span>
+                      <span class="font-bold text-[12px] uppercase tracking-wider text-sky-200 flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[16px] text-sky-400 animate-spin">water_drop</span>
+                        Đang tưới tự động (120 m³/h)
+                      </span>
+                    </div>
+                    <span id="inspector-irrigation-countdown" class="px-2 py-0.5 rounded text-[12px] font-label-numeric font-bold bg-sky-500/30 text-sky-100 border border-sky-400/40">
+                      Ước tính: ~15s
+                    </span>
+                  </div>
+                  <div class="w-full bg-slate-950/70 h-2.5 rounded-full overflow-hidden border border-sky-500/30">
+                    <div id="inspector-irrigation-bar" class="h-full bg-gradient-to-r from-sky-400 via-cyan-400 to-emerald-400 rounded-full transition-all duration-500" style="width: 25%;"></div>
+                  </div>
+                  <div class="flex items-center justify-between font-label-numeric text-[12px] text-sky-100">
+                    <span>Đã cấp: <strong id="inspector-irrigation-delivered" class="text-white">0.0 mm</strong> / <span id="inspector-irrigation-target">35.0 mm</span></span>
+                    <span>Thực địa: <strong id="inspector-irrigation-field-time" class="text-sky-300">~140 phút</strong></span>
+                  </div>
+                </div>
+
+                <!-- Current Soil Moisture Gauge -->
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70 flex flex-col gap-2.5">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                      <div class="agri-icon-badge agri-icon-badge-sm agri-icon-emerald">
+                        <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" aria-hidden="true">
+                          <path d="M12 3C12 3 6 9.8 6 14.2C6 17.6 8.69 20.5 12 20.5C15.31 20.5 18 17.6 18 14.2C18 9.8 12 3 12 3Z" fill="#059669"/>
+                          <path d="M8.4 14.8C9.8 13.8 11.2 13.8 12.6 14.8C13.8 15.6 15.2 15.6 16.4 14.8C16.1 17.3 14.2 19.2 12 19.2C9.8 19.2 8.7 17.3 8.4 14.8Z" fill="#6ee7b7" fill-opacity="0.7"/>
+                        </svg>
+                      </div>
+                      <span class="text-[14px] text-slate-800 font-semibold">Độ ẩm đất tầng rễ hiện tại</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <span class="font-label-numeric text-[28px] leading-none text-primary font-extrabold"><span data-inspector="rootzone-vwc">32.4%</span></span>
+                      <span data-inspector="moisture-badge" class="text-[11px] px-2 py-0.5 bg-emerald-100 text-emerald-800 font-bold rounded-md">ẨM TỐT</span>
+                    </div>
+                  </div>
+                  <div class="w-full flex flex-col gap-1.5">
+                    <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden relative">
+                      <div class="absolute left-0 top-0 bottom-0 w-[25%] bg-rose-500/20"></div>
+                      <div class="absolute left-[25%] top-0 bottom-0 w-[5%] bg-amber-400/30"></div>
+                      <div class="absolute left-[30%] top-0 bottom-0 w-[15%] bg-emerald-500/20"></div>
+                      <div data-inspector="moisture-bar" class="h-full bg-primary-container rounded-full transition-all duration-700 relative z-10" style="width: 68%;"></div>
+                    </div>
+                    <div class="flex justify-between font-label-numeric text-[11px] text-slate-500">
+                      <span>0%</span>
+                      <span class="text-rose-600 font-medium">Héo 20%</span>
+                      <span class="text-amber-700 font-semibold">AWD 25%</span>
+                      <span class="text-emerald-700 font-semibold">Tối ưu 30–40%</span>
+                      <span>&gt;45%</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- CARD 2: PRIMARY DECISION & ACTION (ABOVE THE FOLD) -->
+              <div data-inspector="rec-banner" class="w-full bg-gradient-to-br from-primary-container to-primary text-white rounded-2xl shadow-md p-5 flex flex-col gap-4 relative overflow-hidden transition-all duration-500">
+                <div class="absolute -right-8 -bottom-8 w-36 h-36 rounded-full bg-white/5 pointer-events-none"></div>
+
+                <div class="flex items-center justify-between relative z-10">
+                  <span class="px-2.5 py-0.5 rounded-md bg-white/15 text-white text-[11px] font-bold uppercase tracking-wider">Khuyến nghị hành động</span>
+                  <span class="text-[12px] text-emerald-200 font-medium flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+                    AI Decision Engine
+                  </span>
+                </div>
+
+                <div class="flex items-center gap-3.5 relative z-10">
+                  <div data-inspector="rec-icon-bg" class="w-12 h-12 rounded-xl bg-white/20 text-white flex items-center justify-center shrink-0">
+                    <span data-inspector="rec-icon" class="material-symbols-outlined text-[28px]">check_circle</span>
+                  </div>
+                  <div class="flex flex-col">
+                    <span data-inspector="rec-title" class="text-[22px] leading-tight text-white font-extrabold tracking-tight">KHÔNG CẦN TƯỚI</span>
+                    <span data-inspector="rec-sub" class="text-[12px] text-white/80 font-medium mt-0.5">Ổn định • Độ ẩm trong ngưỡng tối ưu</span>
+                  </div>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-black/15 backdrop-blur-sm relative z-10 flex flex-col gap-1.5">
+                  <p data-inspector="rec-rationale" class="text-[13.5px] text-white/95 leading-relaxed">
+                    Đang tải dữ liệu nông học...
+                  </p>
+                  <div class="flex items-center gap-1.5 text-white/75 text-[12px] pt-0.5">
+                    <span class="material-symbols-outlined text-[15px]">schedule</span>
+                    <span>Đánh giá tiếp theo: <strong data-inspector="rec-schedule" class="text-white font-semibold">Sau 24 giờ (06:00 ngày mai)</strong></span>
+                  </div>
+                </div>
+
+                <!-- Clear Primary & Secondary CTAs -->
+                <div class="flex items-center gap-2.5 relative z-10 flex-wrap sm:flex-nowrap">
+                  <button data-inspector="valve-btn" class="flex-1 flex items-center justify-center gap-2 bg-[#0284C7] hover:bg-[#0369A1] text-white px-4 py-2.5 rounded-xl text-[13px] font-bold shadow-sm transition-all cursor-pointer">
+                    <span class="material-symbols-outlined text-[19px]">water_drop</span>
+                    <span>KÍCH HOẠT VAN TƯỚI</span>
+                  </button>
+                  <button type="button" onclick="window.switchView && window.switchView('du-bao')" class="flex items-center justify-center gap-1.5 bg-white/15 hover:bg-white/25 text-white px-3.5 py-2.5 rounded-xl text-[13px] font-semibold transition-all cursor-pointer whitespace-nowrap">
+                    <span>Xem dự báo</span>
+                    <span class="material-symbols-outlined text-[17px]">arrow_forward</span>
+                  </button>
+                  <button type="button" onclick="openThresholdModal()" class="flex items-center justify-center bg-white/10 hover:bg-white/20 text-white p-2.5 rounded-xl transition-all cursor-pointer" title="Thiết lập ngưỡng cảnh báo">
+                    <span class="material-symbols-outlined text-[19px]">tune</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- CARD 3: PROGRESSIVE DISCLOSURE (Collapsed by default to reduce clutter) -->
+              <details class="progressive-panel w-full bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                <summary class="px-5 py-3.5 flex items-center justify-between hover:bg-slate-50 transition-colors select-none">
+                  <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[19px] text-secondary">analytics</span>
+                    <span class="text-[13.5px] font-semibold text-slate-800">Xem nhanh dự báo T+1 → T+3 &amp; cảm biến phụ</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span data-inspector="et0-val" class="font-label-numeric text-[12px] text-secondary font-semibold">ET₀: 4.2 mm/ngày</span>
+                    <span class="material-symbols-outlined text-[20px] text-slate-400 progressive-chevron transition-transform duration-200">expand_more</span>
+                  </div>
+                </summary>
+
+                <div class="px-5 pb-5 pt-2 border-t border-slate-100 flex flex-col gap-4">
+                  <!-- T+1, T+2, T+3 Mini Cards -->
+                  <div class="grid grid-cols-3 gap-2.5">
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/60 flex flex-col justify-between">
+                      <span class="text-[11px] text-slate-500 font-medium">T+1 (Ngày mai)</span>
+                      <div class="flex items-center justify-between mt-1">
+                        <span data-inspector="card-t1-val" class="font-label-numeric text-[16px] font-bold text-slate-900">--%</span>
+                        <span data-inspector="card-t1-icon" class="material-symbols-outlined text-amber-600 text-[18px]">trending_down</span>
+                      </div>
+                      <span data-inspector="card-t1-desc" class="text-[11px] text-slate-500 mt-0.5">Giảm nhẹ</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/60 flex flex-col justify-between">
+                      <span class="text-[11px] text-slate-500 font-medium">T+2 (Ngày kia)</span>
+                      <div class="flex items-center justify-between mt-1">
+                        <span data-inspector="card-t2-val" class="font-label-numeric text-[16px] font-bold text-slate-900">--%</span>
+                        <span data-inspector="card-t2-icon" class="material-symbols-outlined text-amber-600 text-[18px]">trending_down</span>
+                      </div>
+                      <span data-inspector="card-t2-desc" class="text-[11px] text-slate-500 mt-0.5">Tiếp tục giảm</span>
+                    </div>
+                    <div data-inspector="card-t3-box" class="p-3 rounded-xl bg-slate-50 border border-slate-200/60 flex flex-col justify-between">
+                      <span class="text-[11px] text-slate-500 font-medium">T+3 (Sau 3 ngày)</span>
+                      <div class="flex items-center justify-between mt-1">
+                        <span data-inspector="card-t3-val" class="font-label-numeric text-[16px] font-bold text-slate-900">--%</span>
+                        <span data-inspector="card-t3-icon" class="material-symbols-outlined text-amber-700 text-[18px]">warning</span>
+                      </div>
+                      <span data-inspector="card-t3-desc" class="text-[11px] text-slate-500 font-medium mt-0.5">Gần ngưỡng 25%</span>
+                    </div>
+                  </div>
+
+                  <!-- Inline SVG Depletion Sparkline (Undistorted Proportional Chart) -->
+                  <div class="w-full bg-slate-50/90 rounded-xl p-3.5 border border-slate-200/80 flex flex-col gap-1.5">
+                    <div class="flex items-center justify-between text-[12px] text-slate-700">
+                      <span class="font-semibold">Đường suy thoái độ ẩm dự báo</span>
+                      <span data-inspector="svg-warning-label" class="font-label-numeric text-[11.5px] font-semibold text-rose-600">Ngưỡng AWD: 25%</span>
+                    </div>
+                    <div id="inspector-svg-container" class="w-full h-36 flex items-center justify-center"></div>
+                  </div>
+
+                  <!-- Auxiliary Sensors -->
+                  <div class="grid grid-cols-3 gap-2.5 pt-0.5">
+                    <div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                      <div class="w-8 h-8 rounded-lg bg-amber-100/80 text-amber-700 flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-[18px]">device_thermostat</span>
+                      </div>
+                      <div class="flex flex-col min-w-0">
+                        <span class="text-[11px] text-slate-500 whitespace-nowrap">Nhiệt độ đất</span>
+                        <span data-inspector="sensor-soil-temp" class="font-label-numeric text-[13px] font-bold text-slate-900 whitespace-nowrap">--°C</span>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                      <div class="w-8 h-8 rounded-lg bg-sky-100/80 text-sky-700 flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-[18px]">water_drop</span>
+                      </div>
+                      <div class="flex flex-col min-w-0">
+                        <span class="text-[11px] text-slate-500 whitespace-nowrap">Mưa 24h qua</span>
+                        <span data-inspector="sensor-rain-24h" class="font-label-numeric text-[13px] font-bold text-slate-900 whitespace-nowrap">-- mm</span>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                      <div class="w-8 h-8 rounded-lg bg-indigo-100/80 text-indigo-700 flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-[18px]">rainy</span>
+                      </div>
+                      <div class="flex flex-col min-w-0">
+                        <span class="text-[11px] text-slate-500 whitespace-nowrap">Dự báo 48h</span>
+                        <span data-inspector="sensor-rain-48h" class="font-label-numeric text-[13px] font-bold text-slate-900 whitespace-nowrap">-- mm</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </details>
+            </div>
+          </div>
+
+          <!-- Floating Quick Toast Notification (replaces backend Kafka/SSE bottom ribbon) -->
+          <div class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 items-center gap-2 px-4 py-2 bg-slate-900 text-white rounded-full shadow-lg text-[13px] font-medium" id="quick-toast">
+            <span class="material-symbols-outlined text-[16px] text-emerald-400">check</span>
+            <span>Đã ghi nhận quyết định vào cơ sở dữ liệu canh tác</span>
+          </div>
+<!-- Interactive Logic Handlers (Vanilla JavaScript) -->
+<script>
+    // Quick Cell Filter Interaction
+    function filterCells(type) {
+      const allCells = document.querySelectorAll('.cell-node');
+      const buttons = {
+        all: document.getElementById('btn-filter-all'),
+        dry: document.getElementById('btn-filter-dry'),
+        watch: document.getElementById('btn-filter-watch'),
+        normal: document.getElementById('btn-filter-normal')
+      };
+
+      // Reset button styles
+      Object.keys(buttons).forEach(key => {
+        buttons[key].classList.remove('ring-2', 'ring-offset-1', 'ring-primary');
+      });
+      buttons[type].classList.add('ring-2', 'ring-offset-1', 'ring-primary');
+
+      allCells.forEach(cell => {
+        if (type === 'all') {
+          cell.style.opacity = '1';
+          cell.style.filter = 'none';
+        } else if (type === 'dry') {
+          cell.style.opacity = cell.classList.contains('cell-dry') ? '1' : '0.2';
+          cell.style.filter = cell.classList.contains('cell-dry') ? 'none' : 'grayscale(100%)';
+        } else if (type === 'watch') {
+          cell.style.opacity = cell.classList.contains('cell-watch') ? '1' : '0.2';
+          cell.style.filter = cell.classList.contains('cell-watch') ? 'none' : 'grayscale(100%)';
+        } else if (type === 'normal') {
+          cell.style.opacity = cell.classList.contains('cell-normal') ? '1' : '0.2';
+          cell.style.filter = cell.classList.contains('cell-normal') ? 'none' : 'grayscale(100%)';
+        }
+      });
+    }
+
+    // Cell Selection handler
+    function selectCell(cellId, moisture, status) {
+      const allCells = document.querySelectorAll('.cell-node');
+      allCells.forEach(c => c.classList.remove('ring-2', 'ring-offset-2', 'ring-primary'));
+      
+      const toast = document.getElementById('quick-toast');
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      toast.innerHTML = `<span class="material-symbols-outlined text-[16px]">navigation</span><span>Đang tải số liệu quan trắc ô ${cellId}...</span>`;
+      
+      setTimeout(() => {
+        toast.classList.remove('flex');
+        toast.classList.add('hidden');
+      }, 2000);
+    }
+
+    // Confirmation Action
+    function confirmInspection() {
+      const btn = document.getElementById('btn-confirm');
+      const toast = document.getElementById('quick-toast');
+      
+      btn.innerHTML = `<span class="material-symbols-outlined text-[20px] text-primary">done_all</span><span>Đã xác nhận (Lưu trữ)</span>`;
+      btn.classList.add('bg-primary-fixed-dim');
+      
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      toast.innerHTML = `<span class="material-symbols-outlined text-[16px]">check</span><span>Đã ghi nhận nhật ký thủy văn thành công</span>`;
+      
+      setTimeout(() => {
+        toast.classList.remove('flex');
+        toast.classList.add('hidden');
+      }, 3000);
+    }
+
+    function openThresholdModal() {
+      alert("Thiết lập ngưỡng cảnh báo cho AG-023: Ngưỡng héo 45% | Ngưỡng tưới can thiệp 50% | Thời gian dự phòng: 24h.");
+    }
+  </script>
+</div>
+      </section>
+
+      <!-- VIEW 2: DỰ BÁO T+1 .. T+3 -->
+      <section id="view-du-bao" class="app-view w-full hidden">
+  <div class="flex flex-col w-full">
+    <div class="p-4 lg:p-6 flex flex-col gap-5 max-w-[1720px] mx-auto w-full">
+
+      <!-- 1. TOP HEADER & METADATA BAR -->
+      <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant/15 shadow-sm">
+        <div class="flex flex-col gap-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-primary text-on-primary font-label-numeric text-[11px] font-bold uppercase tracking-wider">AI Pipeline v4.2</span>
+            <span class="text-on-surface-variant font-label-sm text-xs uppercase tracking-wide">Mô hình Hybrid Khí tượng Thủy văn & Thổ nhưỡng</span>
+            <span class="text-outline-variant">•</span>
+            <span class="text-secondary font-label-numeric text-xs font-semibold flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
+              RMSE: 1.42% • Độ tin cậy 95%
+            </span>
+          </div>
+          <h1 class="text-2xl font-bold text-on-surface tracking-tight mt-1">Dự Báo Động Thái Nước & Khí Quyển</h1>
+          <p class="text-sm text-on-surface-variant">Mô phỏng cân bằng ẩm tầng rễ (0–30cm), bốc thoát hơi ET0 và dự báo chuỗi thời gian T+1 đến T+3 (Đồng bằng Sông Cửu Long).</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center gap-2 bg-surface-container-low px-3.5 py-2 rounded-xl border border-outline-variant/20">
+            <span class="material-symbols-outlined text-secondary text-[20px]">psychology</span>
+            <div class="flex flex-col">
+              <span class="text-[10px] text-on-surface-variant uppercase font-semibold">Chu kỳ suy luận AI</span>
+              <span class="text-xs font-bold text-on-surface font-label-numeric">15 phút / lần (Epoch #1,848)</span>
+            </div>
+          </div>
+          <button id="btn-export-csv" class="flex items-center gap-1.5 bg-surface-container-low hover:bg-surface-container text-on-surface px-4 py-2 rounded-xl border border-outline-variant/20 text-xs font-semibold transition-all shadow-sm" type="button" onclick="window.exportForecastCSV()">
+            <span class="material-symbols-outlined text-[18px]">download</span>
+            <span>Xuất dữ liệu CSV</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. FULL-WIDTH CONTROL & INTERACTIVE CELL SELECTOR BAR -->
+      <div class="bg-surface-container-lowest rounded-2xl p-4 border border-outline-variant/15 shadow-sm flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+        <!-- Left: Cell Selector with Stepper Navigation -->
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="text-xs font-bold text-on-surface-variant uppercase flex items-center gap-1.5 shrink-0">
+            <span class="material-symbols-outlined text-primary text-[18px]">location_on</span> Chọn Ô Quan Trắc:
+          </span>
+
+          <div class="flex items-center gap-1 bg-surface-container-low p-1 rounded-xl border border-outline-variant/25">
+            <button onclick="window.stepForecastCell(-1)" title="Ô quan trắc trước" class="p-1.5 rounded-lg hover:bg-surface-container hover:text-primary text-on-surface-variant transition-colors" type="button">
+              <span class="material-symbols-outlined text-[18px]">chevron_left</span>
+            </button>
+            <select id="forecast-cell-select" class="px-3 py-1.5 rounded-lg bg-surface-container-lowest border-0 text-xs font-bold text-primary cursor-pointer shadow-sm focus:ring-2 focus:ring-primary">
+            </select>
+            <button onclick="window.stepForecastCell(1)" title="Ô quan trắc kế tiếp" class="p-1.5 rounded-lg hover:bg-surface-container hover:text-primary text-on-surface-variant transition-colors" type="button">
+              <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+            </button>
+          </div>
+
+          <span id="forecast-active-badge" class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold shadow-sm">OPTIMAL</span>
+          <span id="forecast-header-cell-tag" class="text-xs font-semibold text-on-surface-variant bg-surface-container-low px-2.5 py-1 rounded-lg border border-outline-variant/20">CELL_001 (An Giang)</span>
+        </div>
+
+        <!-- Right: Fast Region Filter and Layer Toggle -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs text-on-surface-variant font-medium mr-1">Lọc nhanh:</span>
+          <button onclick="window.filterForecastProvince('ALL')" id="btn-fc-filter-all" class="px-3 py-1 rounded-lg text-xs font-bold bg-primary text-on-primary transition-all shadow-sm">Tất cả (42)</button>
+          <button onclick="window.filterForecastProvince('An Giang')" id="btn-fc-filter-ag" class="px-3 py-1 rounded-lg text-xs font-semibold bg-surface-container-low hover:bg-surface-container text-on-surface transition-all">An Giang (24)</button>
+          <button onclick="window.filterForecastProvince('Dong Thap')" id="btn-fc-filter-dt" class="px-3 py-1 rounded-lg text-xs font-semibold bg-surface-container-low hover:bg-surface-container text-on-surface transition-all">Đồng Tháp (18)</button>
+        </div>
+      </div>
+
+      <!-- 3. BALANCED 12-COLUMN MAIN WORKSPACE -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+        <!-- ======================================================== -->
+        <!-- LEFT / MAIN STAGE (8 COLS): KPIS, DYNAMIC FORECAST CHART, HYDROLOGY -->
+        <!-- ======================================================== -->
+        <div class="xl:col-span-8 flex flex-col gap-5">
+
+          <!-- 4 KPI Summary Cards -->
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5">
+            <!-- KPI 1: Độ ẩm rễ hiện tại T0 -->
+            <div class="bg-surface-container-lowest p-4 rounded-2xl border border-outline-variant/15 shadow-sm flex flex-col justify-between hover:border-primary/40 transition-colors">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wide">Ẩm Độ Rễ Lúc Này (T0)</span>
+                <div class="agri-icon-badge agri-icon-badge-sm agri-icon-emerald">
+                  <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" aria-hidden="true">
+                    <path d="M12 3C12 3 6 9.8 6 14.2C6 17.6 8.69 20.5 12 20.5C15.31 20.5 18 17.6 18 14.2C18 9.8 12 3 12 3Z" fill="#10b981"/>
+                    <path d="M9.1 13.6C9.1 11.8 10.1 9.8 11.2 8.4C10.2 10.6 10.1 12.4 10.7 14.2C9.8 14.4 9.1 14 9.1 13.6Z" fill="white" fill-opacity="0.5"/>
+                  </svg>
+                </div>
+              </div>
+              <div class="my-2">
+                <div class="flex items-baseline gap-2">
+                  <span id="forecast-card-t0" class="text-2xl font-black text-primary font-label-numeric">34.8%</span>
+                  <span id="forecast-card-t0-status" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Đủ ẩm an toàn</span>
+                </div>
+              </div>
+              <span class="text-[11px] text-on-surface-variant">Tầng rễ SWVL2 (7–28cm)</span>
+            </div>
+
+            <!-- KPI 2: Dự báo T+3 (72h) -->
+            <div class="bg-surface-container-lowest p-4 rounded-2xl border border-outline-variant/15 shadow-sm flex flex-col justify-between hover:border-secondary/40 transition-colors">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wide">Dự Báo T+3 (+72H)</span>
+                <div class="agri-icon-badge agri-icon-badge-sm agri-icon-sky">
+                  <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" aria-hidden="true">
+                    <path d="M4 8.5L9.5 13.5L13.5 10L20 16" stroke="#0284c7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M15.5 16H20V11.5" stroke="#0284c7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="9.5" cy="13.5" r="2.2" fill="#38bdf8" stroke="white" stroke-width="1.2"/>
+                  </svg>
+                </div>
+              </div>
+              <div class="my-2">
+                <div class="flex items-baseline gap-2">
+                  <span id="forecast-card-t3" class="text-2xl font-black text-secondary font-label-numeric">28.5%</span>
+                  <span id="forecast-card-t3-status" class="text-xs font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded">Duy trì an toàn</span>
+                </div>
+              </div>
+              <span class="text-[11px] text-on-surface-variant">Ngưỡng can thiệp AWD: 25.0%</span>
+            </div>
+
+            <!-- KPI 3: Bốc thoát hơi ET0 -->
+            <div class="bg-surface-container-lowest p-4 rounded-2xl border border-outline-variant/15 shadow-sm flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wide">Bốc Thoát Hơi ET0</span>
+                <div class="agri-icon-badge agri-icon-badge-sm agri-icon-amber">
+                  <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4.5" fill="#f59e0b"/>
+                    <circle cx="10.8" cy="10.8" r="1.4" fill="#fef3c7" fill-opacity="0.8"/>
+                    <path d="M12 3.2V5.4M12 18.6V20.8M3.2 12H5.4M18.6 12H20.8M5.8 5.8L7.3 7.3M16.7 16.7L18.2 18.2M18.2 5.8L16.7 7.3M7.3 16.7L5.8 18.2" stroke="#d97706" stroke-width="1.8" stroke-linecap="round"/>
+                  </svg>
+                </div>
+              </div>
+              <div class="my-2">
+                <div class="flex items-baseline gap-1.5">
+                  <span id="forecast-card-et0" class="text-2xl font-black text-on-surface font-label-numeric">4.6</span>
+                  <span class="text-xs font-semibold text-on-surface-variant">mm/ngày</span>
+                </div>
+              </div>
+              <span class="text-[11px] text-amber-700 font-medium">Bức xạ cao • Gió Tây Nam</span>
+            </div>
+
+            <!-- KPI 4: Mưa tích lũy dự kiến -->
+            <div class="bg-surface-container-lowest p-4 rounded-2xl border border-outline-variant/15 shadow-sm flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wide">Mưa Dự Kiến (72h)</span>
+                <div class="agri-icon-badge agri-icon-badge-sm agri-icon-sky">
+                  <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" aria-hidden="true">
+                    <path d="M7.5 14.5H17C18.93 14.5 20.5 12.93 20.5 11C20.5 9.21 19.15 7.73 17.42 7.53C16.79 5.5 14.9 4 12.65 4C10.01 4 7.85 6.04 7.66 8.63C5.86 8.92 4.5 10.48 4.5 12.35C4.5 13.54 5.84 14.5 7.5 14.5Z" fill="#38bdf8"/>
+                    <path d="M9 17L8 20M13 17L12 20M17 17L16 20" stroke="#0284c7" stroke-width="1.9" stroke-linecap="round"/>
+                  </svg>
+                </div>
+              </div>
+              <div class="my-2">
+                <div class="flex items-baseline gap-1.5">
+                  <span id="forecast-card-rain" class="text-2xl font-black text-blue-700 font-label-numeric">1.4</span>
+                  <span class="text-xs font-semibold text-on-surface-variant">mm</span>
+                </div>
+              </div>
+              <span class="text-[11px] text-on-surface-variant">Xác suất mưa thấp (&lt;20%)</span>
+            </div>
+          </div>
+
+          <!-- Interactive Time-Series Forecasting Band Chart Card -->
+          <div class="bg-surface-container-lowest rounded-2xl p-5 border border-outline-variant/15 shadow-sm flex flex-col gap-4">
+            <!-- Chart Header & Mode Selector -->
+            <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 pb-3 border-b border-surface-container-high/60">
+              <div class="flex flex-col">
+                <h2 class="text-base font-bold text-on-surface flex items-center gap-2">
+                  <span>Động Thái Ẩm Độ Đất 3 Tầng & Dải Dự Báo 72h</span>
+                  <span class="text-xs font-normal text-on-surface-variant">(0 – 100cm)</span>
+                </h2>
+                <span class="text-xs text-on-surface-variant">Mô phỏng động lực học tiêu hao nước ngầm và vùng rễ cây lúa qua 72 giờ tới</span>
+              </div>
+
+              <!-- Variable Toggle Buttons -->
+              <div class="flex items-center bg-surface-container-low p-1 rounded-xl border border-outline-variant/20">
+                <button id="btn-chart-layer-all" onclick="window.toggleForecastChartMode('all')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-surface-container-lowest text-primary shadow-sm transition-all" type="button">Tất cả tầng</button>
+                <button id="btn-chart-layer-root" onclick="window.toggleForecastChartMode('rootzone')" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-on-surface-variant hover:text-on-surface transition-all" type="button">Chỉ tầng rễ SWVL2</button>
+              </div>
+            </div>
+
+            <!-- Canvas Chart Area -->
+            <div class="relative w-full h-[360px] bg-surface-container-lowest rounded-xl">
+              <canvas id="forecastChart"></canvas>
+            </div>
+
+            <!-- Agronomic Zones Indicator Bar -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-surface-container-high/60 text-xs">
+              <div class="flex items-center gap-2 bg-emerald-50 text-emerald-900 p-2.5 rounded-xl border border-emerald-200/50">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 shrink-0"></span>
+                <div class="flex flex-col">
+                  <span class="font-bold">Vùng tối ưu phát triển (30% – 38%)</span>
+                  <span class="text-[11px] text-emerald-700">Rễ hô hấp tốt, giữ ẩm lý tưởng cho đẻ nhánh</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 bg-amber-50 text-amber-900 p-2.5 rounded-xl border border-amber-200/50">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-600 shrink-0"></span>
+                <div class="flex flex-col">
+                  <span class="font-bold">Ngưỡng phơi chân ruộng AWD (25% – 30%)</span>
+                  <span class="text-[11px] text-amber-700">Tiết kiệm nước, kích thích rễ ăn sâu vào đất</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 bg-rose-50 text-rose-900 p-2.5 rounded-xl border border-rose-200/50">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-600 shrink-0"></span>
+                <div class="flex flex-col">
+                  <span class="font-bold">Điểm hạn hán can thiệp (&lt; 25%)</span>
+                  <span class="text-[11px] text-rose-700">Bắt buộc bơm cấp nước ngay trong 6–12h</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Water Balance Matrix & Environmental Factors -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+            <div class="bg-surface-container-lowest p-4 rounded-2xl border border-outline-variant/15 shadow-sm flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-on-surface-variant uppercase">Mô Phỏng Cân Bằng Nước</span>
+                <span class="material-symbols-outlined text-secondary text-[20px]">balance</span>
+              </div>
+              <div class="my-2.5">
+                <div class="text-xl font-bold text-on-surface font-label-numeric">
+                  <span id="forecast-balance-deficit">-4.2 mm</span>
+                </div>
+                <p class="text-xs text-on-surface-variant mt-1">Thâm hụt ròng lũy kế 72h tới (Mưa - ET0)</p>
+              </div>
+              <div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+                <div class="bg-secondary h-full rounded-full transition-all duration-500" style="width: 65%"></div>
+              </div>
+            </div>
+
+            <div class="bg-surface-container-lowest p-4 rounded-2xl border border-outline-variant/15 shadow-sm flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-on-surface-variant uppercase">Độ Mặn Kênh Cấp (ECe)</span>
+                <span class="material-symbols-outlined text-primary text-[20px]">water_ph</span>
+              </div>
+              <div class="my-2.5">
+                <div class="flex items-baseline gap-1.5">
+                  <span id="forecast-salinity" class="text-xl font-bold text-primary font-label-numeric">0.38</span>
+                  <span class="text-xs text-on-surface-variant">g/l</span>
+                </div>
+                <p class="text-xs text-on-surface-variant mt-1">Cống Trà Sư / Kênh Vĩnh Tế (Ngưỡng an toàn &lt; 1.0 g/l)</p>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold w-fit">An toàn tưới tự do</span>
+            </div>
+
+            <div class="bg-surface-container-lowest p-4 rounded-2xl border border-outline-variant/15 shadow-sm flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-on-surface-variant uppercase">Thời Điểm Cần Tưới</span>
+                <span class="material-symbols-outlined text-amber-600 text-[20px]">alarm_on</span>
+              </div>
+              <div class="my-2.5">
+                <span id="forecast-timing" class="text-xl font-bold text-amber-700">Đủ ẩm an toàn</span>
+                <p class="text-xs text-on-surface-variant mt-1">Khung giờ đề xuất: Sáng sớm 06:00 – 08:30</p>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant text-[11px] font-bold w-fit">Tránh bốc thoát hơi nắng trưa</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======================================================== -->
+        <!-- RIGHT COLUMN (4 COLS): DISPATCH HUB, ACTION & NEIGHBOR CELLS -->
+        <!-- ======================================================== -->
+        <div class="xl:col-span-4 flex flex-col gap-5">
+
+          <!-- 1. DECISION & IRRIGATION DISPATCH HUB (Clear Operational Actions) -->
+          <div class="bg-surface-container-lowest rounded-2xl p-5 border border-primary/25 shadow-sm flex flex-col gap-4">
+            <div class="flex items-center justify-between border-b border-surface-container-high/60 pb-3">
+              <div class="flex items-center gap-2">
+                <span class="p-2 rounded-xl bg-primary-container text-on-primary-container">
+                  <span class="material-symbols-outlined text-[20px]">precision_manufacturing</span>
+                </span>
+                <div>
+                  <h3 class="text-sm font-bold text-on-surface">Trung Tâm Điều Hành Cụm Van</h3>
+                  <span class="text-xs text-on-surface-variant">Tự động hóa theo quy trình AWD</span>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded bg-surface-container text-[11px] font-bold text-on-surface-variant">LoRaWAN Ready</span>
+            </div>
+
+            <!-- Current Cell Recommendation Banner -->
+            <div id="forecast-action-recommendation-box" class="p-3.5 rounded-xl bg-surface-container-low border border-outline-variant/20 flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase text-on-surface-variant">Khuyến nghị hiện tại:</span>
+                <span id="forecast-action-badge" class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-800">DUY TRÌ PHƠI NƯỚC</span>
+              </div>
+              <p id="forecast-bio-action-desc" class="text-xs text-on-surface font-medium leading-relaxed">
+                Độ ẩm tầng rễ hiện tại đạt 34.8%, đất đang trong ngưỡng phơi chân ruộng AWD an toàn. Chưa cần bơm cấp nước trong 48h tới.
+              </p>
+              <div class="flex items-center justify-between text-xs text-on-surface-variant pt-2 border-t border-outline-variant/15">
+                <span>Định lượng tưới khuyến nghị:</span>
+                <span id="forecast-action-quantity" class="font-bold text-primary">0 mm (Tiết kiệm nước)</span>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col gap-2.5">
+              <button id="btn-dispatch-irrigation" onclick="window.dispatchIrrigationAction()" class="w-full flex items-center justify-center gap-2 bg-primary hover:bg-primary-container text-on-primary py-3 rounded-xl font-bold text-xs transition-all shadow-sm" type="button">
+                <span class="material-symbols-outlined text-[18px]">water_pump</span>
+                <span>KÍCH HOẠT LỆNH BƠM TƯỚI TỰ ĐỘNG</span>
+              </button>
+              <button onclick="window.openAwdGuideModal()" class="w-full flex items-center justify-center gap-2 bg-surface-container-low hover:bg-surface-container text-on-surface py-2.5 rounded-xl font-semibold text-xs border border-outline-variant/20 transition-all" type="button">
+                <span class="material-symbols-outlined text-[18px]">menu_book</span>
+                <span>Xem Sổ Tay Kỹ Thuật AWD (Nông nghiệp ĐBSCL)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. PHENOLOGY & RICE BIOLOGY CARD -->
+          <div class="bg-surface-container-lowest rounded-2xl p-5 border border-outline-variant/15 shadow-sm flex flex-col gap-3.5">
+            <div class="flex items-center justify-between border-b border-surface-container-high/60 pb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px]">eco</span>
+                </span>
+                <div>
+                  <h3 class="text-sm font-bold text-on-surface">Sinh Học Cây Trồng</h3>
+                  <span class="text-xs text-on-surface-variant">Vụ Thu Đông 2026 • Ngày tuổi 38/95</span>
+                </div>
+              </div>
+              <span class="text-xs font-bold text-primary">Đài Thơm 8</span>
+            </div>
+
+            <!-- Phenology Image with Context Overlay -->
+            <div class="relative w-full h-32 rounded-xl overflow-hidden bg-surface-container">
+              <img class="w-full h-full object-cover" alt="Ruộng lúa đẻ nhánh làm đòng ĐBSCL" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC4pcX0H8VGA9-sQMJK9Ox67CFNQnsuz9d9jQVA1ZM4x2D1uBvOIPzXDYdl64I0b1E7YcoGsex3by_IN4hrGYQ8PBoaadxwvmz6yQ_pRo9owIv7j-rnwLNHZyOvU_hLq8pfrasGhC-8I_pAl3v4obPitEOQlBtkzCj-R3_pM1uE8pk2nEQ64DvbzxyuB5WTGQFRDZASQ5T60L9_Ycsc70Fp6RIPYsFFWujjeh5vAX5fdw0vSWRHUw2y"/>
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-transparent to-transparent"></div>
+              <div class="absolute bottom-2 left-3 right-3 flex items-center justify-between text-white text-xs">
+                <span>Giai đoạn: <strong>Đẻ nhánh rộ - Làm đòng</strong></span>
+                <span class="bg-white/20 backdrop-blur px-2 py-0.5 rounded text-[11px] font-bold">Mực nước: 3–5 cm</span>
+              </div>
+            </div>
+
+            <!-- Bullet Requirements -->
+            <div class="space-y-2 text-xs text-on-surface-variant">
+              <div class="flex items-start gap-2">
+                <span class="material-symbols-outlined text-primary text-[16px] mt-0.5 shrink-0">check_circle</span>
+                <span><strong>Ngưỡng ẩm bắt buộc:</strong> Duy trì độ ẩm tối thiểu 25% để không nghẽn đòng, hạn chế lép hạt.</span>
+              </div>
+              <div class="flex items-start gap-2">
+                <span class="material-symbols-outlined text-secondary text-[16px] mt-0.5 shrink-0">sync_alt</span>
+                <span><strong>Quy tắc AWD:</strong> Rút nước phơi chân ruộng 5–7 ngày để rễ ăn sâu trước khi đòng non phân hóa.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. NEIGHBORING CELLS MONITOR (Clean, Intuitive & Operable) -->
+          <div class="bg-surface-container-lowest rounded-2xl p-5 border border-outline-variant/15 shadow-sm flex flex-col gap-3.5">
+            <div class="flex items-center justify-between border-b border-surface-container-high/60 pb-3">
+              <div>
+                <h3 class="text-sm font-bold text-on-surface flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-primary text-[18px]">grain</span>
+                  <span>5 Ô Ruộng Liền Kề</span>
+                </h3>
+                <span class="text-xs text-on-surface-variant">👉 Nhấp vào ô bất kỳ để chuyển vùng quan trắc</span>
+              </div>
+              <span class="material-symbols-outlined text-on-surface-variant text-[20px]">touch_app</span>
+            </div>
+
+            <!-- Neighbor List Container -->
+            <div id="forecast-neighbor-list" class="flex flex-col gap-2.5">
+              <div class="text-xs text-on-surface-variant p-4 text-center">Đang tải dữ liệu ô lân cận...</div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</section>
+
+      <!-- VIEW 3: TƯỚI TIÊU MA TRẬN -->
+      <section id="view-tuoi-tieu" class="app-view w-full hidden">
+  <div class="flex flex-col w-full">
+    <div class="p-4 lg:p-6 flex flex-col gap-5 max-w-[1720px] mx-auto w-full">
+
+      <!-- 1. HEADER CONTEXT & STRIP -->
+      <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant/15 shadow-sm">
+        <div class="flex flex-col gap-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-primary text-on-primary font-label-numeric text-[11px] font-bold uppercase tracking-wider">AWD Decision Center</span>
+            <span class="text-on-surface-variant font-label-sm text-xs uppercase tracking-wide">Quy trình Tưới Ngập Khô Xen Kẽ ĐBSCL</span>
+            <span class="text-outline-variant">•</span>
+            <span class="text-secondary font-label-numeric text-xs font-semibold flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
+              42 Ô Quan Trắc Tự Động
+            </span>
+          </div>
+          <h1 class="text-2xl font-bold text-on-surface tracking-tight mt-1">Trung Tâm Quyết Định Tưới Tiêu Toàn Vùng</h1>
+          <p class="text-sm text-on-surface-variant">Khuyến nghị điều phối tự động dựa trên độ ẩm tầng rễ thực địa, mô hình cân bằng bốc thoát hơi T+1 đến T+3 & chỉ số mặn cửa cống sông Tiền, sông Hậu.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <button id="btn-export-matrix-csv" onclick="window.exportMatrixCSV()" class="flex items-center gap-1.5 bg-surface-container-low hover:bg-surface-container text-on-surface px-4 py-2.5 rounded-xl border border-outline-variant/20 text-xs font-semibold transition-all shadow-sm" type="button">
+            <span class="material-symbols-outlined text-secondary text-[20px]">assignment_turned_in</span>
+            <span>Xuất Phiếu Lệnh (CSV)</span>
+          </button>
+          <button id="btn-batch-irrigate-urgent" onclick="window.openBatchIrrigationModal()" class="flex items-center gap-1.5 bg-primary hover:bg-primary-container text-on-primary px-4 py-2.5 rounded-xl text-xs font-bold transition-all shadow-md" type="button">
+            <span class="material-symbols-outlined text-[20px]">send_and_archive</span>
+            <span>Điều Phối Hàng Loạt Ô Khô Hạn</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. TOP 5 DYNAMIC KPI SUMMARY CARDS -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3.5">
+        <!-- Card 1: Cần tưới ngay -->
+        <div class="bg-surface-container-lowest p-4 rounded-2xl border border-rose-200/60 shadow-sm flex flex-col justify-between hover:border-rose-400 transition-colors">
+          <div class="flex items-start justify-between">
+            <div class="flex flex-col">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-600 animate-pulse"></span>
+                <span class="text-[11px] font-bold text-rose-700 uppercase tracking-wider">Cần Tưới Ngay</span>
+              </div>
+              <span class="text-xs text-on-surface-variant mt-0.5">Ẩm độ rễ &lt; 25% (CRITICAL)</span>
+            </div>
+            <div class="agri-icon-badge agri-icon-rose">
+              <svg viewBox="0 0 28 28" class="w-6 h-6" fill="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="dryDropGrad" x1="14" y1="3" x2="14" y2="25" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#fb7185"/>
+                    <stop offset="100%" stop-color="#e11d48"/>
+                  </linearGradient>
+                </defs>
+                <path d="M14 3.2C14 3.2 6.5 11.6 6.5 16.8C6.5 21.1 9.86 24.5 14 24.5C18.14 24.5 21.5 21.1 21.5 16.8C21.5 11.6 14 3.2 14 3.2Z" fill="url(#dryDropGrad)"/>
+                <path d="M10.2 15.8C10.2 13.6 11.4 11.2 12.6 9.5C11.4 12.1 11.3 14.3 11.9 16.5C10.9 16.7 10.2 16.3 10.2 15.8Z" fill="white" fill-opacity="0.4"/>
+                <rect x="13" y="11.2" width="2" height="5.8" rx="1" fill="white"/>
+                <circle cx="14" cy="19.6" r="1.25" fill="white"/>
+              </svg>
+            </div>
+          </div>
+          <div class="my-2.5">
+            <div class="flex items-baseline gap-2">
+              <span id="matrix-urgent-count" class="text-3xl font-black text-rose-600 font-label-numeric">-- Ô</span>
+              <span class="text-xs text-on-surface-variant font-medium">/ 42 Cells</span>
+            </div>
+          </div>
+          <div class="pt-2 border-t border-rose-100 flex items-center justify-between text-xs text-rose-700 font-semibold">
+            <span>Áp lực khô hạn cao</span>
+            <span id="matrix-urgent-pct">--% toàn vùng</span>
+          </div>
+        </div>
+
+        <!-- Card 2: Theo dõi chặt -->
+        <div class="bg-surface-container-lowest p-4 rounded-2xl border border-amber-200/60 shadow-sm flex flex-col justify-between hover:border-amber-400 transition-colors">
+          <div class="flex items-start justify-between">
+            <div class="flex flex-col">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                <span class="text-[11px] font-bold text-amber-700 uppercase tracking-wider">Theo Dõi Chặt</span>
+              </div>
+              <span class="text-xs text-on-surface-variant mt-0.5">Tiệm cận 25-30% ở T+2</span>
+            </div>
+            <div class="agri-icon-badge agri-icon-amber">
+              <svg viewBox="0 0 28 28" class="w-6 h-6" fill="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="watchSunGrad" x1="14" y1="4" x2="14" y2="24" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#fbbf24"/>
+                    <stop offset="100%" stop-color="#d97706"/>
+                  </linearGradient>
+                </defs>
+                <path d="M3.5 14C5.7 9.6 9.5 7.2 14 7.2C18.5 7.2 22.3 9.6 24.5 14C22.3 18.4 18.5 20.8 14 20.8C9.5 20.8 5.7 18.4 3.5 14Z" fill="#fde68a" stroke="#d97706" stroke-width="1.6"/>
+                <circle cx="14" cy="14" r="4.2" fill="url(#watchSunGrad)"/>
+                <circle cx="12.7" cy="12.6" r="1.3" fill="white" fill-opacity="0.85"/>
+              </svg>
+            </div>
+          </div>
+          <div class="my-2.5">
+            <div class="flex items-baseline gap-2">
+              <span id="matrix-watch-count" class="text-3xl font-black text-amber-600 font-label-numeric">-- Ô</span>
+              <span class="text-xs text-on-surface-variant font-medium">/ 42 Cells</span>
+            </div>
+          </div>
+          <div class="pt-2 border-t border-amber-100 flex items-center justify-between text-xs text-amber-700 font-semibold">
+            <span>Ngưỡng bốc thoát</span>
+            <span id="matrix-watch-pct">--% toàn vùng</span>
+          </div>
+        </div>
+
+        <!-- Card 3: An toàn / Duy trì AWD -->
+        <div class="bg-surface-container-lowest p-4 rounded-2xl border border-emerald-200/60 shadow-sm flex flex-col justify-between hover:border-emerald-400 transition-colors">
+          <div class="flex items-start justify-between">
+            <div class="flex flex-col">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                <span class="text-[11px] font-bold text-emerald-700 uppercase tracking-wider">Không Cần Tưới</span>
+              </div>
+              <span class="text-xs text-on-surface-variant mt-0.5">Duy trì pha phơi ruộng AWD</span>
+            </div>
+            <div class="agri-icon-badge agri-icon-emerald">
+              <svg viewBox="0 0 28 28" class="w-6 h-6" fill="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="optLeafGrad" x1="6" y1="6" x2="23" y2="23" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#34d399"/>
+                    <stop offset="100%" stop-color="#059669"/>
+                  </linearGradient>
+                </defs>
+                <path d="M6.5 21.5C6.5 12.8 12.2 6.8 22 6C21.6 15.6 16.2 21.8 6.5 21.5Z" fill="url(#optLeafGrad)"/>
+                <path d="M7.2 21.2C10.8 16.8 14.5 13.2 19 10" stroke="#ecfdf5" stroke-width="1.7" stroke-linecap="round"/>
+                <circle cx="20.5" cy="20.2" r="4.5" fill="#10b981" stroke="white" stroke-width="1.5"/>
+                <path d="M18.6 20.2L19.9 21.5L22.5 18.9" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+          <div class="my-2.5">
+            <div class="flex items-baseline gap-2">
+              <span id="matrix-optimal-count" class="text-3xl font-black text-emerald-600 font-label-numeric">-- Ô</span>
+              <span class="text-xs text-on-surface-variant font-medium">/ 42 Cells</span>
+            </div>
+          </div>
+          <div class="pt-2 border-t border-emerald-100 flex items-center justify-between text-xs text-emerald-700 font-semibold">
+            <span>Tiết kiệm nước</span>
+            <span id="matrix-optimal-pct">--% toàn vùng</span>
+          </div>
+        </div>
+
+        <!-- Card 4: Tổng Nước Cần Bơm -->
+        <div class="bg-surface-container-lowest p-4 rounded-2xl border border-outline-variant/15 shadow-sm flex flex-col justify-between hover:border-primary/40 transition-colors">
+          <div class="flex items-start justify-between">
+            <div>
+              <span class="text-[11px] font-bold text-on-surface-variant uppercase">Tổng Nước Cần Bơm</span>
+              <p class="text-xs text-on-surface-variant mt-0.5">Trong 24h tới cho các ô thiếu nước</p>
+            </div>
+            <div class="agri-icon-badge agri-icon-ocean">
+              <svg viewBox="0 0 28 28" class="w-6 h-6" fill="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="pumpWaterGrad" x1="14" y1="3" x2="14" y2="24" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#2dd4bf"/>
+                    <stop offset="55%" stop-color="#0d9488"/>
+                    <stop offset="100%" stop-color="#0f766e"/>
+                  </linearGradient>
+                </defs>
+                <path d="M14 3.5C14 3.5 7 11.2 7 16.2C7 20.1 10.13 23.2 14 23.2C17.87 23.2 21 20.1 21 16.2C21 11.2 14 3.5 14 3.5Z" fill="url(#pumpWaterGrad)"/>
+                <path d="M10.4 15.6C10.4 13.5 11.6 11.1 12.9 9.5C11.7 12.1 11.6 14.3 12.3 16.5C11.2 16.7 10.4 16.2 10.4 15.6Z" fill="white" fill-opacity="0.5"/>
+                <path d="M5.5 24.5C7.6 23.4 9.8 23.4 11.9 24.5C14 25.6 16.2 25.6 18.3 24.5C19.8 23.7 21.2 23.6 22.5 24.2" stroke="#0d9488" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+          <div class="my-2.5">
+            <span id="matrix-total-water" class="text-2xl font-black text-primary font-label-numeric">-- m³</span>
+          </div>
+          <div class="pt-2 border-t border-outline-variant/15 flex justify-between text-xs text-on-surface-variant">
+            <span>Công suất trạm:</span>
+            <span class="font-bold text-on-surface">45,000 m³/ngày</span>
+          </div>
+        </div>
+
+        <!-- Card 5: Độ mặn cống đầu mối -->
+        <div class="bg-surface-container-lowest p-4 rounded-2xl border border-outline-variant/15 shadow-sm flex flex-col justify-between hover:border-secondary/40 transition-colors">
+          <div class="flex items-start justify-between">
+            <div>
+              <span class="text-[11px] font-bold text-on-surface-variant uppercase">Độ Mặn Trạm Cửa Cống</span>
+              <p class="text-xs text-on-surface-variant mt-0.5">Trà Sư &amp; Vàm Nao</p>
+            </div>
+            <div class="agri-icon-badge agri-icon-sky">
+              <svg viewBox="0 0 28 28" class="w-6 h-6" fill="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="salinityWaveGrad" x1="4" y1="6" x2="24" y2="23" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#38bdf8"/>
+                    <stop offset="100%" stop-color="#0284c7"/>
+                  </linearGradient>
+                </defs>
+                <path d="M4.5 16.5C6.8 14.8 9.2 14.8 11.5 16.5C13.8 18.2 16.2 18.2 18.5 16.5C20.5 15 22.2 14.9 23.5 15.8V21.5C23.5 22.6 22.6 23.5 21.5 23.5H6.5C5.4 23.5 4.5 22.6 4.5 21.5V16.5Z" fill="url(#salinityWaveGrad)"/>
+                <path d="M4.5 19.5C6.8 18.1 9.2 18.1 11.5 19.5C13.8 20.9 16.2 20.9 18.5 19.5C20.5 18.2 22.2 18.1 23.5 18.9" stroke="#e0f2fe" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M14 4.2L17.4 7.6L14 11L10.6 7.6L14 4.2Z" fill="#0ea5e9" stroke="#0369a1" stroke-width="1.2"/>
+                <circle cx="14" cy="7.6" r="1.2" fill="white"/>
+              </svg>
+            </div>
+          </div>
+          <div class="my-2.5">
+            <div class="flex items-baseline gap-1.5">
+              <span id="matrix-salinity-val" class="text-2xl font-black text-primary font-label-numeric">0.38</span>
+              <span class="text-xs font-bold text-on-surface-variant">g/L</span>
+            </div>
+          </div>
+          <div class="pt-2 border-t border-outline-variant/15 flex items-center justify-between text-xs">
+            <span class="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">An toàn lấy nước</span>
+            <span class="text-on-surface-variant">&lt; 1.0 g/L</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. ACTIONABLE DECISION MATRIX TABLE & INTERACTIVE TOOLBAR -->
+      <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant/15 shadow-sm overflow-hidden flex flex-col">
+
+        <!-- Toolbar with dynamic search & multi-tier filters -->
+        <div class="p-4 bg-surface-container-low border-b border-outline-variant/15 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+          <!-- Left: Title & Search Input -->
+          <div class="flex flex-wrap items-center gap-3">
+            <h2 class="text-base font-bold text-on-surface flex items-center gap-2">
+              <span>Bảng Quyết Định Điều Phối Cụm Van</span>
+              <span id="matrix-table-count-badge" class="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-bold">42 Phân Khu</span>
+            </h2>
+
+            <div class="relative min-w-[220px]">
+              <span class="material-symbols-outlined absolute left-2.5 top-2 text-on-surface-variant text-[18px]">search</span>
+              <input id="matrix-search-input" oninput="window.handleMatrixFilter()" type="text" placeholder="Tìm theo mã ô, xã, huyện..." class="w-full pl-8 pr-3 py-1.5 rounded-xl bg-surface-container-lowest border border-outline-variant/25 text-xs text-on-surface focus:outline-none focus:ring-2 focus:ring-primary shadow-sm">
+            </div>
+          </div>
+
+          <!-- Right: Status Filters and Province Toggle -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="window.setMatrixStatusFilter('ALL')" id="filter-btn-all" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-primary text-on-primary transition-all shadow-sm" type="button">
+              Tất cả (42)
+            </button>
+            <button onclick="window.setMatrixStatusFilter('CRITICAL')" id="filter-btn-critical" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-surface-container-lowest hover:bg-rose-50 text-rose-700 border border-outline-variant/20 transition-all flex items-center gap-1.5" type="button">
+              <span class="w-2 h-2 rounded-full bg-rose-600"></span>
+              <span id="filter-label-critical">Cần tưới</span>
+            </button>
+            <button onclick="window.setMatrixStatusFilter('WATCH')" id="filter-btn-watch" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-surface-container-lowest hover:bg-amber-50 text-amber-700 border border-outline-variant/20 transition-all flex items-center gap-1.5" type="button">
+              <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+              <span id="filter-label-watch">Theo dõi</span>
+            </button>
+            <button onclick="window.setMatrixStatusFilter('OPTIMAL')" id="filter-btn-optimal" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-surface-container-lowest hover:bg-emerald-50 text-emerald-700 border border-outline-variant/20 transition-all flex items-center gap-1.5" type="button">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span id="filter-label-optimal">An toàn</span>
+            </button>
+
+            <div class="h-4 w-px bg-outline-variant/40 mx-1 hidden sm:block"></div>
+
+            <select id="matrix-province-filter" onchange="window.handleMatrixFilter()" class="px-3 py-1.5 rounded-xl bg-surface-container-lowest border border-outline-variant/25 text-xs font-bold text-on-surface cursor-pointer shadow-sm">
+              <option value="ALL">Tất cả tỉnh (ĐBSCL)</option>
+              <option value="An Giang">An Giang</option>
+              <option value="Dong Thap">Đồng Tháp</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Table Container -->
+        <div class="overflow-x-auto w-full">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-surface-container/60 text-on-surface-variant font-label-sm text-xs uppercase tracking-wider border-b border-outline-variant/20">
+                <th class="py-3 px-4">Mã Cell</th>
+                <th class="py-3 px-4">Địa Bàn & Hệ Thống Kênh</th>
+                <th class="py-3 px-4">Ẩm Độ Rễ T0 (7-28cm)</th>
+                <th class="py-3 px-4">Dự Báo T+1 → T+3</th>
+                <th class="py-3 px-4">Trạng Thái AWD</th>
+                <th class="py-3 px-4">Lượng Nước Chỉ Định</th>
+                <th class="py-3 px-4">Van SCADA</th>
+                <th class="py-3 px-4 text-center">Thao Tác Thực Thi</th>
+              </tr>
+            </thead>
+            <tbody id="decision-matrix-tbody">
+              <tr id="matrix-loading-row">
+                <td colspan="8" class="text-center py-10 text-on-surface-variant font-medium text-xs">
+                  <div class="flex flex-col items-center gap-2">
+                    <span class="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin"></span>
+                    <span>Đang tải ma trận quyết định từ 42 ô quan trắc...</span>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Table Pagination Footer -->
+        <div class="p-4 bg-surface-container-low border-t border-outline-variant/15 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-on-surface-variant">
+          <div class="flex items-center gap-2">
+            <span id="matrix-pagination-info">Hiển thị 1 - 10 trên 42 Cells</span>
+            <span class="text-outline-variant">•</span>
+            <span class="text-primary font-semibold flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              LoRaWAN Gateway Đồng Bộ 100%
+            </span>
+          </div>
+
+          <div id="matrix-pagination-controls" class="flex items-center gap-1">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. BOTTOM WATER SAVINGS & AGRONOMIC BENCHMARK -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="bg-surface-container-lowest rounded-2xl p-5 border border-outline-variant/15 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-primary">Hiệu Suất Tưới Tiết Kiệm (AWD)</h3>
+              <span id="matrix-awd-badge" class="px-2 py-0.5 rounded bg-primary-fixed text-primary text-xs font-bold whitespace-nowrap">--% Lượng bơm</span>
+            </div>
+            <p class="text-xs text-on-surface-variant mt-1.5 leading-relaxed">Ước tính mức giảm khối lượng bơm nhờ canh tác ngập khô xen kẽ (AWD) so với tưới ngập liên tục.</p>
+          </div>
+          <div class="my-4 p-4 bg-surface-container-low rounded-xl flex items-center justify-around border border-outline-variant/15">
+            <div class="flex flex-col items-center text-center">
+              <span id="matrix-saved-water" class="text-xl font-black text-primary font-label-numeric">-- m³</span>
+              <span class="text-[11px] text-on-surface-variant mt-0.5">Nước tiết kiệm ước tính</span>
+            </div>
+            <div class="w-px h-10 bg-outline-variant/30"></div>
+            <div class="flex flex-col items-center text-center">
+              <span id="matrix-saved-cost" class="text-xl font-black text-secondary font-label-numeric">-- ₫</span>
+              <span id="matrix-saved-kwh" class="text-[11px] text-on-surface-variant mt-0.5">Tiền điện giảm (-- kWh)</span>
+            </div>
+          </div>
+          <div id="matrix-savings-formula" class="flex items-start gap-2 text-on-surface-variant text-[11px] leading-relaxed bg-surface-container-low/70 p-2.5 rounded-lg border border-outline-variant/15">
+            <span class="material-symbols-outlined text-primary text-[16px] shrink-0 mt-0.5">calculate</span>
+            <span>Tiêu chí ước tính: 42 ô × 1 ha; nền ngập liên tục 25 mm/ô − nhu cầu AWD; suất điện bơm 0.06 kWh/m³ × đơn giá 2,000 đ/kWh.</span>
+          </div>
+        </div>
+
+        <div class="bg-surface-container-lowest rounded-2xl p-5 border border-outline-variant/15 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between pb-3 border-b border-surface-container-high gap-2">
+            <h3 class="text-sm font-bold text-on-surface flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-primary text-[18px]">water_damage</span>
+              <span>Tham Chiếu Ống Đo Pani-pipe Thực Địa</span>
+            </h3>
+            <span id="matrix-pani-time" class="text-xs text-on-surface-variant whitespace-nowrap">Ảnh tham chiếu • --:--</span>
+          </div>
+          <div class="relative w-full h-32 rounded-xl overflow-hidden bg-surface-container my-3">
+            <img class="w-full h-full object-cover" alt="Mặt ruộng lúa nứt chân chim Tri Tôn" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC8uVclXCOUlMqsAKLFWb5XITDHrP6ih04exiurwWxg-wtl28vBxHg52rRijWpYEjLc9n9tFschhMNRSa4finf4Fpv35GJTKtTz0ADk4QqDUf_xh3BbLz1VyOoiEhsZmAWpr_xx71WRxcvScBZhLuKHaJfzeDaps1IZUpy4MuK9s4gUeR0Ve0b97nQP8Immi_MbW4Yenyl8IivgX7XRHILAt6hk5AVkwXh7tmM9F2aiala3cRFZPfM2"/>
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-transparent to-transparent"></div>
+            <div class="absolute bottom-2 left-3 right-3 flex items-center justify-between text-white text-xs gap-2">
+              <span id="matrix-pani-level">Mực nước ước tính: <strong>-- cm</strong></span>
+              <span id="matrix-pani-status" class="bg-amber-500/80 px-2 py-0.5 rounded text-[11px] font-bold">Đang đồng bộ</span>
+            </div>
+          </div>
+          <p id="matrix-pani-desc" class="text-xs text-on-surface-variant">Đang đồng bộ chỉ số suy diễn từ độ ẩm tầng rễ SWVL2 của ô khô nhất trong lưới 42 ô.</p>
+        </div>
+
+        <div class="bg-surface-container-lowest rounded-2xl p-5 border border-outline-variant/15 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between pb-3 border-b border-surface-container-high gap-2">
+            <h3 class="text-sm font-bold text-on-surface flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-secondary text-[18px]">wind_power</span>
+              <span>Hạ Tầng Trạm Bơm Kênh Thủy Lợi</span>
+            </h3>
+            <span id="matrix-pump-status-badge" class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-800 whitespace-nowrap">Sẵn sàng</span>
+          </div>
+          <div class="relative w-full h-32 rounded-xl overflow-hidden bg-surface-container my-3">
+            <img class="w-full h-full object-cover" alt="Trạm bơm thủy lợi Thoại Sơn" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBMsrLhVS42newfXv4rppF0DsX5jlRTr7FQyPVVF5k_u3Jnpi892NRZEdnJg0Kfzz1wH_-vlOtOR_HNeFO0aTMA6LPLEt0ejf3DKOPYMDVANWC08Bhj7WqMaBlWnmUBKsynw0tiIp62LKvBD9hcMd1rv-2LgWxrKm08CxtZ1ses5i3yHZg_ATitkghZuSWMfBtRhK5wJWDiJ_bDbIurMv8sWqqze2pNmUK9aTF90ZN4x80VThwTYjxn"/>
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-transparent to-transparent"></div>
+            <div class="absolute bottom-2 left-3 right-3 flex items-center justify-between text-white text-xs gap-2">
+              <span id="matrix-pump-flow">Đang bơm: <strong>0 m³/h</strong></span>
+              <span class="font-bold text-emerald-300">Định mức: 4,500 m³/h</span>
+            </div>
+          </div>
+          <p id="matrix-pump-desc" class="text-xs text-on-surface-variant">Đang đồng bộ độ mặn trung bình toàn vùng và trạng thái cụm van thực tế (ảnh trạm bơm tham chiếu).</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MODAL / DRAWER ĐIỀU PHỐI VAN CHI TIẾT -->
+  <div id="matrix-dispatch-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 hidden animate-fade-in">
+    <div class="bg-surface-container-lowest max-w-lg w-full rounded-2xl p-6 shadow-2xl border border-outline-variant/30 flex flex-col gap-4">
+      <div class="flex items-center justify-between border-b border-surface-container-high pb-3">
+        <div class="flex items-center gap-2 text-primary font-bold text-base">
+          <span class="material-symbols-outlined text-[24px]">tune</span>
+          <span id="matrix-modal-title">Lệnh Điều Phối Kỹ Thuật Ô CELL_000</span>
+        </div>
+        <button onclick="window.closeMatrixModal()" class="text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+
+      <div class="p-4 rounded-xl bg-surface-container-low border border-outline-variant/20 flex flex-col gap-2.5 text-[13px]">
+        <div class="kv-row">
+          <span class="kv-label text-on-surface-variant">Khu vực / Tỉnh:</span>
+          <span id="matrix-modal-location" class="kv-value font-bold text-on-surface">An Giang</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-label text-on-surface-variant">Trạng thái hiện tại:</span>
+          <span id="matrix-modal-status" class="kv-value font-bold text-rose-600">CRITICAL</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-label text-on-surface-variant">Độ ẩm rễ hiện tại:</span>
+          <span id="matrix-modal-moisture" class="kv-value font-bold text-primary">24.5% VWC</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-label text-on-surface-variant">Định lượng khuyến nghị:</span>
+          <span id="matrix-modal-dosage" class="kv-value font-bold text-secondary">28 mm (280 m³/ha)</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-label text-on-surface-variant">Khung giờ tối ưu:</span>
+          <span id="matrix-modal-time" class="kv-value font-semibold text-on-surface">06:00 – 08:30</span>
+        </div>
+      </div>
+
+      <!-- AI Auto-Irrigation Estimate Summary -->
+      <div class="p-3.5 rounded-xl bg-emerald-50/80 border border-emerald-200 flex flex-col gap-2 text-[13px]">
+        <div class="flex items-center gap-1.5 text-emerald-900 font-semibold whitespace-nowrap">
+          <span class="material-symbols-outlined text-[18px] text-emerald-700 shrink-0">auto_mode</span>
+          <span>Ước tính tưới tự động theo ngưỡng AWD</span>
+        </div>
+        <div class="kv-row text-[12.5px]">
+          <span class="kv-label text-slate-600">Lượng nước cần cấp:</span>
+          <strong id="matrix-modal-est-water" class="kv-value font-label-numeric text-emerald-900">24 mm (~240 m³/ha)</strong>
+        </div>
+        <div class="kv-row text-[12.5px]">
+          <span class="kv-label text-slate-600">Thời gian dự kiến:</span>
+          <strong id="matrix-modal-est-finish" class="kv-value font-label-numeric text-sky-700">~120 phút (xong --:--)</strong>
+        </div>
+        <p class="text-[12px] text-slate-500 leading-relaxed pt-1 border-t border-emerald-200/70">
+          Van tự động khóa an toàn khi cấp đủ định lượng (lưu lượng 120 m³/h).
+        </p>
+      </div>
+
+      <div class="flex items-center gap-3 pt-1">
+        <button onclick="window.closeMatrixModal()" class="px-5 py-2.5 rounded-xl border border-slate-300 text-[13px] font-semibold text-slate-700 hover:bg-slate-100 transition-all cursor-pointer" type="button">
+          Đóng
+        </button>
+        <button id="matrix-modal-confirm-btn" onclick="window.submitModalDispatch()" class="flex-1 py-2.5 px-4 rounded-xl bg-primary hover:bg-primary-container text-white text-[13px] font-bold transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer" type="button">
+          <span class="material-symbols-outlined text-[19px]">water_drop</span>
+          <span>Tưới tự động</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+      <!-- VIEW 4: LỊCH SỬ ĐỐI SOÁT -->
+      <section id="view-lich-su" class="app-view w-full hidden">
+        <div class="flex flex-col w-full">
+<div class="w-full px-gutter-desktop py-space-lg flex flex-col gap-space-lg">
+<!-- Header Controls & Agronomic Filters -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md bg-surface-container-lowest p-space-md rounded-xl shadow-sm">
+<div class="flex flex-col sm:flex-row sm:items-center gap-space-md">
+<div class="flex items-center gap-space-xs bg-surface-container-low px-space-md py-1.5 rounded-lg text-primary">
+<span class="material-symbols-outlined text-[20px]">science</span>
+<span class="font-headline-sm text-headline-sm text-primary tracking-tight">Đối Soát &amp; Lịch Sử Dự Báo</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Ô giám sát:</span>
+<div class="inline-flex items-center gap-2">
+  <select id="history-cell-select" class="px-3 py-1.5 rounded-lg bg-surface-container-low border border-outline-variant/30 text-xs font-bold text-primary cursor-pointer shadow-sm hover:border-primary transition-colors">
+  </select>
+  <span id="history-cell-badge" class="px-2.5 py-1 rounded bg-sky-100 text-sky-800 text-[11px] font-bold font-mono">CELL_000</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-space-md">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider hidden sm:inline">Khung đo:</span>
+<div class="inline-flex rounded-lg bg-surface-container-low p-1 gap-1">
+<button class="px-space-md py-1 bg-surface-container-lowest text-primary shadow-sm rounded-md font-label-sm text-label-sm font-semibold transition-all" id="filter-7d">7 ngày qua</button>
+<button class="px-space-md py-1 text-on-surface-variant hover:text-on-surface rounded-md font-label-sm text-label-sm transition-all" id="filter-30d">30 ngày qua</button>
+<button class="px-space-md py-1 text-on-surface-variant hover:text-on-surface rounded-md font-label-sm text-label-sm transition-all" id="filter-90d">90 ngày (Vụ Đông Xuân)</button>
+</div>
+<button id="btn-export-history-csv" type="button" onclick="window.exportHistoryCSV()" class="flex items-center gap-1.5 px-space-md py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface transition-colors cursor-pointer">
+<span class="material-symbols-outlined text-[18px]">file_download</span>
+<span class="font-label-sm text-label-sm font-semibold">Xuất CSV</span>
+</button>
+</div>
+</div>
+<!-- Tier 1 Metrics Summary (Validation Quality Scorecards) -->
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-space-md">
+<!-- MAE Card -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Sai số tuyệt đối (MAE)</span>
+<span class="font-headline-lg text-headline-lg text-primary font-label-numeric mt-1 tracking-tight" id="history-mae-val">1.82%</span>
+</div>
+<div class="w-10 h-10 rounded-lg bg-primary-fixed flex items-center justify-center text-on-primary-fixed">
+<span class="material-symbols-outlined text-[20px]">verified</span>
+</div>
+</div>
+<div class="flex items-center gap-1.5 mt-space-sm pt-space-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-primary">check_circle</span>
+<span class="font-body-sm text-body-sm"><strong class="text-primary font-semibold">&lt; 2.5%</strong> ngưỡng khuyến cáo FAO-56</span>
+</div>
+</div>
+<!-- RMSE Card -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Căn phương sai số (RMSE)</span>
+<span class="font-headline-lg text-headline-lg text-secondary font-label-numeric mt-1 tracking-tight" id="history-rmse-val">0.0195</span>
+</div>
+<div class="w-10 h-10 rounded-lg bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed">
+<span class="material-symbols-outlined text-[20px]">show_chart</span>
+</div>
+</div>
+<div class="flex items-center gap-1.5 mt-space-sm pt-space-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-secondary">trending_down</span>
+<span id="history-rmse-desc" class="font-body-sm text-body-sm">Sai số chuẩn hóa trên chuỗi đối soát</span>
+</div>
+</div>
+<!-- R2 Score Card -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Hệ số xác định (R² Score)</span>
+<span class="font-headline-lg text-headline-lg text-primary-container font-label-numeric mt-1 tracking-tight" id="history-r2-val">0.941</span>
+</div>
+<div class="w-10 h-10 rounded-lg bg-tertiary-fixed flex items-center justify-center text-on-tertiary-fixed">
+<span class="material-symbols-outlined text-[20px]">model_training</span>
+</div>
+</div>
+<div class="flex items-center gap-1.5 mt-space-sm pt-space-xs text-on-surface-variant">
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+<span class="font-body-sm text-body-sm">Tương quan cao cấp độ thủy văn thực địa</span>
+</div>
+</div>
+<!-- Hydrological Precision Rate -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Thời gian hội tụ phản ứng</span>
+<span class="font-headline-lg text-headline-lg text-on-surface font-label-numeric mt-1 tracking-tight" id="history-response-time">1.5h</span>
+</div>
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">speed</span>
+</div>
+</div>
+<div class="flex items-center gap-1.5 mt-space-sm pt-space-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-primary">sync</span>
+<span class="font-body-sm text-body-sm">Bắt trọn quán tính ngấm mao dẫn tầng rễ</span>
+</div>
+</div>
+</div>
+
+<!-- Main Section: Big Hydro Chart & Science Annotation -->
+<div class="grid grid-cols-1 xl:grid-cols-4 gap-space-lg">
+<!-- Observed vs Predicted Main Interactive Chart Panel (3 Cols) -->
+<div class="xl:col-span-3 bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm pb-space-xs">
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<h2 class="font-headline-sm text-headline-sm text-primary">Biểu Đồ Đối Soát Độ Ẩm Đất Tầng Rễ (Root-zone VWC)</h2>
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-semibold">Tầng rễ SWVL2 (7–28 cm)</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Đối chiếu độ ẩm tham chiếu (ERA5-Land / cảm biến) với chuỗi dự báo Hybrid 3×3 (RF + DL4J LSTM)</p>
+</div>
+<!-- Visual Legend -->
+<div class="flex flex-wrap items-center gap-space-md bg-surface-container-low px-space-md py-1.5 rounded-lg">
+<div class="flex items-center gap-2">
+<span class="w-3.5 h-1 bg-sky-600 rounded-full"></span>
+<span class="font-label-sm text-label-sm font-semibold text-on-surface">Thực tế đo (Ground Truth)</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-3.5 h-1 border-t-2 border-dashed border-emerald-700"></span>
+<span class="font-label-sm text-label-sm font-semibold text-emerald-700">Mô hình AI (Hybrid RF + DL4J LSTM)</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 bg-sky-100 rounded-sm"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Dải dư số (Residual ±2%)</span>
+</div>
+</div>
+</div>
+
+<!-- Hydrological Comparison Chart Canvas -->
+<div class="relative w-full h-80 sm:h-96 rounded-lg bg-surface-bright p-space-sm overflow-hidden">
+<canvas id="historyChart" class="w-full h-full"></canvas>
+</div>
+
+<!-- Analytical Diagnostic Footnote -->
+<div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-space-sm pt-space-xs text-on-surface-variant bg-surface-container-low p-space-md rounded-lg">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[20px] text-primary">analytics</span>
+<span class="font-body-sm text-body-sm" id="history-max-error-desc">Sai lệch lớn nhất: <strong>-1.8%</strong> khi bắt đầu mưa cục bộ.</span>
+</div>
+<div class="flex items-center gap-space-md">
+<span class="font-label-sm text-label-sm font-label-numeric text-secondary" id="history-reg-type">Kiến trúc: Hybrid 3×3 (RF + DL4J LSTM)</span>
+<span class="w-1.5 h-1.5 rounded-full bg-outline-variant"></span>
+<span class="font-label-sm text-label-sm font-label-numeric text-primary" id="history-confidence-val">Độ tin cậy: 98.2%</span>
+</div>
+</div>
+</div>
+
+<!-- Right Column: Agro-Hydrological Resource Savings Card (Tier 3 Impact) -->
+<div class="xl:col-span-1 flex flex-col gap-space-md">
+<!-- Resource Savings Highlight Card -->
+<div class="bg-primary text-on-primary p-space-lg rounded-xl shadow-md flex flex-col justify-between relative overflow-hidden">
+<div class="absolute -right-8 -bottom-8 w-40 h-40 rounded-full bg-primary-container/30 pointer-events-none"></div>
+<div class="flex flex-col gap-space-sm relative z-10">
+<div class="flex items-center gap-2 text-primary-fixed">
+<span class="material-symbols-outlined text-[20px]">eco</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider font-semibold">Tối Ưu Tài Nguyên Vụ Lúa</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-white mt-1">Đánh giá Hiệu Quả Tưới Thông Minh</h3>
+<p class="font-body-sm text-body-sm text-primary-fixed-dim">So sánh trực tiếp với phương thức tưới tràn ngập nước liên tục truyền thống tại <strong id="history-district-name" class="text-white font-semibold">Huyện Tri Tôn (An Giang)</strong>.</p>
+</div>
+<div class="my-space-lg flex flex-col gap-space-md relative z-10">
+<!-- Freshwater Saved Metric -->
+<div class="bg-primary-container/60 p-space-md rounded-lg backdrop-blur-sm">
+<div class="flex items-center justify-between">
+<span class="font-body-sm text-body-sm text-primary-fixed">Nước ngọt tiết kiệm</span>
+<span class="font-headline-md text-headline-md font-label-numeric text-primary-fixed font-bold" id="history-savings-water">-28%</span>
+</div>
+<div class="w-full bg-primary h-2 rounded-full mt-2 overflow-hidden">
+<div class="bg-secondary-container h-full w-[72%]" id="history-savings-water-bar"></div>
+</div>
+<span class="font-label-sm text-label-sm text-on-primary-container mt-1 inline-block" id="history-savings-water-desc">Giảm 2,450 m³/ha trong chu kỳ 90 ngày</span>
+</div>
+<!-- Energy & Electricity Saved Metric -->
+<div class="bg-primary-container/60 p-space-md rounded-lg backdrop-blur-sm">
+<div class="flex items-center justify-between">
+<span class="font-body-sm text-body-sm text-primary-fixed">Chi phí điện bơm</span>
+<span class="font-headline-md text-headline-md font-label-numeric text-primary-fixed font-bold" id="history-savings-elec">-18%</span>
+</div>
+<div class="w-full bg-primary h-2 rounded-full mt-2 overflow-hidden">
+<div class="bg-tertiary-fixed h-full w-[82%]" id="history-savings-elec-bar"></div>
+</div>
+<span class="font-label-sm text-label-sm text-on-primary-container mt-1 inline-block" id="history-savings-elec-desc">Tránh 12 ca bơm thừa khi trời sắp mưa</span>
+</div>
+</div>
+<div class="pt-space-sm border-0 border-t border-primary-container relative z-10">
+<div class="flex items-start gap-2 text-primary-fixed text-label-sm leading-relaxed">
+<span class="material-symbols-outlined text-[18px] shrink-0 mt-0.5">calculate</span>
+<span id="history-savings-criteria">Ước tính FAO-56 / AWD: nền ngập 25 mm/3 ngày − AWD • 0.06 kWh/m³ • 2,000 đ/kWh</span>
+</div>
+</div>
+</div>
+
+<!-- Model Diagnostics Card -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm font-semibold uppercase text-on-surface-variant">Kiến Trúc Mô Hình Học Sâu</span>
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+</div>
+<div class="flex flex-col gap-2 font-body-sm text-body-sm text-on-surface">
+<div class="flex justify-between py-1 bg-surface-container-low px-2 rounded">
+<span class="text-on-surface-variant">Core Engine:</span>
+<span class="font-label-numeric font-semibold">Hybrid 3×3 (RF + DL4J + FAO-56)</span>
+</div>
+<div class="flex justify-between py-1 bg-surface-container-low px-2 rounded">
+<span class="text-on-surface-variant">Tần suất Re-train:</span>
+<span class="font-label-numeric font-semibold">Offline theo vụ mùa</span>
+</div>
+<div class="flex justify-between py-1 bg-surface-container-low px-2 rounded">
+<span class="text-on-surface-variant">Mục tiêu độ trễ:</span>
+<span class="font-label-numeric font-semibold text-primary">SLO &lt; 500 ms (L1) • &lt; 800 ms (Batch)</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Tier 2: Events Timeline & Soil Physics Log (Irrigation & Rainfall Events) -->
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-space-lg">
+<!-- Event Log: Timeline Table (2 Cols) -->
+<div class="xl:col-span-2 bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex flex-col">
+<h3 class="font-headline-sm text-headline-sm text-primary">Nhật Ký Sự Kiện Thủy Văn &amp; Phản Ứng Đất</h3>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Đối chiếu tức thời giữa tác nhân thủy văn và độ nhạy mô hình AI</span>
+</div>
+<span class="px-space-md py-1 bg-surface-container-high text-primary rounded-lg font-label-sm text-label-sm font-semibold" id="history-events-count">
+  Đã ghi nhận: 3 sự kiện chính
+</span>
+</div>
+<div class="flex flex-col gap-space-md mt-space-xs" id="history-events-container">
+<!-- Will be populated dynamically by app.js -->
+</div>
+</div>
+
+<!-- Field Sector Ground-Truth Inspector (1 Col) -->
+<div class="xl:col-span-1 bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<h3 class="font-headline-sm text-headline-sm text-primary">Ảnh Minh Họa &amp; Cấu Hình Ô Quan Trắc</h3>
+<span class="material-symbols-outlined text-secondary">satellite_alt</span>
+</div>
+<div class="w-full h-44 rounded-lg bg-cover bg-center overflow-hidden shadow-inner relative" data-alt="High-resolution aerial agricultural drone view of lush green rice paddy fields in An Giang Mekong Delta Vietnam divided into precision square test plots with irrigation canals and LoRaWAN sensor solar nodes visible in warm daylight" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAXFHk5uPNV44PH_Tc93sY42b1UntP5qYGAQg4hvnSZL2mLTJavfEyjnA2Y93fNFL_JOWZ-Fi1vnTGq2vRG0INfp6pljtLD85msD6Lpw4WEYY9mHE7en2_eQjFOI00p4FzoFJP5PMBfyDpLuOnuYG1EXOAqDGUViB_8J8cc5WWPkJYb6JU-8B_jIxRJNVw5uWQHJqJnMrOaCaS3IHHX2tzEQdQUsl9YNZ4OHba1h_tEl7XqpnnnNKcz')">
+<div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+<div class="absolute bottom-2 left-2 right-2 flex justify-between items-end text-white">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-primary-fixed uppercase font-semibold"><span id="history-field-title">Thực địa Ô CELL_000</span></span>
+<span class="font-body-sm text-body-sm"><span id="history-field-desc">Cánh đồng An Giang (12.4 ha)</span></span>
+</div>
+<span class="px-2 py-0.5 bg-primary/80 rounded font-label-numeric text-[11px]" id="history-ndvi-val">NDVI: 0.78</span>
+</div>
+</div>
+<div class="flex flex-col gap-2 pt-space-xs">
+<span class="font-label-sm text-label-sm font-semibold uppercase text-on-surface-variant">Thông tin cấu hình cảm biến &amp; thổ nhưỡng:</span>
+<div class="p-space-sm rounded-lg bg-surface-container-low flex flex-col gap-1">
+<div class="flex justify-between text-body-sm">
+<span class="text-on-surface-variant">Cấu hình tầng ẩm:</span>
+<span class="font-semibold text-on-surface">ERA5-Land 3 tầng (0–7–28–100cm) + ESP32 VWC</span>
+</div>
+<div class="flex justify-between text-body-sm">
+<span class="text-on-surface-variant">Loại đất thổ nhưỡng:</span>
+<span class="font-semibold text-on-surface" id="history-soil-spec">Phù sa cổ ven sông</span>
+</div>
+<div class="flex justify-between text-body-sm">
+<span class="text-on-surface-variant">Hệ thống cấp nước:</span>
+<span class="font-semibold text-primary" id="history-canal-spec">Kênh Vĩnh Tế / Kênh Thoại Hà</span>
+</div>
+</div>
+</div>
+<div class="p-space-md rounded-lg bg-surface-container flex items-center justify-between mt-auto">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Tình trạng tham số đất</span>
+<span class="font-label-sm text-label-sm font-semibold text-primary">Chuẩn FAO-56 (chưa hiệu chuẩn thực địa)</span>
+</div>
+<span class="material-symbols-outlined text-primary text-[24px]">verified</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+      </section>
+
+      <!-- VIEW 5: HỆ THỐNG PIPELINE -->
+      <section id="view-he-thong" class="app-view w-full hidden">
+        <div class="flex flex-col w-full">
+<div class="w-full px-gutter-desktop py-space-lg flex flex-col gap-space-lg">
+<!-- Top Command Strip & Thesis Overview -->
+<div class="flex flex-col xl:flex-row items-start xl:items-center justify-between gap-space-md bg-surface-container-lowest p-space-lg rounded-xl shadow-sm">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-space-sm">
+<span class="px-2 py-0.5 rounded-full bg-primary text-primary-fixed font-label-numeric text-label-sm font-semibold tracking-wider">DEFENSE ARCHITECTURE v2.4</span>
+<span class="w-2 h-2 rounded-full bg-primary-container animate-ping"></span>
+<span class="font-label-numeric text-label-sm text-secondary font-semibold">PIPELINE SYNCHRONIZED</span>
+</div>
+<h2 class="font-headline-lg text-headline-lg text-primary tracking-tight">Hạ tầng Big Data &amp; Streaming Pipeline Realtime</h2>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-4xl">
+          Chứng minh chu trình xử lý dữ liệu nông học khép kín: thu thập vi mô thời gian thực từ 42 ô lưới quan trắc ĐBSCL, tổng hợp cửa sổ 24h theo ngày trên Spark Structured Streaming, suy luận mô hình chuỗi thời gian Deep Learning và đồng bộ đa nền tảng qua SSE.
+        </p>
+</div>
+<div class="flex items-center gap-space-sm self-stretch xl:self-auto justify-end">
+<div class="flex items-center gap-space-xs px-space-md py-2 bg-surface-container-low rounded-lg">
+<span class="material-symbols-outlined text-secondary text-[20px]">timer</span>
+<div class="flex flex-col text-left">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">E2E Latency</span>
+<span class="font-label-numeric text-label-numeric font-bold text-on-surface" id="stat-e2e">238 ms</span>
+</div>
+</div>
+<div class="flex items-center gap-space-xs px-space-md py-2 bg-surface-container-low rounded-lg">
+<span class="material-symbols-outlined text-primary-container text-[20px]">memory</span>
+<div class="flex flex-col text-left">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Runtime / Van</span>
+<span class="font-label-numeric text-label-numeric font-bold text-on-surface" id="sys-cluster-load">REALTIME • 0 Van Mở</span>
+</div>
+</div>
+<button class="flex items-center gap-1.5 px-space-md py-2.5 bg-surface-container-highest text-on-surface rounded-lg hover:bg-surface-dim transition-colors" id="btn-pipeline-pause">
+<span class="material-symbols-outlined text-[18px]">motion_photos_paused</span>
+<span class="font-label-sm text-label-sm font-semibold">Tạm dừng Topology</span>
+</button>
+</div>
+</div>
+<!-- Live Telemetry KPI Metrics -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase text-on-surface-variant font-semibold">Sensor Ingestion</span>
+<span class="material-symbols-outlined text-secondary text-[20px]">sensors</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-label-numeric text-[28px] font-bold text-on-surface" id="stat-packet-rate">120</span>
+<span class="font-label-numeric text-label-sm text-on-surface-variant font-medium">packets/s</span>
+</div>
+<div class="flex items-center justify-between font-label-numeric text-label-sm">
+<span class="text-on-surface-variant">Drop rate: 0.00%</span>
+<span class="text-primary font-semibold" id="sys-cells-online">42 Cells Online</span>
+</div>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase text-on-surface-variant font-semibold">Kafka Ingestion Lag</span>
+<span class="material-symbols-outlined text-primary-container text-[20px]">reorder</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-label-numeric text-[28px] font-bold text-primary-container">0</span>
+<span class="font-label-numeric text-label-sm text-on-surface-variant font-medium">offset lag</span>
+</div>
+<div class="flex items-center justify-between font-label-numeric text-label-sm">
+<span class="text-on-surface-variant">Throughput: 1.24 MB/s</span>
+<span class="text-on-surface font-semibold">4 Partitions</span>
+</div>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase text-on-surface-variant font-semibold">Model Inference Latency</span>
+<span class="material-symbols-outlined text-secondary text-[20px]">psychology</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-label-numeric text-[28px] font-bold text-on-surface" id="stat-inf-time">17.8</span>
+<span class="font-label-numeric text-label-sm text-on-surface-variant font-medium">ms / cell</span>
+</div>
+<div class="flex items-center justify-between font-label-numeric text-label-sm">
+<span class="text-on-surface-variant" id="sys-inf-engine">Hybrid 3×3 (RF + DL4J)</span>
+<span class="text-secondary font-semibold">In-Memory</span>
+</div>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase text-on-surface-variant font-semibold">Active Web Clients</span>
+<span class="material-symbols-outlined text-primary text-[20px]">hub</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-label-numeric text-[28px] font-bold text-primary" id="stat-clients">1,248</span>
+<span class="font-label-numeric text-label-sm text-on-surface-variant font-medium">connections</span>
+</div>
+<div class="flex items-center justify-between font-label-numeric text-label-sm">
+<span class="text-on-surface-variant">Protocol: SSE + HTTP/2</span>
+<span class="text-primary font-semibold">Keep-alive OK</span>
+</div>
+</div>
+</div>
+<!-- Dual Operational Deck: Simulator Demo & Telemetry Stream -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<!-- Left Column: IoT Event Generator Simulator (Council Demonstration) -->
+<div class="lg:col-span-5 flex flex-col gap-space-md">
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm font-semibold text-secondary uppercase tracking-wider">Hội đồng Khoa học Demo</span>
+<h3 class="font-headline-sm text-headline-sm text-primary">Wokwi IoT Event Generator</h3>
+</div>
+<span class="px-2 py-1 rounded bg-secondary-fixed text-on-secondary-fixed font-label-numeric text-label-sm font-bold">SIM-01</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+            Bấm các nút kích hoạt bên dưới để bắn trực tiếp gói tin cảm biến bất thường vào Kafka Broker. Toàn bộ chuỗi suy luận AI và SSE sẽ cập nhật tức thời:
+          </p>
+<div class="flex flex-col gap-3">
+<!-- Action 1: Extreme Drought Event -->
+<button class="group flex items-start gap-space-md p-space-md rounded-xl bg-error-container hover:bg-error-container/80 transition-all text-left" id="btn-sim-dry">
+<div class="w-10 h-10 rounded-lg bg-error text-on-error flex items-center justify-center flex-shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[24px]">local_fire_department</span>
+</div>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md font-bold text-on-error-container group-hover:underline">Simulate Extreme Dry Event (AG-024)</span>
+<span class="font-body-sm text-body-sm text-on-error-container/80">Khu vực Tri Tôn: Độ ẩm sụt giảm đột biến 14.8% VWC. Kích hoạt ngưỡng báo động "CẦN TƯỚI NGAY".</span>
+</div>
+</button>
+<!-- Action 2: Heavy Rain Event -->
+<button class="group flex items-start gap-space-md p-space-md rounded-xl bg-secondary-fixed hover:bg-secondary-fixed-dim transition-all text-left" id="btn-sim-rain">
+<div class="w-10 h-10 rounded-lg bg-secondary text-on-secondary flex items-center justify-center flex-shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[24px]">rainy</span>
+</div>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md font-bold text-on-secondary-fixed group-hover:underline">Simulate Heavy Rain Event (Thoại Sơn)</span>
+<span class="font-body-sm text-body-sm text-on-secondary-fixed-variant">Lượng mưa bất thường 75mm/2h. Kích hoạt mô hình giảm trừ nhu cầu tưới 100% trong 48h tới.</span>
+</div>
+</button>
+<!-- Action 3: Saline Surge -->
+<button class="group flex items-start gap-space-md p-space-md rounded-xl bg-surface-container-high hover:bg-surface-dim transition-all text-left" id="btn-sim-saline">
+<div class="w-10 h-10 rounded-lg bg-inverse-surface text-inverse-on-surface flex items-center justify-center flex-shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[24px]">water_ec</span>
+</div>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md font-bold text-on-surface group-hover:underline">Simulate Saline Intrusion Surge (Cửa Tiểu)</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Độ mặn kênh cấp vượt 3.2 g/l. Kích hoạt cảnh báo khóa van lấy nước tự động.</span>
+</div>
+</button>
+
+<!-- Action 4: Reset / Restore Real-time API Mode -->
+<button class="group flex items-center justify-center gap-2 p-3 rounded-xl bg-surface-container hover:bg-surface-container-high transition-all text-on-surface text-xs font-bold border border-outline-variant/30 cursor-pointer" id="btn-sim-reset" onclick="window.switchDataMode('REALTIME')">
+  <span class="material-symbols-outlined text-[18px] text-emerald-600">restart_alt</span>
+  <span>Khôi phục Nguồn Dữ Liệu Thực Tế (Real-time API)</span>
+</button>
+</div>
+<!-- Active Simulation Parameter Preview -->
+<div class="p-space-sm rounded-lg bg-surface-container-low flex flex-col gap-2">
+<span class="font-label-sm text-label-sm font-semibold uppercase text-on-surface-variant">Gói tin Kafka Payload gần nhất</span>
+<pre class="font-label-numeric text-label-sm text-on-surface bg-surface-container-lowest p-space-sm rounded overflow-x-auto leading-relaxed" id="payload-preview">Đang tải gói tin telemetry.v1 từ API...</pre>
+</div>
+</div>
+<!-- Technical Model Specs Card -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<h4 class="font-headline-sm text-headline-sm text-primary">Thông số Mô hình Dự báo (Hybrid 3×3)</h4>
+<span id="sys-model-runtime" class="px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-label-numeric text-label-sm font-bold">JVM • DL4J + RF</span>
+</div>
+<div class="grid grid-cols-2 gap-space-sm pt-2">
+<div class="flex flex-col p-space-sm rounded bg-surface-container-low">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Model Artifacts (JSON)</span>
+<span id="sys-model-artifacts" class="font-label-numeric text-label-sm font-bold text-on-surface truncate" title="rf_direct_trees.json, rf_residual_trees.json, dl4j_swvl1_t2_weights.json, linear_residual_swvl1_t3.json">4 artifacts (RF, DL4J, Linear)</span>
+</div>
+<div class="flex flex-col p-space-sm rounded bg-surface-container-low">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Dữ liệu huấn luyện</span>
+<span id="sys-model-dataset" class="font-label-numeric text-label-sm font-bold text-on-surface">ERA5-Land 2018–2025 (116 ô)</span>
+</div>
+<div class="flex flex-col p-space-sm rounded bg-surface-container-low">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Kiến trúc Hybrid 3×3</span>
+<span id="sys-model-arch" class="font-label-numeric text-label-sm font-bold text-on-surface">RF (7/9) • LSTM 2×64 • Linear</span>
+</div>
+<div class="flex flex-col p-space-sm rounded bg-surface-container-low">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Input Features</span>
+<span id="sys-model-features" class="font-label-numeric text-label-sm font-bold text-on-surface">55 tabular (RF) • 14×7d (LSTM)</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column: Live Stream Console & Visual Diagnostics -->
+<div class="lg:col-span-7 flex flex-col gap-space-md">
+<!-- Realtime SSE Log Stream Console -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col">
+<div class="p-space-md bg-inverse-surface flex items-center justify-between text-inverse-on-surface">
+<div class="flex items-center gap-space-sm">
+<span class="w-2.5 h-2.5 rounded-full bg-primary-fixed animate-ping"></span>
+<span class="font-label-numeric text-label-sm font-bold tracking-wider">LIVE EVENT STREAM (SSE: /api/v1/stream/telemetry)</span>
+</div>
+<div class="flex items-center gap-2">
+<button class="text-inverse-on-surface hover:text-primary-fixed font-label-numeric text-label-sm underline" id="btn-clear-logs">Clear</button>
+<span class="text-outline font-label-numeric text-label-sm">•</span>
+<span class="font-label-numeric text-label-sm text-primary-fixed">Autoscroll: ON</span>
+</div>
+</div>
+<!-- Terminal Container -->
+<div class="bg-inverse-surface p-space-md flex flex-col gap-2 h-96 overflow-y-auto font-label-numeric text-label-sm leading-relaxed text-inverse-on-surface" id="log-terminal">
+<div class="text-on-primary-container">[INFO] [KAFKA-CONSUMER-0] Ingestion partition=2 offset=109281 key=AG-003 status=ACK</div>
+<div class="text-surface-container-highest">[INFO] [SPARK-STREAM] TemporalAggregator micro-batch #4928 completed (24h window, watermark=2h, 184ms).</div>
+<div class="text-inverse-on-surface">[DEBUG] [DL4J-INFERENCE] Batch tensor [42, 72, 5] fed to LSTM v2.4. Inference: 17.6ms.</div>
+<div class="text-on-primary-fixed-variant">[INFO] [TIMESCALE] Hypertables mekong_grid_snapshots updated. 42 rows inserted.</div>
+<div class="text-secondary-fixed">[SSE] [BROADCAST] Event dispatched to 1,248 subscribers. Payload: 42 cells state.</div>
+<div class="text-on-primary-container">[INFO] [KAFKA-CONSUMER-1] Ingestion partition=0 offset=89104 key=AG-017 status=ACK</div>
+<div class="text-surface-container-highest">[INFO] [SPARK-STREAM] Daily features committed to Kafka (K3) with checkpoint (K2); ExecutorModelCache ready.</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+  (function() {
+    // Interactive Defense Simulator Logic
+    const logTerminal = document.getElementById('log-terminal');
+    const payloadPreview = document.getElementById('payload-preview');
+    const statE2E = document.getElementById('stat-e2e');
+    const statInf = document.getElementById('stat-inf-time');
+    const statClients = document.getElementById('stat-clients');
+    const statRate = document.getElementById('stat-packet-rate');
+
+    function appendLog(level, module, message, colorClass) {
+      if (!logTerminal) return;
+      const d = new Date();
+      const timeStr = d.toTimeString().split(' ')[0] + '.' + String(d.getMilliseconds()).padStart(3, '0');
+      const row = document.createElement('div');
+      row.className = colorClass || 'text-inverse-on-surface';
+      row.textContent = `[${timeStr}] [${level}] [${module}] ${message}`;
+      logTerminal.appendChild(row);
+      logTerminal.scrollTop = logTerminal.scrollHeight;
+    }
+
+    // Button: Simulate Dry Event
+    const btnDry = document.getElementById('btn-sim-dry');
+    if (btnDry) {
+      btnDry.addEventListener('click', function() {
+        const payload = {
+          station_id: "AG-024",
+          lat: 10.4182,
+          lon: 105.0031,
+          soil_moisture_vwc: 14.8,
+          salinity_ec_ds_m: 0.52,
+          temp_c: 34.2,
+          warning: "DROUGHT_THRESHOLD_CRITICAL",
+          timestamp: Date.now()
+        };
+        payloadPreview.textContent = JSON.stringify(payload, null, 2);
+        
+        appendLog('WARN', 'SIMULATOR', 'Injected EXTREME DRY EVENT at Node AG-024 (VWC: 14.8%)', 'text-error-container font-bold');
+        setTimeout(() => appendLog('INFO', 'KAFKA', 'Topic: mekong-soil, Partition: 2, Offset committed', 'text-on-primary-container'), 40);
+        setTimeout(() => appendLog('INFO', 'SPARK', 'TemporalAggregator 24h window updated for priority cell: AG-024', 'text-surface-container-highest'), 110);
+        setTimeout(() => appendLog('ALERT', 'DL4J-AI', 'LSTM Prediction: Depletion T+1 < 12.0%. Prescribing: "CẦN TƯỚI NGAY (35mm)"', 'text-error font-bold'), 180);
+        setTimeout(() => appendLog('SSE', 'BROADCASTER', 'Sent push event: AG-024 CRITICAL IRRIGATION REQUIRED', 'text-secondary-fixed font-bold'), 240);
+
+        if (statE2E) statE2E.textContent = '242 ms';
+      });
+    }
+
+    // Button: Simulate Rain Event
+    const btnRain = document.getElementById('btn-sim-rain');
+    if (btnRain) {
+      btnRain.addEventListener('click', function() {
+        const payload = {
+          station_id: "AG-012",
+          lat: 10.3201,
+          lon: 105.1102,
+          soil_moisture_vwc: 41.5,
+          rain_mm_2h: 75.0,
+          salinity_ec_ds_m: 0.22,
+          temp_c: 26.5,
+          action: "SUPPRESS_IRRIGATION_48H",
+          timestamp: Date.now()
+        };
+        payloadPreview.textContent = JSON.stringify(payload, null, 2);
+
+        appendLog('INFO', 'SIMULATOR', 'Injected HEAVY RAIN EVENT at Tri Tôn (Rain: 75mm/2h)', 'text-secondary-fixed font-bold');
+        setTimeout(() => appendLog('INFO', 'KAFKA', 'Topic: mekong-soil, Partition: 1 ingested', 'text-on-primary-container'), 35);
+        setTimeout(() => appendLog('INFO', 'SPARK', 'TemporalAggregator 24h window updated with precipitation surge (watermark valid)', 'text-surface-container-highest'), 95);
+        setTimeout(() => appendLog('ALERT', 'DL4J-AI', 'LSTM Model: Root zone saturated. Decision: "NGƯNG TƯỚI 48H"', 'text-primary font-bold'), 160);
+        setTimeout(() => appendLog('SSE', 'BROADCASTER', 'Updated grid cells: 12 cells in Tri Tôn set to OVER-MOIST', 'text-secondary-fixed'), 220);
+
+        if (statE2E) statE2E.textContent = '220 ms';
+      });
+    }
+
+    // Button: Saline Surge
+    const btnSaline = document.getElementById('btn-sim-saline');
+    if (btnSaline) {
+      btnSaline.addEventListener('click', function() {
+        const payload = {
+          station_id: "SLUICE-CT-01",
+          lat: 10.2541,
+          lon: 105.8812,
+          salinity_ec_ds_m: 4.85,
+          salinity_g_l: 3.2,
+          status: "EMERGENCY_SLUICE_SHUTDOWN",
+          timestamp: Date.now()
+        };
+        payloadPreview.textContent = JSON.stringify(payload, null, 2);
+
+        appendLog('CRITICAL', 'SIMULATOR', 'Injected SALINE SURGE at Cửa Tiểu (3.2 g/l)', 'text-error-container font-bold');
+        setTimeout(() => appendLog('INFO', 'KAFKA', 'Saline topic high-priority queue ingested', 'text-on-primary-container'), 30);
+        setTimeout(() => appendLog('WARN', 'AI-DECISION', 'Threshold > 2.0 g/l violated! Auto-disabling irrigation gates', 'text-error-container'), 100);
+        setTimeout(() => appendLog('SSE', 'BROADCASTER', 'Dispatched Emergency Alert to provincial irrigation valves', 'text-secondary-fixed font-bold'), 190);
+
+        if (statE2E) statE2E.textContent = '190 ms';
+      });
+    }
+
+    // Clear Logs
+    const btnClear = document.getElementById('btn-clear-logs');
+    if (btnClear) {
+      btnClear.addEventListener('click', function() {
+        if (logTerminal) logTerminal.innerHTML = '<div class="text-on-primary-fixed-variant">[SYSTEM] Console buffer cleared by user. Listening to SSE stream...</div>';
+      });
+    }
+
+    // Simulated Ambient Heartbeat
+    setInterval(() => {
+      if (!logTerminal) return;
+      const cellId = Math.floor(Math.random() * 42) + 1;
+      const padId = String(cellId).padStart(3, '0');
+      const offset = 109280 + Math.floor(Math.random() * 500);
+      appendLog('INFO', 'KAFKA-SSE', `Batch sync partition=${cellId % 4} cell=AG-${padId} offset=${offset} ack=OK`, 'text-inverse-on-surface opacity-75');
+    }, 4000);
+
+  })();
+</script>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-6 right-6 z-[9999] flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Application Logic -->
+  <script src="/js/app.js?v=scenario_dramatic_1792026500"></script>
+
+  <!-- Sentinel Assistant Floating Launcher Button (Launcher Icon) -->
+  <button id="sentinel-assistant-launcher" onclick="window.toggleAssistantWidget()" 
+          class="fixed bottom-6 right-6 z-[9990] w-14 h-14 rounded-full bg-gradient-to-tr from-[#012d1d] via-[#1b4332] to-[#2d6a4f] text-white shadow-2xl hover:shadow-[0_8px_25px_rgba(27,67,50,0.55)] hover:scale-105 active:scale-95 transition-all duration-300 flex items-center justify-center border-2 border-emerald-400/40 group cursor-pointer" 
+          title="Mở Trợ lý Sentinel AI (Hỗ trợ ra quyết định)">
+    <span class="material-symbols-outlined text-[28px] group-hover:rotate-12 transition-transform">smart_toy</span>
+    <span class="absolute -top-1 -right-1 w-4 h-4 bg-emerald-400 rounded-full border-2 border-white flex items-center justify-center animate-pulse">
+      <span class="w-1.5 h-1.5 bg-[#012d1d] rounded-full"></span>
+    </span>
+  </button>
+
+  <!-- Sentinel Assistant Floating Popup Dialog (Compact 390px x 560px) -->
+  <div id="sentinel-assistant-dialog" 
+       class="fixed bottom-24 right-6 z-[9995] w-[390px] max-w-[calc(100vw-32px)] h-[560px] max-h-[calc(100vh-120px)] bg-slate-900/95 backdrop-blur-xl border border-slate-700/80 rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.5)] flex flex-col overflow-hidden transition-all duration-300 transform translate-y-4 opacity-0 pointer-events-none text-slate-100">
+    
+    <!-- Widget Header -->
+    <div class="px-4 py-3 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 border-b border-slate-700/80 flex items-center justify-between select-none">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#012d1d] to-[#2d6a4f] border border-emerald-400/40 flex items-center justify-center shadow-inner">
+          <span class="material-symbols-outlined text-[22px] text-emerald-300">psychology</span>
+        </div>
+        <div class="flex flex-col">
+          <div class="flex items-center gap-1.5">
+            <span class="font-bold text-sm text-white tracking-wide">Sentinel Assistant</span>
+            <span id="assistant-mode-badge" class="px-1.5 py-0.2 rounded text-[10px] font-mono font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">● LLM / Offline</span>
+          </div>
+          <span class="text-[11px] text-slate-400 flex items-center gap-1">
+            <span id="assistant-cell-chip" class="font-mono text-emerald-400 font-semibold">CELL_000</span> • <span id="assistant-province-chip">An Giang</span>
+          </span>
+        </div>
+      </div>
+      <div class="flex items-center gap-1 text-slate-400">
+        <button onclick="window.minimizeAssistantWidget()" class="w-7 h-7 rounded-lg hover:bg-slate-700/70 hover:text-white flex items-center justify-center transition-colors" title="Thu nhỏ">
+          <span class="material-symbols-outlined text-[18px]">remove</span>
+        </button>
+        <button onclick="window.closeAssistantWidget()" class="w-7 h-7 rounded-lg hover:bg-rose-500/80 hover:text-white flex items-center justify-center transition-colors" title="Đóng">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Active Cell Context Bar -->
+    <div id="assistant-active-context-bar" class="px-3.5 py-2 bg-slate-800/60 border-b border-slate-700/50 flex items-center justify-between text-xs">
+      <div class="flex items-center gap-2">
+        <span class="text-slate-400 font-medium">Ngữ cảnh:</span>
+        <span id="assistant-context-name" class="font-bold text-emerald-300">CELL_000</span>
+        <span id="assistant-context-status" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300">OPTIMAL</span>
+      </div>
+      <div class="text-[11px] text-slate-400 font-mono">
+        Ẩm rễ: <strong id="assistant-context-moisture" class="text-white">32.5%</strong>
+      </div>
+    </div>
+
+    <!-- Quick Prompts Pill Carousel -->
+    <div class="px-3 py-2 bg-slate-800/30 border-b border-slate-700/40 flex items-center gap-1.5 overflow-x-auto text-xs no-scrollbar">
+      <span class="text-[11px] text-slate-500 shrink-0 font-medium">Gợi ý:</span>
+      <div id="assistant-quick-prompts-container" class="flex items-center gap-1.5">
+        <button onclick="window.sendQuickPrompt('Ý nghĩa chỉ số SWVL2?')" class="quick-prompt-pill">Chỉ số SWVL2?</button>
+        <button onclick="window.sendQuickPrompt('Tại sao ô này cần tưới?')" class="quick-prompt-pill">Tại sao cần tưới?</button>
+        <button onclick="window.sendQuickPrompt('Quy trình AWD chuẩn?')" class="quick-prompt-pill">Quy trình AWD?</button>
+      </div>
+    </div>
+
+    <!-- Chat Messages Stream (Scrollable) -->
+    <div id="assistant-chat-messages" class="flex-1 p-3.5 overflow-y-auto flex flex-col gap-3 text-xs leading-relaxed">
+      <!-- Welcome Message -->
+      <div class="flex items-start gap-2 max-w-[92%]">
+        <div class="w-6 h-6 rounded-lg bg-emerald-900/60 border border-emerald-500/30 flex items-center justify-center shrink-0 mt-0.5">
+          <span class="material-symbols-outlined text-[14px] text-emerald-400">smart_toy</span>
+        </div>
+        <div class="assistant-msg-bot p-3 rounded-2xl flex flex-col gap-1.5">
+          <p class="font-semibold text-emerald-400 text-[11px]">Xin chào cán bộ thủy nông & kỹ thuật viên ĐBSCL!</p>
+          <p>Tôi là <strong>Sentinel Assistant</strong>, sẵn sàng giải thích cơ sở dữ liệu ẩm độ 3 tầng rễ (SWVL1, SWVL2, SWVL3), diễn giải dự báo từ 1 đến 3 ngày tới (T+1 đến T+3) và khuyến nghị quy trình tưới ngập khô xen kẽ (AWD) cho từng ô ruộng.</p>
+          <div class="flex items-center gap-1 text-[10px] text-slate-400 mt-0.5">
+            <span class="text-emerald-400">● 4 Invariants:</span> Read-only • Secret-Isolated • Zero-tools
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chat Input Bar -->
+    <div class="p-2.5 bg-slate-800/80 border-t border-slate-700/80">
+      <form id="assistant-chat-form" onsubmit="window.submitAssistantMessage(event)" class="flex items-center gap-2">
+        <input type="text" id="assistant-user-input" 
+               placeholder="Hỏi về ô này, SWVL2, dự báo T+3, quy trình AWD..." 
+               maxlength="800"
+               class="flex-1 bg-slate-900/90 border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 transition-all font-sans" />
+        <button type="submit" id="assistant-send-btn" 
+                class="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white flex items-center justify-center transition-transform active:scale-90 shadow-md shrink-0">
+          <span class="material-symbols-outlined text-[18px]">send</span>
+        </button>
+      </form>
+    </div>
+
+  </div>
+
+
+  <!-- Telegram Bot Integration Modal -->
+  <div id="telegram-modal" class="fixed inset-0 z-[9999] bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-surface-container-lowest text-on-surface rounded-2xl shadow-2xl border border-outline-variant w-full max-w-lg overflow-hidden flex flex-col">
+      <div class="px-6 py-4 bg-gradient-to-r from-[#0088cc] to-[#0077b5] text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="material-symbols-outlined text-[26px]">send</span>
+          <div>
+            <h3 class="font-bold text-base leading-tight">Kết Nối Telegram Bot AI</h3>
+            <span class="text-xs text-white/80">Nhận cảnh báo hạn & báo cáo tưới tự động tức thời</span>
+          </div>
+        </div>
+        <button onclick="window.closeTelegramModal()" class="w-8 h-8 rounded-lg hover:bg-white/20 flex items-center justify-center transition-colors text-white">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+
+      <div class="p-6 flex flex-col gap-4 text-xs">
+        <!-- Status Box -->
+        <div class="p-3.5 rounded-xl bg-surface-container-low border border-outline-variant flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span id="tg-modal-icon" class="material-symbols-outlined text-amber-500 text-[24px]">contact_support</span>
+            <div class="flex flex-col">
+              <span class="font-semibold text-sm" id="tg-modal-status-text">Đang kiểm tra kết nối...</span>
+              <span class="text-on-surface-variant text-[11px]" id="tg-modal-status-sub">Bot: @MekongIrrigationBot</span>
+            </div>
+          </div>
+          <span id="tg-modal-chip" class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">CHỜ KẾT NỐI</span>
+        </div>
+
+        <!-- Instructions -->
+        <div class="flex flex-col gap-2 p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="font-bold text-on-surface">👉 3 Bước để nhận cảnh báo qua điện thoại / PC:</span>
+          <ol class="list-decimal list-inside space-y-1 text-on-surface-variant leading-relaxed">
+            <li>Mở ứng dụng Telegram trên thiết bị của bạn.</li>
+            <li>Tìm kiếm bot <strong class="text-[#0088cc]">@MekongIrrigationBot</strong> (hoặc bấm nút mở bên dưới).</li>
+            <li>Bấm <strong class="text-primary">/start</strong> hoặc gửi bất kỳ tin nhắn nào. Hệ thống sẽ <strong>tự động nhận diện Chat ID</strong> và bắt đầu gửi cảnh báo!</li>
+          </ol>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2 pt-2">
+          <a href="https://t.me/MekongIrrigationBot" target="_blank" rel="noopener noreferrer" 
+             class="flex-1 flex items-center justify-center gap-1.5 bg-[#0088cc] hover:bg-[#0077b5] text-white py-2.5 px-3 rounded-lg font-bold transition-all shadow-md">
+            <span class="material-symbols-outlined text-[18px]">open_in_new</span>
+            <span>Mở @MekongIrrigationBot</span>
+          </a>
+          <button onclick="window.sendTestTelegramAlert()" 
+                  class="flex-1 flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 px-3 rounded-lg font-bold transition-all shadow-md cursor-pointer">
+            <span class="material-symbols-outlined text-[18px]">notifications_active</span>
+            <span>Gửi Tin Nhắn Test</span>
+          </button>
+        </div>
+
+        <button onclick="window.triggerSampleDroughtAlert()" 
+                class="w-full flex items-center justify-center gap-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 py-2 rounded-lg font-semibold transition-all cursor-pointer">
+          <span class="material-symbols-outlined text-[18px]">warning</span>
+          <span>Bắn Thử Cảnh Báo Hạn Khẩn Cấp (Ô Đang Chọn)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,30 @@
+{
+  "report_version": "1.0",
+  "description": "Metric Synchronization Audit across all runs",
+  "definitions": {
+    "macro_average_rmse": "Arithmetic mean of 9 target RMSE values",
+    "macro_average_pss": "Arithmetic mean of 9 target PSS values",
+    "macro_rmse_derived_pss": "1 - (macro_avg_model_rmse / macro_avg_pers_rmse), NOT pooled PSS",
+    "true_pooled_rmse": "sqrt(mean(all squared errors across N*9 pairs))",
+    "true_pooled_pss": "1 - (true_pooled_model_rmse / true_pooled_pers_rmse)"
+  },
+  "run2_official": {
+    "description": "Full Retrained Run 2 (final_architecture_test_evaluation.csv)",
+    "macro_average_rmse_strategy_c": 0.015914536288215,
+    "macro_average_rmse_persistence": 0.017658299145599132,
+    "macro_average_pss": 13.105624118838415,
+    "macro_rmse_derived_pss": 9.875032940636974,
+    "swvl1_t2_test_rmse": 0.0285507328808307,
+    "swvl1_t2_test_pss": 3.440948895710827
+  },
+  "run1_checkpoint": {
+    "description": "Run 1 with Best Horizon-Heads Checkpoint (residual_suite_results.csv)",
+    "macro_average_rmse_strategy_c": 0.015840990158418763,
+    "macro_average_rmse_persistence": 0.017658299145599132,
+    "macro_average_pss": 13.354358346963323,
+    "macro_rmse_derived_pss": 10.291529054955928,
+    "swvl1_t2_test_rmse": 0.0278888177126646,
+    "swvl1_t2_test_pss": 5.679556948835951
+  },
+  "true_pooled_persistence_rmse": 0.020048750564455986
+}

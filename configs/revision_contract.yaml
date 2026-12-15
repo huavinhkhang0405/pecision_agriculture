@@ -1,0 +1,23 @@
+version: '1.0'
+scope:
+- daily_feature_record
+- soil_moisture_prediction
+- irrigation_recommendation
+revision_rules:
+  initial_record:
+    revision: 1
+    is_final: true
+    description: Emitted upon 24h window close and watermark pass
+  historical_correction:
+    revision_allocation: Persistent canonical layer assigns revision = rev_current
+      + 1
+    requires:
+    - correction_id
+    - source_event_id
+    - generated_at
+    max_propagation_horizon_days: 7
+    description: Bounded horizon recomputation based on longest feature dependency
+supersession_semantics:
+  strategy: SUPERSEDE
+  current_selection: max(feature_revision)
+  prediction_field: supersedes_prediction_event_id

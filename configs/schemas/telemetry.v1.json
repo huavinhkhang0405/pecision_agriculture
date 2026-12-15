@@ -1,0 +1,74 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "MekongTelemetryV1",
+  "description": "Strict contract for Machine A edge sensor telemetry events",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "run_id",
+    "event_id",
+    "cell_id",
+    "sequence",
+    "event_time",
+    "temperature_c",
+    "humidity_pct",
+    "solar_mj_m2",
+    "rain_mm",
+    "source"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "enum": ["telemetry.v1"]
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^demo-[0-9]{8}-[0-9]{6}(-[a-zA-Z0-9]+)?$"
+    },
+    "event_id": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 64
+    },
+    "cell_id": {
+      "type": "string",
+      "pattern": "^CELL_[0-9]{3}$"
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "event_time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "ingest_hint": {
+      "type": ["string", "null"]
+    },
+    "temperature_c": {
+      "type": "number",
+      "minimum": -10.0,
+      "maximum": 60.0
+    },
+    "humidity_pct": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 100.0
+    },
+    "solar_mj_m2": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 50.0
+    },
+    "rain_mm": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 500.0
+    },
+    "source": {
+      "type": "string",
+      "enum": ["WOKWI", "SENSOR", "SYNTHETIC_EDGE"]
+    }
+  },
+  "additionalProperties": false
+}

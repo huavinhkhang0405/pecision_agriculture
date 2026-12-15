@@ -1,0 +1,43 @@
+# Mekong Delta Precision Agriculture - Machine A (Sensor / Edge Node) Configuration
+schema_version: "1.0"
+
+device:
+  device_id: "EDGE-A01"
+  hardware_profile: "ESP32-S3-WROOM / Wokwi Simulation Node"
+  location_region: "Mekong Delta (An Giang & Dong Thap)"
+  source_type: "WOKWI"
+
+telemetry:
+  schema_version: "telemetry.v1"
+  target_eps: 500
+  batch_dispatch_size: 25
+  cells_config_path: "configs/deployment_cells.yaml"
+
+heartbeat:
+  schema_version: "heartbeat.v1"
+  interval_seconds: 5.0
+  consumer_inferred_offline_timeout_seconds: 30.0
+  min_healthy_eps: 400.0
+  degraded_queue_threshold: 1000
+
+queue:
+  max_size: 5000
+  overflow_policy: "DROP_OLDEST"
+
+mqtt:
+  broker_host: "localhost"
+  broker_port: 1883
+  client_id_prefix: "edge_a01"
+  qos: 1
+  keepalive_seconds: 60
+  clean_session: true
+  reconnect_min_backoff_seconds: 0.5
+  reconnect_max_backoff_seconds: 15.0
+  topics:
+    telemetry: "edge/EDGE-A01/telemetry"
+    heartbeat: "edge/EDGE-A01/heartbeat"
+    control: "edge/EDGE-A01/control"
+
+timing:
+  max_clock_drift_ms: 500.0
+  enforce_utc_iso: true

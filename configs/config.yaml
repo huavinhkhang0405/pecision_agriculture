@@ -1,0 +1,85 @@
+﻿# ==============================================================================
+# PRECISION AGRICULTURE: SOIL MOISTURE FORECASTING PIPELINE CONFIGURATION
+# Vùng nghiên cứu: An Giang - Đồng Tháp (ĐBSCL) | Giai đoạn: Phase A
+# ==============================================================================
+
+project:
+  name: "soil-moisture-forecasting"
+  version: "1.0.0"
+  region: "An Giang & Dong Thap, Mekong Delta, Vietnam"
+  crs: "EPSG:4326"
+
+paths:
+  raw_dir: "data/raw"
+  interim_dir: "data/interim"
+  processed_dir: "data/processed"
+  external_dir: "data/external"
+  models_dir: "models"
+  reports_dir: "reports"
+  canonical_nc: "data/interim/era5land_angiang_converted_2018_2025.nc"
+
+spatial:
+  bounding_box: [11.0, 104.7, 10.1, 105.8] # [North, West, South, East]
+  resolution_deg: 0.1
+  total_cells: 120
+  valid_land_cells: 116
+  sea_cells: 4
+  # Tọa độ tham chiếu dòng chảy sông Tiền và sông Hậu (đoạn qua An Giang & Đồng Tháp)
+  rivers:
+    tien_river: [10.55, 105.40] # Tọa độ trung tâm trục sông Tiền
+    hau_river: [10.40, 105.15]  # Tọa độ trung tâm trục sông Hậu
+
+temporal:
+  start_date: "2018-01-01"
+  end_date: "2025-12-31"
+  total_days: 2922
+  sampling_time_utc: "00:00"
+  splits:
+    train_start: "2018-01-01"
+    train_end: "2022-12-31"   # 5 năm (62.5%)
+    val_start: "2023-01-01"
+    val_end: "2023-12-31"     # 1 năm (12.5%)
+    test_start: "2024-01-01"
+    test_end: "2025-12-31"    # 2 năm (25.0%)
+
+features:
+  meteo_vars:
+    - "t2m"   # 2m temperature (°C)
+    - "d2m"   # 2m dewpoint temperature (°C)
+    - "stl1"  # Soil temperature layer 1 (°C)
+    - "stl2"  # Soil temperature layer 2 (°C)
+    - "ssrd"  # Surface solar radiation downwards (MJ/m2)
+    - "tp"    # Total precipitation 24h accumulation (mm)
+  
+  target_vars:
+    - "swvl1" # Volumetric soil water layer 1 (0-7cm, m3/m3)
+    - "swvl2" # Volumetric soil water layer 2 (7-28cm, m3/m3)
+    - "swvl3" # Volumetric soil water layer 3 (28-100cm, m3/m3)
+  
+  static_spatial_vars:
+    - "latitude"
+    - "longitude"
+    - "cell_id"
+    - "dist_tien_km"
+    - "dist_hau_km"
+
+  lags:
+    days: [1, 2, 3, 7]
+    rolling_windows: [3, 7] # rolling mean / sum
+
+  et0:
+    method: "fao56_penman_monteith"
+    default_wind_speed_m_s: 1.8
+    albedo: 0.23
+
+  soil_depth_layers_m:
+    layer1: 0.07 # 0 - 7 cm
+    layer2: 0.21 # 7 - 28 cm
+    layer3: 0.72 # 28 - 100 cm
+
+models:
+  horizons: [1, 2, 3] # T+1, T+2, T+3 ngày
+  random_state: 42
+  baselines:
+    rf_n_estimators: 100
+    rf_max_depth: 12

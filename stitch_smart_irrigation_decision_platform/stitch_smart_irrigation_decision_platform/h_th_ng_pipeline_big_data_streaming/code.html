@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="vi"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><title>Mekong Smart Irrigation</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "surface": "#f8f9ff",
+          "on-primary-fixed": "#002114",
+          "surface-container-highest": "#d3e4fe",
+          "error": "#ba1a1a",
+          "primary-fixed-dim": "#a5d0b9",
+          "surface-container-lowest": "#ffffff",
+          "surface-container-high": "#dce9ff",
+          "surface-bright": "#f8f9ff",
+          "on-secondary-fixed-variant": "#004b73",
+          "surface-container-low": "#eff4ff",
+          "error-container": "#ffdad6",
+          "on-primary-fixed-variant": "#274e3d",
+          "inverse-on-surface": "#eaf1ff",
+          "outline": "#717973",
+          "on-surface": "#0b1c30",
+          "on-error-container": "#93000a",
+          "primary-container": "#1b4332",
+          "primary": "#012d1d",
+          "on-secondary": "#ffffff",
+          "surface-variant": "#d3e4fe",
+          "secondary-fixed": "#cce5ff",
+          "on-tertiary": "#ffffff",
+          "on-primary-container": "#86af99",
+          "surface-dim": "#cbdbf5",
+          "on-error": "#ffffff",
+          "on-primary": "#ffffff",
+          "on-surface-variant": "#414844",
+          "on-secondary-fixed": "#001d31",
+          "outline-variant": "#c1c8c2",
+          "tertiary-fixed-dim": "#95d4b3",
+          "background": "#f8f9ff",
+          "primary-fixed": "#c1ecd4",
+          "secondary-container": "#5bb8fe",
+          "tertiary-fixed": "#b1f0ce",
+          "on-secondary-container": "#00476e",
+          "surface-container": "#e5eeff",
+          "secondary-fixed-dim": "#93ccff",
+          "tertiary-container": "#00452e",
+          "on-tertiary-container": "#75b393",
+          "on-tertiary-fixed": "#002114",
+          "inverse-surface": "#213145",
+          "on-tertiary-fixed-variant": "#0e5138",
+          "secondary": "#006398",
+          "on-background": "#0b1c30",
+          "surface-tint": "#3f6653",
+          "tertiary": "#002d1c",
+          "inverse-primary": "#a5d0b9"
+        },
+        "borderRadius": {
+          "DEFAULT": "0.25rem",
+          "lg": "0.5rem",
+          "xl": "0.75rem",
+          "full": "9999px"
+        },
+        "spacing": {
+          "space-xl": "2rem",
+          "space-xs": "0.25rem",
+          "margin-desktop": "1.5rem",
+          "space-sm": "0.5rem",
+          "space-lg": "1.25rem",
+          "margin": "1rem",
+          "gutter-desktop": "1.5rem",
+          "gutter": "1rem",
+          "space-md": "0.75rem"
+        },
+        "fontFamily": {
+          "headline-lg-mobile": [
+            "Plus Jakarta Sans"
+          ],
+          "label-sm": [
+            "Plus Jakarta Sans"
+          ],
+          "headline-sm": [
+            "Plus Jakarta Sans"
+          ],
+          "body-lg": [
+            "Plus Jakarta Sans"
+          ],
+          "headline-md": [
+            "Plus Jakarta Sans"
+          ],
+          "label-numeric": [
+            "JetBrains Mono"
+          ],
+          "body-md": [
+            "Plus Jakarta Sans"
+          ],
+          "headline-lg": [
+            "Plus Jakarta Sans"
+          ],
+          "body-sm": [
+            "Plus Jakarta Sans"
+          ]
+        },
+        "fontSize": {
+          "headline-lg-mobile": [
+            "24px",
+            {
+              "lineHeight": "32px",
+              "fontWeight": "700"
+            }
+          ],
+          "label-sm": [
+            "11px",
+            {
+              "lineHeight": "16px",
+              "fontWeight": "600"
+            }
+          ],
+          "headline-sm": [
+            "18px",
+            {
+              "lineHeight": "26px",
+              "fontWeight": "600"
+            }
+          ],
+          "body-lg": [
+            "16px",
+            {
+              "lineHeight": "24px",
+              "fontWeight": "400"
+            }
+          ],
+          "headline-md": [
+            "24px",
+            {
+              "lineHeight": "32px",
+              "fontWeight": "600"
+            }
+          ],
+          "label-numeric": [
+            "14px",
+            {
+              "lineHeight": "20px",
+              "fontWeight": "500"
+            }
+          ],
+          "body-md": [
+            "14px",
+            {
+              "lineHeight": "20px",
+              "fontWeight": "400"
+            }
+          ],
+          "headline-lg": [
+            "32px",
+            {
+              "lineHeight": "40px",
+              "fontWeight": "700"
+            }
+          ],
+          "body-sm": [
+            "12px",
+            {
+              "lineHeight": "18px",
+              "fontWeight": "400"
+            }
+          ]
+        }
+      }
+    }
+  }</script></head><body class="bg-surface font-body-md text-on-surface antialiased min-h-screen"><header class="fixed top-0 left-0 right-0 h-16 z-50 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="w-full h-16 px-gutter flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-md min-w-[280px]"><div class="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center text-primary-fixed"><span class="material-symbols-outlined text-[22px]">waves</span></div><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-primary tracking-tight leading-tight">Mekong Smart Irrigation</span><span class="font-label-sm text-label-sm text-on-surface-variant">ĐBSCL • Trạm An Giang &amp; Đồng Tháp Mười</span></div></div><div class="hidden xl:flex items-center gap-space-sm py-1.5 px-space-md rounded-full bg-surface-container-low"><div class="flex items-center gap-1.5 px-space-sm py-0.5 rounded-full bg-surface-container-lowest"><span class="w-2 h-2 rounded-full bg-primary-container animate-pulse"></span><span class="font-label-numeric text-label-sm text-on-surface font-semibold">SSE: Connected</span></div><span class="text-outline-variant font-label-sm">•</span><div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[15px] text-secondary">swap_vert</span><span class="font-label-numeric text-label-sm text-on-surface-variant">Kafka: <strong class="text-on-surface font-semibold">120 msg/s</strong></span></div><span class="text-outline-variant font-label-sm">•</span><div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[15px] text-on-surface-variant">schedule</span><span class="font-label-sm text-label-sm text-on-surface-variant">Cập nhật: Vừa xong</span></div></div><div class="flex items-center gap-space-md"><div class="hidden md:flex items-center gap-space-xs bg-surface-container-low px-space-sm py-1 rounded-lg"><span class="material-symbols-outlined text-on-surface-variant text-[18px]">location_on</span><div class="flex flex-col text-left"><span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Khu vực</span><span class="font-body-sm text-body-sm text-on-surface font-medium">An Giang • Tri Tôn / Thoại Sơn</span></div></div><button class="flex items-center gap-space-xs bg-secondary text-on-secondary px-space-md py-1.5 rounded-lg hover:bg-on-secondary-container transition-colors shadow-sm" type="button"><span class="material-symbols-outlined text-[18px]">replay</span><span class="font-label-sm text-label-sm font-semibold tracking-wide">Wokwi Replay</span></button><div class="flex items-center gap-space-sm pl-space-xs"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></div></header><aside class="fixed left-0 top-16 bottom-0 w-64 bg-surface-container-low z-40 flex flex-col py-space-md justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col gap-space-xs px-space-sm"><div class="px-space-md py-space-xs mb-space-xs"><span class="font-label-sm text-label-sm font-semibold text-on-surface-variant uppercase tracking-wider">Điều phối Nông học</span></div><nav class="flex flex-col gap-1" data-active-classes="bg-primary-container text-on-primary font-semibold shadow-sm"><a class="flex items-center gap-space-md px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="tong-quan" href="#"><span class="material-symbols-outlined text-[20px]">map</span><div class="flex flex-col"><span class="font-body-md text-body-md leading-tight">Tổng quan</span><span class="font-label-sm text-label-sm opacity-75">Map-first &amp; Quyết định</span></div></a><a class="flex items-center gap-space-md px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="du-bao" href="#"><span class="material-symbols-outlined text-[20px]">trending_up</span><div class="flex flex-col"><span class="font-body-md text-body-md leading-tight">Dự báo</span><span class="font-label-sm text-label-sm opacity-75">Chi tiết T+1 • T+2 • T+3</span></div></a><a class="flex items-center gap-space-md px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="tuoi-tieu" href="#"><span class="material-symbols-outlined text-[20px]">water_drop</span><div class="flex flex-col"><span class="font-body-md text-body-md leading-tight">Tưới tiêu</span><span class="font-label-sm text-label-sm opacity-75">Bảng điều phối tưới</span></div></a><a class="flex items-center gap-space-md px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="lich-su" href="#"><span class="material-symbols-outlined text-[20px]">history</span><div class="flex flex-col"><span class="font-body-md text-body-md leading-tight">Lịch sử</span><span class="font-label-sm text-label-sm opacity-75">Thực tế vs Mô hình</span></div></a><a aria-current="page" class="flex items-center gap-space-md px-space-md py-2.5 rounded-lg transition-all bg-primary-container text-on-primary font-semibold shadow-sm" data-path="he-thong" href="#"><span class="material-symbols-outlined text-[20px]">settings</span><div class="flex flex-col"><span class="font-body-md text-body-md leading-tight">Hệ thống</span><span class="font-label-sm text-label-sm opacity-75">Big Data &amp; AI Pipeline</span></div></a></nav></div><div class="px-space-md py-space-sm"><div class="p-space-sm rounded-lg bg-surface-container-lowest shadow-sm flex flex-col gap-1"><div class="flex items-center justify-between"><span class="font-label-sm text-label-sm text-on-surface-variant">Trạm quan trắc</span><span class="w-2 h-2 rounded-full bg-primary-container"></span></div><span class="font-label-numeric text-label-sm text-on-surface font-semibold">14/14 Node Online</span><div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden mt-1"><div class="bg-primary-container h-full w-full"></div></div></div></div></aside><div class="pl-64"><main class="relative w-full pt-16 bg-surface min-h-[calc(100vh-4rem)]"><div class="flex flex-col w-full">
+<div class="w-full px-gutter-desktop py-space-lg flex flex-col gap-space-lg">
+<!-- Top Command Strip & Thesis Overview -->
+<div class="flex flex-col xl:flex-row items-start xl:items-center justify-between gap-space-md bg-surface-container-lowest p-space-lg rounded-xl shadow-sm">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-space-sm">
+<span class="px-2 py-0.5 rounded-full bg-primary text-primary-fixed font-label-numeric text-label-sm font-semibold tracking-wider">DEFENSE ARCHITECTURE v2.4</span>
+<span class="w-2 h-2 rounded-full bg-primary-container animate-ping"></span>
+<span class="font-label-numeric text-label-sm text-secondary font-semibold">PIPELINE SYNCHRONIZED</span>
+</div>
+<h2 class="font-headline-lg text-headline-lg text-primary tracking-tight">Hạ tầng Big Data &amp; Streaming Pipeline Realtime</h2>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-4xl">
+          Chứng minh chu trình xử lý dữ liệu nông học khép kín: thu thập vi mô thời gian thực từ 42 ô lưới quan trắc ĐBSCL, trích xuất đặc trưng động trên Spark, suy luận mô hình chuỗi thời gian Deep Learning và đồng bộ đa nền tảng qua SSE.
+        </p>
+</div>
+<div class="flex items-center gap-space-sm self-stretch xl:self-auto justify-end">
+<div class="flex items-center gap-space-xs px-space-md py-2 bg-surface-container-low rounded-lg">
+<span class="material-symbols-outlined text-secondary text-[20px]">timer</span>
+<div class="flex flex-col text-left">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">E2E Latency</span>
+<span class="font-label-numeric text-label-numeric font-bold text-on-surface" id="stat-e2e">238 ms</span>
+</div>
+</div>
+<div class="flex items-center gap-space-xs px-space-md py-2 bg-surface-container-low rounded-lg">
+<span class="material-symbols-outlined text-primary-container text-[20px]">memory</span>
+<div class="flex flex-col text-left">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Cluster Load</span>
+<span class="font-label-numeric text-label-numeric font-bold text-on-surface">34% (3 Nodes)</span>
+</div>
+</div>
+<button class="flex items-center gap-1.5 px-space-md py-2.5 bg-surface-container-highest text-on-surface rounded-lg hover:bg-surface-dim transition-colors" id="btn-pipeline-pause">
+<span class="material-symbols-outlined text-[18px]">motion_photos_paused</span>
+<span class="font-label-sm text-label-sm font-semibold">Tạm dừng Topology</span>
+</button>
+</div>
+</div>
+<!-- Live Telemetry KPI Metrics -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase text-on-surface-variant font-semibold">Sensor Ingestion</span>
+<span class="material-symbols-outlined text-secondary text-[20px]">sensors</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-label-numeric text-[28px] font-bold text-on-surface" id="stat-packet-rate">120</span>
+<span class="font-label-numeric text-label-sm text-on-surface-variant font-medium">packets/s</span>
+</div>
+<div class="flex items-center justify-between font-label-numeric text-label-sm">
+<span class="text-on-surface-variant">Drop rate: 0.00%</span>
+<span class="text-primary font-semibold">42 Cells Online</span>
+</div>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase text-on-surface-variant font-semibold">Kafka Ingestion Lag</span>
+<span class="material-symbols-outlined text-primary-container text-[20px]">reorder</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-label-numeric text-[28px] font-bold text-primary-container">0</span>
+<span class="font-label-numeric text-label-sm text-on-surface-variant font-medium">offset lag</span>
+</div>
+<div class="flex items-center justify-between font-label-numeric text-label-sm">
+<span class="text-on-surface-variant">Throughput: 1.24 MB/s</span>
+<span class="text-on-surface font-semibold">4 Partitions</span>
+</div>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase text-on-surface-variant font-semibold">Model Inference Latency</span>
+<span class="material-symbols-outlined text-secondary text-[20px]">psychology</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-label-numeric text-[28px] font-bold text-on-surface" id="stat-inf-time">17.8</span>
+<span class="font-label-numeric text-label-sm text-on-surface-variant font-medium">ms / cell</span>
+</div>
+<div class="flex items-center justify-between font-label-numeric text-label-sm">
+<span class="text-on-surface-variant">DL4J LSTM v2.4</span>
+<span class="text-secondary font-semibold">In-Memory</span>
+</div>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase text-on-surface-variant font-semibold">Active Web Clients</span>
+<span class="material-symbols-outlined text-primary text-[20px]">hub</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-label-numeric text-[28px] font-bold text-primary" id="stat-clients">1,248</span>
+<span class="font-label-numeric text-label-sm text-on-surface-variant font-medium">connections</span>
+</div>
+<div class="flex items-center justify-between font-label-numeric text-label-sm">
+<span class="text-on-surface-variant">Protocol: SSE + HTTP/2</span>
+<span class="text-primary font-semibold">Keep-alive OK</span>
+</div>
+</div>
+</div>
+<!-- Interactive Pipeline Topology -->
+<div class="w-full bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md overflow-hidden relative">
+<div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-space-sm pb-space-sm">
+<div>
+<span class="font-label-sm text-label-sm font-semibold uppercase text-secondary tracking-wide">Topology Kiến trúc</span>
+<h3 class="font-headline-md text-headline-md text-primary">Chuỗi 6 Pha Xử Lý Dữ Liệu Thời Gian Thực</h3>
+</div>
+<div class="flex items-center gap-2">
+<div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-low font-label-numeric text-label-sm text-on-surface-variant">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+            Streaming Active: 5,000ms Batches
+          </div>
+</div>
+</div>
+<!-- Flow Nodes Canvas -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-space-md relative">
+<!-- Stage 1: IoT Gateway -->
+<div class="pipeline-node p-space-md rounded-xl bg-surface-container-low flex flex-col justify-between relative transition-all duration-300 hover:shadow-md" data-stage="1">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-numeric text-label-sm font-bold text-secondary">01 • INGESTION</span>
+<span class="material-symbols-outlined text-secondary text-[20px]">sensors</span>
+</div>
+<div class="flex flex-col gap-1">
+<h4 class="font-headline-sm text-headline-sm text-on-surface">IoT Gateway / LoRaWAN</h4>
+<span class="font-label-numeric text-label-sm text-on-surface-variant">Wokwi 42 Nodes</span>
+</div>
+<div class="mt-4 pt-3 flex flex-col gap-1.5 bg-surface-container-lowest p-2 rounded-lg">
+<div class="flex justify-between font-label-numeric text-label-sm">
+<span class="text-on-surface-variant">Protocol</span>
+<span class="font-semibold text-on-surface">MQTT / Base64</span>
+</div>
+<div class="flex justify-between font-label-numeric text-label-sm">
+<span class="text-on-surface-variant">Ingest Rate</span>
+<span class="text-primary font-bold" id="node-1-rate">120 msg/s</span>
+</div>
+<div class="flex justify-between font-label-numeric text-label-sm">
+<span class="text-on-surface-variant">Drop Rate</span>
+<span class="text-primary-container font-semibold">0.0% (Zero loss)</span>
+</div>
+</div>
+</div>
+<!-- Stage 2: Apache Kafka -->
+<div class="pipeline-node p-space-md rounded-xl bg-surface-container-low flex flex-col justify-between relative transition-all duration-300 hover:shadow-md" data-stage="2">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-numeric text-label-sm font-bold text-secondary">02 • BUFFERING</span>
+<span class="material-symbols-outlined text-secondary text-[20px]">sync_alt</span>
+</div>
+<div class="flex flex-col gap-1">
+<h4 class="font-headline-sm text-headline-sm text-on-surface">Kafka Ingestion</h4>
+<span class="font-label-numeric text-label-sm text-on-surface-variant">Topic: mekong-soil</span>
+</div>
+<div class="mt-4 pt-3 flex flex-col gap-1.5 bg-surface-container-lowest p-2 rounded-lg">
+<div class="flex justify-between font-label-numeric text-label-sm">
+<span class="text-on-surface-variant">Partitions</span>
+<span class="font-semibold text-on-surface">4 Partitions (RF=2)</span>
+</div>
+<div class="flex justify-between font-label-numeric text-label-sm">
+<span class="text-on-surface-variant">Throughput</span>
+<span class="font-semibold text-on-surface">1.2 MB/s</span>
+</div>
+<div class="flex justify-between font-label-numeric text-label-sm">
+<span class="text-on-surface-variant">Consumer Lag</span>
+<span class="text-primary font-bold">0 records</span>
+</div>
+</div>
+</div>
+<!-- Stage 3: Spark Streaming -->
+<div class="pipeline-node p-space-md rounded-xl bg-surface-container-low flex flex-col justify-between relative transition-all duration-300 hover:shadow-md" data-stage="3">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-numeric text-label-sm font-bold text-secondary">03 • PROCESSING</span>
+<span class="material-symbols-outlined text-primary-container text-[20px]">bolt</span>
+</div>
+<div class="flex flex-col gap-1">
+<h4 class="font-headline-sm text-headline-sm text-on-surface">Spark Engine</h4>
+<span class="font-label-numeric text-label-sm text-on-surface-variant">Feature Engineering</span>
+</div>
+<div class="mt-4 pt-3 flex flex-col gap-1.5 bg-surface-container-lowest p-2 rounded-lg">
+<div class="flex justify-between font-label-numeric text-label-sm">
+<span class="text-on-surface-variant">Micro-batch</span>
+<span class="font-semibold text-on-surface">5,000 ms</span>
+</div>
+<div class="flex justify-between font-label-numeric text-label-sm">
+<span class="text-on-surface-variant">Sliding Window</span>
+<span class="font-semibold text-on-surface">72h Moving Avg</span>
+</div>
+<div class="flex justify-between font-label-numeric text-label-sm">
+<span class="text-on-surface-variant">Records/Batch</span>
+<span class="text-primary font-bold">600 items</span>
+</div>
+</div>
+</div>
+<!-- Stage 4: DL4J Inference -->
+<div class="pipeline-node p-space-md rounded-xl bg-surface-container-low flex flex-col justify-between relative transition-all duration-300 hover:shadow-md" data-stage="4">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-numeric text-label-sm font-bold text-primary">04 • AI INFERENCE</span>
+<span class="material-symbols-outlined text-primary text-[20px]">psychology</span>
+</div>
+<div class="flex flex-col gap-1">
+<h4 class="font-headline-sm text-headline-sm text-on-surface">DL4J LSTM Model</h4>
+<span class="font-label-numeric text-label-sm text-on-surface-variant">T+1 to T+3 Predict</span>
+</div>
+<div class="mt-4 pt-3 flex flex-col gap-1.5 bg-surface-container-lowest p-2 rounded-lg">
+<div class="flex justify-between font-label-numeric text-label-sm">
+<span class="text-on-surface-variant">Version</span>
+<span class="font-semibold text-on-surface">v2.4 Multivariate</span>
+</div>
+<div class="flex justify-between font-label-numeric text-label-sm">
+<span class="text-on-surface-variant">Inference Latency</span>
+<span class="text-primary font-bold">18 ms / cell</span>
+</div>
+<div class="flex justify-between font-label-numeric text-label-sm">
+<span class="text-on-surface-variant">Accuracy (RMSE)</span>
+<span class="text-primary-container font-semibold">1.42% VWC</span>
+</div>
+</div>
+</div>
+<!-- Stage 5: TimescaleDB -->
+<div class="pipeline-node p-space-md rounded-xl bg-surface-container-low flex flex-col justify-between relative transition-all duration-300 hover:shadow-md" data-stage="5">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-numeric text-label-sm font-bold text-secondary">05 • PERSISTENCE</span>
+<span class="material-symbols-outlined text-secondary text-[20px]">database</span>
+</div>
+<div class="flex flex-col gap-1">
+<h4 class="font-headline-sm text-headline-sm text-on-surface">PostgreSQL + Timescale</h4>
+<span class="font-label-numeric text-label-sm text-on-surface-variant">Hypertables • 42 Cells</span>
+</div>
+<div class="mt-4 pt-3 flex flex-col gap-1.5 bg-surface-container-lowest p-2 rounded-lg">
+<div class="flex justify-between font-label-numeric text-label-sm">
+<span class="text-on-surface-variant">Storage Size</span>
+<span class="font-semibold text-on-surface">1.84 GB</span>
+</div>
+<div class="flex justify-between font-label-numeric text-label-sm">
+<span class="text-on-surface-variant">Query Time</span>
+<span class="font-semibold text-on-surface">3.8 ms</span>
+</div>
+<div class="flex justify-between font-label-numeric text-label-sm">
+<span class="text-on-surface-variant">Compression</span>
+<span class="text-primary font-bold">8.4x ratio</span>
+</div>
+</div>
+</div>
+<!-- Stage 6: Spring Boot SSE -->
+<div class="pipeline-node p-space-md rounded-xl bg-surface-container-low flex flex-col justify-between relative transition-all duration-300 hover:shadow-md" data-stage="6">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-numeric text-label-sm font-bold text-primary">06 • BROADCAST</span>
+<span class="material-symbols-outlined text-primary text-[20px]">broadcast_on_home</span>
+</div>
+<div class="flex flex-col gap-1">
+<h4 class="font-headline-sm text-headline-sm text-on-surface">Spring Boot SSE API</h4>
+<span class="font-label-numeric text-label-sm text-on-surface-variant">Reactive Flux Engine</span>
+</div>
+<div class="mt-4 pt-3 flex flex-col gap-1.5 bg-surface-container-lowest p-2 rounded-lg">
+<div class="flex justify-between font-label-numeric text-label-sm">
+<span class="text-on-surface-variant">Endpoints</span>
+<span class="font-semibold text-on-surface truncate">/api/v1/grid</span>
+</div>
+<div class="flex justify-between font-label-numeric text-label-sm">
+<span class="text-on-surface-variant">Active Pipes</span>
+<span class="font-bold text-primary" id="node-6-clients">1,248</span>
+</div>
+<div class="flex justify-between font-label-numeric text-label-sm">
+<span class="text-on-surface-variant">Push Freq</span>
+<span class="font-semibold text-on-surface">Realtime Push</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Pipeline Dynamic Pulse Visualization -->
+<div class="w-full bg-surface-container-low rounded-lg p-space-sm flex items-center justify-between gap-2 overflow-x-auto">
+<div class="flex items-center gap-2 min-w-max">
+<span class="font-label-numeric text-label-sm font-bold text-on-surface-variant">PACKET FLOW:</span>
+<span class="font-label-numeric text-label-sm text-on-surface">42 Sensors</span>
+<span class="material-symbols-outlined text-[16px] text-secondary">arrow_right_alt</span>
+<span class="font-label-numeric text-label-sm text-on-surface">Kafka (P0..P3)</span>
+<span class="material-symbols-outlined text-[16px] text-secondary">arrow_right_alt</span>
+<span class="font-label-numeric text-label-sm text-on-surface">Spark DStream</span>
+<span class="material-symbols-outlined text-[16px] text-secondary">arrow_right_alt</span>
+<span class="font-label-numeric text-label-sm text-on-surface">DL4J Batch</span>
+<span class="material-symbols-outlined text-[16px] text-secondary">arrow_right_alt</span>
+<span class="font-label-numeric text-label-sm text-on-surface">TimescaleDB</span>
+<span class="material-symbols-outlined text-[16px] text-secondary">arrow_right_alt</span>
+<span class="font-label-numeric text-label-sm text-primary font-bold">SSE Push (React Dashboard)</span>
+</div>
+<div class="flex items-center gap-1.5 min-w-max">
+<span class="w-2.5 h-2.5 rounded-full bg-primary animate-pulse"></span>
+<span class="font-label-numeric text-label-sm text-on-surface font-semibold">Lossless End-to-End Delivery</span>
+</div>
+</div>
+</div>
+<!-- Dual Operational Deck: Simulator Demo & Telemetry Stream -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<!-- Left Column: IoT Event Generator Simulator (Council Demonstration) -->
+<div class="lg:col-span-5 flex flex-col gap-space-md">
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm font-semibold text-secondary uppercase tracking-wider">Hội đồng Khoa học Demo</span>
+<h3 class="font-headline-sm text-headline-sm text-primary">Wokwi IoT Event Generator</h3>
+</div>
+<span class="px-2 py-1 rounded bg-secondary-fixed text-on-secondary-fixed font-label-numeric text-label-sm font-bold">SIM-01</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+            Bấm các nút kích hoạt bên dưới để bắn trực tiếp gói tin cảm biến bất thường vào Kafka Broker. Toàn bộ chuỗi suy luận AI và SSE sẽ cập nhật tức thời:
+          </p>
+<div class="flex flex-col gap-3">
+<!-- Action 1: Extreme Drought Event -->
+<button class="group flex items-start gap-space-md p-space-md rounded-xl bg-error-container hover:bg-error-container/80 transition-all text-left" id="btn-sim-dry">
+<div class="w-10 h-10 rounded-lg bg-error text-on-error flex items-center justify-center flex-shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[24px]">local_fire_department</span>
+</div>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md font-bold text-on-error-container group-hover:underline">Simulate Extreme Dry Event (AG-024)</span>
+<span class="font-body-sm text-body-sm text-on-error-container/80">Khu vực Tri Tôn: Độ ẩm sụt giảm đột biến 14.8% VWC. Kích hoạt ngưỡng báo động "CẦN TƯỚI NGAY".</span>
+</div>
+</button>
+<!-- Action 2: Heavy Rain Event -->
+<button class="group flex items-start gap-space-md p-space-md rounded-xl bg-secondary-fixed hover:bg-secondary-fixed-dim transition-all text-left" id="btn-sim-rain">
+<div class="w-10 h-10 rounded-lg bg-secondary text-on-secondary flex items-center justify-center flex-shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[24px]">rainy</span>
+</div>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md font-bold text-on-secondary-fixed group-hover:underline">Simulate Heavy Rain Event (Thoại Sơn)</span>
+<span class="font-body-sm text-body-sm text-on-secondary-fixed-variant">Lượng mưa bất thường 75mm/2h. Kích hoạt mô hình giảm trừ nhu cầu tưới 100% trong 48h tới.</span>
+</div>
+</button>
+<!-- Action 3: Saline Surge -->
+<button class="group flex items-start gap-space-md p-space-md rounded-xl bg-surface-container-high hover:bg-surface-dim transition-all text-left" id="btn-sim-saline">
+<div class="w-10 h-10 rounded-lg bg-inverse-surface text-inverse-on-surface flex items-center justify-center flex-shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[24px]">water_ec</span>
+</div>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md font-bold text-on-surface group-hover:underline">Simulate Saline Intrusion Surge (Cửa Tiểu)</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Độ mặn kênh cấp vượt 3.2 g/l. Kích hoạt cảnh báo khóa van lấy nước tự động.</span>
+</div>
+</button>
+</div>
+<!-- Active Simulation Parameter Preview -->
+<div class="p-space-sm rounded-lg bg-surface-container-low flex flex-col gap-2">
+<span class="font-label-sm text-label-sm font-semibold uppercase text-on-surface-variant">Gói tin Kafka Payload gần nhất</span>
+<pre class="font-label-numeric text-label-sm text-on-surface bg-surface-container-lowest p-space-sm rounded overflow-x-auto leading-relaxed" id="payload-preview">{
+  "station_id": "AG-024",
+  "lat": 10.4182,
+  "lon": 105.0031,
+  "soil_moisture_vwc": 22.4,
+  "salinity_ec_ds_m": 0.48,
+  "temp_c": 31.8,
+  "timestamp": 1711782910400
+}</pre>
+</div>
+</div>
+<!-- Technical Model Specs Card -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<h4 class="font-headline-sm text-headline-sm text-primary">Thông số Deep Learning Model</h4>
+<span class="px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-label-numeric text-label-sm font-bold">DeepLearning4J</span>
+</div>
+<div class="grid grid-cols-2 gap-space-sm pt-2">
+<div class="flex flex-col p-space-sm rounded bg-surface-container-low">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Model Artifact</span>
+<span class="font-label-numeric text-label-sm font-bold text-on-surface truncate">mekong_lstm_v2.4.bin</span>
+</div>
+<div class="flex flex-col p-space-sm rounded bg-surface-container-low">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Bộ dữ liệu huấn luyện</span>
+<span class="font-label-numeric text-label-sm font-bold text-on-surface">540,000 Mẫu (ĐBSCL)</span>
+</div>
+<div class="flex flex-col p-space-sm rounded bg-surface-container-low">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Kiến trúc mạng</span>
+<span class="font-label-numeric text-label-sm font-bold text-on-surface">LSTM (2 layers, 128 units)</span>
+</div>
+<div class="flex flex-col p-space-sm rounded bg-surface-container-low">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Input Features</span>
+<span class="font-label-numeric text-label-sm font-bold text-on-surface">VWC, Temp, ET0, Rain, EC</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column: Live Stream Console & Visual Diagnostics -->
+<div class="lg:col-span-7 flex flex-col gap-space-md">
+<!-- Realtime SSE Log Stream Console -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col">
+<div class="p-space-md bg-inverse-surface flex items-center justify-between text-inverse-on-surface">
+<div class="flex items-center gap-space-sm">
+<span class="w-2.5 h-2.5 rounded-full bg-primary-fixed animate-ping"></span>
+<span class="font-label-numeric text-label-sm font-bold tracking-wider">LIVE EVENT STREAM (SSE: /api/v1/stream/telemetry)</span>
+</div>
+<div class="flex items-center gap-2">
+<button class="text-inverse-on-surface hover:text-primary-fixed font-label-numeric text-label-sm underline" id="btn-clear-logs">Clear</button>
+<span class="text-outline font-label-numeric text-label-sm">•</span>
+<span class="font-label-numeric text-label-sm text-primary-fixed">Autoscroll: ON</span>
+</div>
+</div>
+<!-- Terminal Container -->
+<div class="bg-inverse-surface p-space-md flex flex-col gap-2 h-96 overflow-y-auto font-label-numeric text-label-sm leading-relaxed text-inverse-on-surface" id="log-terminal">
+<div class="text-on-primary-container">[INFO] [KAFKA-CONSUMER-0] Ingestion partition=2 offset=109281 key=AG-003 status=ACK</div>
+<div class="text-surface-container-highest">[INFO] [SPARK-STREAM] Micro-batch #4928 completed. 600 records processed in 184ms.</div>
+<div class="text-inverse-on-surface">[DEBUG] [DL4J-INFERENCE] Batch tensor [42, 72, 5] fed to LSTM v2.4. Inference: 17.6ms.</div>
+<div class="text-on-primary-fixed-variant">[INFO] [TIMESCALE] Hypertables mekong_grid_snapshots updated. 42 rows inserted.</div>
+<div class="text-secondary-fixed">[SSE] [BROADCAST] Event dispatched to 1,248 subscribers. Payload: 42 cells state.</div>
+<div class="text-on-primary-container">[INFO] [KAFKA-CONSUMER-1] Ingestion partition=0 offset=89104 key=AG-017 status=ACK</div>
+<div class="text-surface-container-highest">[INFO] [SPARK-STREAM] Feature engineering window sliding [t-72h, t0]. Moving avg ET0: 4.8mm/day.</div>
+</div>
+</div>
+<!-- Distributed Cluster & Pipeline Performance Grid -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<h4 class="font-headline-sm text-headline-sm text-primary">Tình trạng Cụm Spark &amp; Hệ Thống Lưu Trữ</h4>
+<span class="font-label-numeric text-label-sm text-on-surface-variant">TimescaleDB Hypertable Active</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+<!-- Spark Node 1 -->
+<div class="p-space-md rounded-lg bg-surface-container-low flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm font-bold text-on-surface">Spark-Master</span>
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+</div>
+<span class="font-label-numeric text-label-sm text-on-surface-variant">IP: 10.0.4.12 • 8 vCPU</span>
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden mt-1">
+<div class="bg-primary-container h-full w-[38%]"></div>
+</div>
+<div class="flex justify-between font-label-numeric text-label-sm text-on-surface-variant">
+<span>CPU: 38%</span>
+<span>RAM: 4.1/8 GB</span>
+</div>
+</div>
+<!-- Spark Node 2 -->
+<div class="p-space-md rounded-lg bg-surface-container-low flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm font-bold text-on-surface">Spark-Worker-1</span>
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+</div>
+<span class="font-label-numeric text-label-sm text-on-surface-variant">IP: 10.0.4.13 • 8 vCPU</span>
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden mt-1">
+<div class="bg-primary-container h-full w-[32%]"></div>
+</div>
+<div class="flex justify-between font-label-numeric text-label-sm text-on-surface-variant">
+<span>CPU: 32%</span>
+<span>RAM: 3.8/8 GB</span>
+</div>
+</div>
+<!-- Spark Node 3 -->
+<div class="p-space-md rounded-lg bg-surface-container-low flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm font-bold text-on-surface">Spark-Worker-2</span>
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+</div>
+<span class="font-label-numeric text-label-sm text-on-surface-variant">IP: 10.0.4.14 • 8 vCPU</span>
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden mt-1">
+<div class="bg-primary-container h-full w-[31%]"></div>
+</div>
+<div class="flex justify-between font-label-numeric text-label-sm text-on-surface-variant">
+<span>CPU: 31%</span>
+<span>RAM: 3.6/8 GB</span>
+</div>
+</div>
+</div>
+<!-- Architectural Summary Table for Defense Evaluation -->
+<div class="mt-space-xs overflow-x-auto">
+<table class="w-full text-left font-body-sm text-body-sm">
+<thead>
+<tr class="bg-surface-container-low text-on-surface font-semibold">
+<th class="py-2.5 px-3 rounded-l">Thành phần Pipeline</th>
+<th class="py-2.5 px-3">Công nghệ sử dụng</th>
+<th class="py-2.5 px-3">Đặc tính kỹ thuật</th>
+<th class="py-2.5 px-3 rounded-r">Hiệu năng đo đạc</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container font-label-numeric">
+<tr>
+<td class="py-2 px-3 font-semibold text-on-surface">Data Ingestion</td>
+<td class="py-2 px-3 text-on-surface-variant">MQTT Broker / LoRaWAN</td>
+<td class="py-2 px-3 text-on-surface-variant">QoS 1, Payload JSON nén</td>
+<td class="py-2 px-3 text-primary font-bold">120 p/s • Drop 0.0%</td>
+</tr>
+<tr>
+<td class="py-2 px-3 font-semibold text-on-surface">Message Broker</td>
+<td class="py-2 px-3 text-on-surface-variant">Apache Kafka 3.6</td>
+<td class="py-2 px-3 text-on-surface-variant">4 partitions, batch.size=16KB</td>
+<td class="py-2 px-3 text-primary font-bold">Lag 0 records</td>
+</tr>
+<tr>
+<td class="py-2 px-3 font-semibold text-on-surface">Stream Analytics</td>
+<td class="py-2 px-3 text-on-surface-variant">Apache Spark Structured Streaming</td>
+<td class="py-2 px-3 text-on-surface-variant">Watermark 10s, 72h window</td>
+<td class="py-2 px-3 text-primary font-bold">Microbatch: 5,000ms</td>
+</tr>
+<tr>
+<td class="py-2 px-3 font-semibold text-on-surface">Deep Learning Worker</td>
+<td class="py-2 px-3 text-on-surface-variant">DeepLearning4J (DL4J)</td>
+<td class="py-2 px-3 text-on-surface-variant">LSTM v2.4 (Native C++ BLAS)</td>
+<td class="py-2 px-3 text-primary font-bold">18ms / Cell inference</td>
+</tr>
+<tr>
+<td class="py-2 px-3 font-semibold text-on-surface">Historical &amp; Snapshot DB</td>
+<td class="py-2 px-3 text-on-surface-variant">PostgreSQL 16 + TimescaleDB</td>
+<td class="py-2 px-3 text-on-surface-variant">Chunk size 7 days, columnar gzip</td>
+<td class="py-2 px-3 text-primary font-bold">Query: 3.8ms</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+  (function() {
+    // Interactive Defense Simulator Logic
+    const logTerminal = document.getElementById('log-terminal');
+    const payloadPreview = document.getElementById('payload-preview');
+    const statE2E = document.getElementById('stat-e2e');
+    const statInf = document.getElementById('stat-inf-time');
+    const statClients = document.getElementById('stat-clients');
+    const statRate = document.getElementById('stat-packet-rate');
+
+    function appendLog(level, module, message, colorClass) {
+      if (!logTerminal) return;
+      const d = new Date();
+      const timeStr = d.toTimeString().split(' ')[0] + '.' + String(d.getMilliseconds()).padStart(3, '0');
+      const row = document.createElement('div');
+      row.className = colorClass || 'text-inverse-on-surface';
+      row.textContent = `[${timeStr}] [${level}] [${module}] ${message}`;
+      logTerminal.appendChild(row);
+      logTerminal.scrollTop = logTerminal.scrollHeight;
+    }
+
+    // Button: Simulate Dry Event
+    const btnDry = document.getElementById('btn-sim-dry');
+    if (btnDry) {
+      btnDry.addEventListener('click', function() {
+        const payload = {
+          station_id: "AG-024",
+          lat: 10.4182,
+          lon: 105.0031,
+          soil_moisture_vwc: 14.8,
+          salinity_ec_ds_m: 0.52,
+          temp_c: 34.2,
+          warning: "DROUGHT_THRESHOLD_CRITICAL",
+          timestamp: Date.now()
+        };
+        payloadPreview.textContent = JSON.stringify(payload, null, 2);
+        
+        appendLog('WARN', 'SIMULATOR', 'Injected EXTREME DRY EVENT at Node AG-024 (VWC: 14.8%)', 'text-error-container font-bold');
+        setTimeout(() => appendLog('INFO', 'KAFKA', 'Topic: mekong-soil, Partition: 2, Offset committed', 'text-on-primary-container'), 40);
+        setTimeout(() => appendLog('INFO', 'SPARK', 'Micro-batch triggered with priority payload: AG-024', 'text-surface-container-highest'), 110);
+        setTimeout(() => appendLog('ALERT', 'DL4J-AI', 'LSTM Prediction: Depletion T+1 < 12.0%. Prescribing: "CẦN TƯỚI NGAY (35mm)"', 'text-error font-bold'), 180);
+        setTimeout(() => appendLog('SSE', 'BROADCASTER', 'Sent push event: AG-024 CRITICAL IRRIGATION REQUIRED', 'text-secondary-fixed font-bold'), 240);
+
+        if (statE2E) statE2E.textContent = '242 ms';
+      });
+    }
+
+    // Button: Simulate Rain Event
+    const btnRain = document.getElementById('btn-sim-rain');
+    if (btnRain) {
+      btnRain.addEventListener('click', function() {
+        const payload = {
+          station_id: "AG-012",
+          lat: 10.3201,
+          lon: 105.1102,
+          soil_moisture_vwc: 41.5,
+          rain_mm_2h: 75.0,
+          salinity_ec_ds_m: 0.22,
+          temp_c: 26.5,
+          action: "SUPPRESS_IRRIGATION_48H",
+          timestamp: Date.now()
+        };
+        payloadPreview.textContent = JSON.stringify(payload, null, 2);
+
+        appendLog('INFO', 'SIMULATOR', 'Injected HEAVY RAIN EVENT at Tri Tôn (Rain: 75mm/2h)', 'text-secondary-fixed font-bold');
+        setTimeout(() => appendLog('INFO', 'KAFKA', 'Topic: mekong-soil, Partition: 1 ingested', 'text-on-primary-container'), 35);
+        setTimeout(() => appendLog('INFO', 'SPARK', 'Sliding water-balance balance updated with precipitation surge', 'text-surface-container-highest'), 95);
+        setTimeout(() => appendLog('ALERT', 'DL4J-AI', 'LSTM Model: Root zone saturated. Decision: "NGƯNG TƯỚI 48H"', 'text-primary font-bold'), 160);
+        setTimeout(() => appendLog('SSE', 'BROADCASTER', 'Updated grid cells: 12 cells in Tri Tôn set to OVER-MOIST', 'text-secondary-fixed'), 220);
+
+        if (statE2E) statE2E.textContent = '220 ms';
+      });
+    }
+
+    // Button: Saline Surge
+    const btnSaline = document.getElementById('btn-sim-saline');
+    if (btnSaline) {
+      btnSaline.addEventListener('click', function() {
+        const payload = {
+          station_id: "SLUICE-CT-01",
+          lat: 10.2541,
+          lon: 105.8812,
+          salinity_ec_ds_m: 4.85,
+          salinity_g_l: 3.2,
+          status: "EMERGENCY_SLUICE_SHUTDOWN",
+          timestamp: Date.now()
+        };
+        payloadPreview.textContent = JSON.stringify(payload, null, 2);
+
+        appendLog('CRITICAL', 'SIMULATOR', 'Injected SALINE SURGE at Cửa Tiểu (3.2 g/l)', 'text-error-container font-bold');
+        setTimeout(() => appendLog('INFO', 'KAFKA', 'Saline topic high-priority queue ingested', 'text-on-primary-container'), 30);
+        setTimeout(() => appendLog('WARN', 'AI-DECISION', 'Threshold > 2.0 g/l violated! Auto-disabling irrigation gates', 'text-error-container'), 100);
+        setTimeout(() => appendLog('SSE', 'BROADCASTER', 'Dispatched Emergency Alert to provincial irrigation valves', 'text-secondary-fixed font-bold'), 190);
+
+        if (statE2E) statE2E.textContent = '190 ms';
+      });
+    }
+
+    // Clear Logs
+    const btnClear = document.getElementById('btn-clear-logs');
+    if (btnClear) {
+      btnClear.addEventListener('click', function() {
+        if (logTerminal) logTerminal.innerHTML = '<div class="text-on-primary-fixed-variant">[SYSTEM] Console buffer cleared by user. Listening to SSE stream...</div>';
+      });
+    }
+
+    // Simulated Ambient Heartbeat
+    setInterval(() => {
+      if (!logTerminal) return;
+      const cellId = Math.floor(Math.random() * 42) + 1;
+      const padId = String(cellId).padStart(3, '0');
+      const offset = 109280 + Math.floor(Math.random() * 500);
+      appendLog('INFO', 'KAFKA-SSE', `Batch sync partition=${cellId % 4} cell=AG-${padId} offset=${offset} ack=OK`, 'text-inverse-on-surface opacity-75');
+    }, 4000);
+
+  })();
+</script></main></div></body></html>

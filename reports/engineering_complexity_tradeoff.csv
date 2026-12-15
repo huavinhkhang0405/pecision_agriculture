@@ -1,0 +1,5 @@
+Strategy,Mean_Test_RMSE,Mean_PSS (%),Num_Model_Artifacts,Artifact_Storage_MB,Inference_Latency_ms,Deployment_Complexity
+Strategy A: Monolithic Direct RF,0.016229590191559482,8.090863917637192,1,103.4,94.61,Rất thấp (1 mô hình tabular duy nhất)
+Strategy B: Depth-Specialized (Surface vs Deep),0.01622374987022744,8.123938005259589,2,103.6,136.78,Thấp (2 nhánh cố định theo tầng đất)
+Strategy C: Validation-Selected Specialized,0.015914536288215056,9.87503294063703,4,207.2,231.39,"Trung bình (Kết hợp RF Direct, RF Res, Linear/LSTM)"
+Strategy D: Monolithic Direct LSTM,0.01744965065477623,1.181588833118019,1,0.3,42.17,Thấp (1 mạng neural duy nhất)

@@ -1,0 +1,7 @@
+# Ranh Giới Hoạt Động & Giới Hạn Trách Nhiệm (Limitations) ## 1. Ranh Giới Hỗ Trợ Quyết Định (Advisory Boundary)
+- Nền tảng Mekong Smart Irrigation Decision Platform và Sentinel Assistant là hệ thống **HỖ TRỢ RA QUYẾT ĐỊNH (Decision Support System - Advisory Only)**.
+- Hệ thống KHÔNG CÓ THẨM QUYỀN VÀ KHÔNG THỰC HIỆN việc tự động đóng/mở van điện từ, máy bơm cơ học hoặc cửa cống thủy lợi ngoài thực địa. Mọi thao tác vận hành vật lý phải do cán bộ thủy nông hoặc nông dân phê duyệt và trực tiếp quyết định. ## 2. Nguồn Gốc Dữ Liệu & Môi Trường Thử Nghiệm
+- Dữ liệu lịch sử phục vụ mô hình được huấn luyện dựa trên tập dữ liệu tái phân tích khí hậu toàn cầu ERA5-Land (ECMWF) kết hợp dữ liệu mô phỏng cảm biến Wokwi.
+- Mặc dù mô hình đạt độ chính xác thống kê cao (R² = 0.9412), khi áp dụng vào một hợp tác xã hoặc cánh đồng cụ thể tại ĐBSCL, cần đối chiếu với đặc điểm thổ nhưỡng thực tế (đất phèn, đất phù sa hay đất cát giồng) và chỉ dẫn của Chi cục Trồng trọt & BVTV địa phương. ## 3. Ranh Giới Bảo Mật Trợ Lý Sentinel Assistant
+- Trợ lý Sentinel Assistant hoạt động ở chế độ **CHỈ ĐỌC (Read-Only)**.
+- Trợ lý không thể thực thi lệnh terminal/shell, không có quyền ghi dữ liệu vào cơ sở dữ liệu, và không có quyền truy cập vào các khóa bảo mật, mật khẩu hay biến môi trường hệ thống.\n

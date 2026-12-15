@@ -1,0 +1,47 @@
+model_registry_version: '1.0'
+architecture: depth_horizon_specialized_hybrid
+models:
+  rf_direct_v1:
+    model_type: RANDOM_FOREST_DIRECT
+    engine: FastTreeEnsembleEngine
+    artifact_file: rf_direct_trees.json
+    sha256: f87387ed3c3dfc5c6625ef57b3f9654806fa59017dcf25d03527f18003468705
+    targets_covered:
+    - target_swvl2_t1
+    - target_swvl2_t2
+    - target_swvl2_t3
+    feature_contract_version: '1.0'
+    scaler_version: '1.0'
+  rf_residual_v1:
+    model_type: RANDOM_FOREST_RESIDUAL
+    engine: FastTreeEnsembleEngine
+    artifact_file: rf_residual_trees.json
+    sha256: b243b70a909a9196e59e77dc01108819ec3d0f62304f1075b9edb8dafb01195f
+    targets_covered:
+    - target_swvl1_t1
+    - target_swvl3_t1
+    - target_swvl3_t2
+    - target_swvl3_t3
+    feature_contract_version: '1.0'
+    scaler_version: '1.0'
+  linear_residual_v1:
+    model_type: LINEAR_RESIDUAL
+    engine: LinearResidualEngine
+    artifact_file: linear_residual_swvl1_t3.json
+    sha256: 2afa73e13e7b790b8b64cdd7b18cf50f21344c654fcbaa938b860dc958aecd52
+    targets_covered:
+    - target_swvl1_t3
+    feature_contract_version: '1.0'
+    scaler_version: '1.0'
+  dl4j_lstm_heads_v1:
+    model_type: DL4J_RESIDUAL_LSTM
+    engine: Dl4jResidualLstmEngine
+    artifact_file: dl4j_swvl1_t2_weights.json
+    sha256: 7841dc97eb23b6b22f6b342e0c08a84bb992b1e80e84c320a82d919ea96b6e16
+    reference_artifact_file: dl4j_swvl1_t2_checkpoint.pt
+    reference_sha256: 6202d200c6d1b2987aad48f32354c0e53e1530add834cb86737fc296d613b160
+    targets_covered:
+    - target_swvl1_t2
+    feature_contract_version: '1.0'
+    scaler_version: '1.0'
+    validation_rmse: 0.028624

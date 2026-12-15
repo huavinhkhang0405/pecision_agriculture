@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kịch Bản Demo 3 Phút &amp; Tài Liệu Minh Bạch Khoa Học — Nền Tảng Tưới Tiêu Thông Minh ĐBSCL</title>
+  <style>
+    :root {
+      --bg-canvas: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --bg-cue: #ECFDF5;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --forest: #14452F;
+      --forest-hover: #1B5E3F;
+      --forest-soft: #E8F3ED;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --amber: #D97706;
+      --amber-bg: #FFFBEB;
+      --amber-border: #FDE68A;
+      --red: #DC2626;
+      --red-bg: #FEF2F2;
+      --red-border: #FECACA;
+      --blue: #1D4ED8;
+      --blue-bg: #EFF6FF;
+      --blue-border: #BFDBFE;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      min-height: 100vh;
+    }
+
+    /* Sidebar matching reference UI */
+    .sidebar {
+      background: var(--bg-card);
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .brand-box {
+      padding: 4px 8px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--forest);
+      letter-spacing: -0.01em;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .nav-group-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      padding: 0 10px 6px;
+      text-transform: uppercase;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 10px 12px;
+      cursor: pointer;
+      color: var(--text-primary);
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      font-family: inherit;
+    }
+    .nav-item:hover {
+      background: var(--bg-subtle);
+    }
+    .nav-item.active {
+      background: var(--forest);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-sm);
+    }
+    .nav-icon {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      margin-top: 2px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav-icon svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .nav-text {
+      flex: 1;
+      min-width: 0;
+    }
+    .nav-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .nav-title {
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .nav-time {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      opacity: 0.85;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.06);
+    }
+    .nav-item.active .nav-time {
+      background: rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+    }
+    .nav-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+    .nav-item.active .nav-sub {
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .sidebar-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 8px;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 10px 10px 4px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      padding: 1px 5px;
+      color: var(--text-primary);
+    }
+
+    /* Main area */
+    .main-col {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(248, 250, 252, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .timer-cluster {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .timer-readout {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 18px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .timer-readout.state-warn {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber);
+    }
+    .timer-readout.state-over {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: var(--red);
+    }
+    .timer-target {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover { background: var(--bg-subtle); }
+    .btn-primary {
+      background: var(--forest);
+      border-color: var(--forest);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover {
+      background: var(--forest-hover);
+      border-color: var(--forest-hover);
+    }
+
+    .filter-pills {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 3px;
+    }
+    .filter-pill {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .filter-pill.active {
+      background: var(--bg-card);
+      color: var(--forest);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Segmented 3-minute timeline bar */
+    .timeline-strip {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 24px 10px;
+    }
+    .timeline-segments {
+      display: grid;
+      grid-template-columns: 35fr 35fr 40fr 35fr 35fr;
+      gap: 4px;
+    }
+    .seg-btn {
+      position: relative;
+      height: 22px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      border-radius: 6px;
+      overflow: hidden;
+      cursor: pointer;
+      padding: 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .seg-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: rgba(20, 69, 47, 0.16);
+      transition: width 0.25s linear, background 0.2s ease;
+    }
+    .seg-btn.is-current {
+      border-color: var(--forest);
+      color: var(--forest);
+    }
+    .seg-btn.is-warn .seg-fill { background: rgba(217, 119, 6, 0.25); }
+    .seg-btn.is-done .seg-fill { background: rgba(20, 69, 47, 0.22); width: 100%; }
+    .seg-label { position: relative; z-index: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .seg-dur { position: relative; z-index: 1; font-family: var(--font-mono); font-size: 10.5px; }
+
+    /* Content container */
+    .content-area {
+      padding: 24px;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+    }
+    .badge-forest {
+      background: var(--forest-soft);
+      border-color: #B7DFC8;
+      color: var(--forest);
+    }
+    .badge-mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    h1.sec-title {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.015em;
+    }
+    .sec-subtitle {
+      margin: 4px 0 0;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+    .takeaway-box {
+      margin-top: 14px;
+      padding: 11px 14px;
+      background: var(--forest-soft);
+      border-left: 3px solid var(--forest);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 13.5px;
+      color: var(--text-primary);
+    }
+    .takeaway-box strong { color: var(--forest); }
+
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .card-meta {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* Spoken script blocks */
+    .script-flow {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .script-beat {
+      padding: 13px 15px;
+      border-radius: var(--radius-sm);
+      background: #FAFCFB;
+      border: 1px solid var(--border);
+    }
+    .cue-tag {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--forest);
+      background: var(--bg-cue);
+      border: 1px solid #A7F3D0;
+      border-radius: 6px;
+      padding: 2px 8px;
+      margin-bottom: 6px;
+    }
+    .spoken-text {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: var(--text-primary);
+    }
+
+    /* Data & Parameter table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    table.spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+    table.spec-table th {
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    table.spec-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    table.spec-table tr:last-child td { border-bottom: none; }
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+    }
+    .code-chip {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 5px;
+      color: var(--text-primary);
+      display: inline-block;
+    }
+
+    /* 4-quadrant Scientific Transparency Grid */
+    .rigor-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .rigor-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 13px 15px;
+      background: var(--bg-card);
+    }
+    .rigor-box h4 {
+      margin: 0 0 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--forest);
+    }
+    .rigor-box.tradeoff h4 { color: var(--blue); }
+    .rigor-box.limit h4 { color: var(--amber); }
+    .rigor-box p, .rigor-box ul {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    .rigor-box ul { padding-left: 18px; }
+    .rigor-box li + li { margin-top: 4px; }
+
+    /* Interactive Rehearsal Checklist */
+    .checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .check-item:hover { background: var(--bg-subtle); }
+    .check-item input {
+      margin-top: 3px;
+      accent-color: var(--forest);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+    .check-item.checked span {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    /* Q&A cards in Tab 6 */
+    .qa-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .qa-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      background: #FAFCFB;
+    }
+    .qa-q {
+      font-weight: 700;
+      color: var(--forest);
+      margin-bottom: 6px;
+      font-size: 13.5px;
+    }
+    .qa-a {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* Footer nav */
+    .section-footer-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 4px;
+    }
+
+    /* Filter mode visibility */
+    body[data-view-mode="script"] .block-specs,
+    body[data-view-mode="script"] .block-rigor { display: none; }
+    body[data-view-mode="specs"] .block-script { display: none; }
+
+    @media (max-width: 960px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar {
+        position: static;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .rigor-grid { grid-template-columns: 1fr; }
+      .timeline-segments { grid-template-columns: repeat(5, 1fr); }
+    }
+  </style>
+</head>
+<body data-view-mode="all">
+  <div class="app-shell">
+    <!-- Left Navigation Sidebar -->
+    <aside class="sidebar" aria-label="Điều hướng kịch bản 5 phần">
+      <div class="brand-box">
+        <div class="brand-title">Nền Tảng Tưới Tiêu ĐBSCL</div>
+        <div class="brand-sub">Kịch bản Demo 3 phút &amp; Cơ sở Khoa học</div>
+      </div>
+
+      <div>
+        <div class="nav-group-label">VẬN HÀNH HẰNG NGÀY</div>
+        <div class="nav-list" id="nav-group-1"></div>
+      </div>
+
+      <div>
+        <div class="nav-group-label">PHÂN TÍCH &amp; QUẢN TRỊ</div>
+        <div class="nav-list" id="nav-group-2"></div>
+      </div>
+
+      <div class="sidebar-divider"></div>
+
+      <div>
+        <div class="nav-group-label">ĐỐI CHIẾU &amp; HỎI ĐÁP</div>
+        <div class="nav-list" id="nav-group-3"></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div>Phím tắt: <span class="kbd">1</span>–<span class="kbd">6</span> chuyển phần, <span class="kbd">←</span>/<span class="kbd">→</span> tới/lui, <span class="kbd">Space</span> bật/tắt đồng hồ.</div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-col">
+      <header class="topbar">
+        <div class="timer-cluster">
+          <div class="timer-readout" id="timer-readout" aria-live="polite">
+            <span id="timer-current">00:00</span>
+            <span class="timer-target">/ 03:00</span>
+          </div>
+          <button class="btn btn-primary" id="btn-timer-toggle" type="button">Bắt đầu 3p</button>
+          <button class="btn" id="btn-timer-reset" type="button">Đặt lại</button>
+          <span class="badge badge-mono" id="timer-pace-badge">Mục tiêu: 180 giây</span>
+        </div>
+
+        <div class="filter-pills" role="group" aria-label="Chế độ hiển thị nội dung">
+          <button class="filter-pill active" data-mode="all" type="button">Toàn bộ</button>
+          <button class="filter-pill" data-mode="script" type="button">Chỉ lời nói (3p)</button>
+          <button class="filter-pill" data-mode="specs" type="button">Thông số &amp; Cơ sở</button>
+        </div>
+      </header>
+
+      <div class="timeline-strip">
+        <div class="timeline-segments" id="timeline-segments"></div>
+      </div>
+
+      <main class="content-area" id="content-area"></main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const TOTAL_DEMO_SECONDS = 180;
+
+      const SECTIONS = [
+        {
+          id: "tong-quan",
+          index: 1,
+          group: 1,
+          title: "Tổng quan",
+          subtitle: "Bản đồ & Quyết định nhanh",
+          timeWindow: "0:00 – 0:35",
+          startSec: 0,
+          endSec: 35,
+          durationSec: 35,
+          icon: '<svg viewBox="0 0 24 24"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>',
+          takeaway: "Khoanh vùng nhanh tình trạng ẩm độ tầng rễ trên 42 ô lúa thí điểm tại An Giang và Đồng Tháp để ưu tiên xử lý các khu vực tiệm cận ngưỡng khô.",
+          wordCountTarget: "~95 từ (35 giây)",
+          scriptBeats: [
+            {
+              cue: "[Thao tác UI] Mở tab Tổng quan → Chỉ vào bản đồ 42 ô vùng An Giang & Đồng Tháp",
+              text: "Mở đầu tại màn hình Tổng quan, hệ thống giám sát 42 ô lưới trồng lúa tại An Giang (24 ô) và Đồng Tháp (18 ô). Thay vì phải đọc rời rạc 42 chuỗi số liệu, bản đồ gom trạng thái các ô dựa trên ẩm độ tầng rễ SWVL2 ở độ sâu 7–28 cm."
+            },
+            {
+              cue: "[Thao tác UI] Bấm bộ lọc 'Cần tưới ngay' → Chọn 1 ô nổi bật → Bấm 'Soi cảm biến ô'",
+              text: "Khi bấm bộ lọc Cần tưới ngay, người vận hành khoanh vùng được các ô có độ ẩm giảm xuống dưới ngưỡng cạn kiệt cho phép MAD = 0.28 m³/m³. Chọn một ô cụ thể và nhấn Soi cảm biến ô, bảng thông số bên phải hiển thị dữ liệu tại chỗ kèm nút Kích hoạt van tưới hoặc chuyển sang Xem dự báo."
+            }
+          ],
+          specs: [
+            {
+              name: "Phạm vi không gian thí điểm",
+              symbol: "42 ô (24 AG + 18 ĐT)",
+              value: "Đất phù sa, giống lúa OM5451",
+              role: "Đại diện vùng trồng lúa trọng điểm Tứ giác Long Xuyên và Đồng Tháp Mười (cấu hình deployment_cells.yaml)."
+            },
+            {
+              name: "Ẩm độ tầng rễ đại diện",
+              symbol: "SWVL2 (m³/m³)",
+              value: "Độ sâu 7–28 cm (rễ hiệu dụng 0.30 m)",
+              role: "Chỉ số cốt lõi để phân loại trạng thái ô ruộng, gắn với vùng hút nước chính của rễ lúa."
+            },
+            {
+              name: "Ngưỡng phân loại trạng thái đất",
+              symbol: "PWP / MAD / FC / Sat (m³/m³)",
+              value: "0.18 / 0.28 / 0.38 / 0.52",
+              role: "PWP (0.18): điểm héo; MAD (0.28): ngưỡng kích hoạt cảnh báo tưới; FC (0.38): mức giữ ẩm mục tiêu; Sat (0.52): bão hòa."
+            },
+            {
+              name: "Các nút thao tác chính",
+              symbol: "Bộ lọc, Vừa vùng, Soi cảm biến ô",
+              value: "3 nhóm ưu tiên: Cần tưới / Theo dõi / Ổn định",
+              role: "Giúp giảm thời gian sàng lọc trực quan trước khi chuyển sang bước cấp lệnh hoặc phân tích chuỗi thời gian."
+            }
+          ],
+          rigor: {
+            basis: "Ngưỡng thủy lý đất phù sa (PWP, MAD, FC, Saturation) và độ sâu rễ hiệu dụng 0.30 m được tham chiếu từ tiêu chuẩn FAO-56 và khuyến nông lúa vùng ĐBSCL (tệp rice_alluvial.yaml).",
+            rationale: "Phân tầng trực quan theo 3 mức ưu tiên (Cần tưới ngay, Cần theo dõi, Ổn định) giúp giảm tải nhận thức khi theo dõi đồng thời 42 phân khu trên cùng một bản đồ.",
+            tradeoff: "Lợi ích: phát hiện nhanh điểm nóng thiếu ẩm ở cấp vùng. Đánh đổi: dữ liệu lưới tái phân tích ERA5-Land có độ phân giải thô hơn kích thước từng thửa ruộng thực tế, có thể bỏ sót vi dị thể cục bộ.",
+            mitigation: "Nút Soi cảm biến ô cho phép đối chiếu trực tiếp cảm biến VWC (chân Pin 32) + DHT22 của nút ESP32 tại hiện trường. Lưu ý minh bạch: rice_alluvial.yaml hiện đánh dấu calibrated: false, cần hiệu chuẩn thực địa theo từng mùa vụ trước khi vận hành tự động không giám sát."
+          },
+          checklist: [
+            "Nêu rõ quy mô 42 ô (24 An Giang, 18 Đồng Tháp) và tầng rễ SWVL2 (7–28 cm).",
+            "Bấm thử bộ lọc 'Cần tưới ngay' và chọn 1 ô để mở thẻ thông số.",
+            "Nhấn 'Soi cảm biến ô' để dẫn tự nhiên sang phần điều phối tưới."
+          ]
+        },
+        {
+          id: "tuoi-tieu",
+          index: 2,
+          group: 1,
+          title: "Tưới tiêu",
+          subtitle: "Danh sách & Lệnh tưới",
+          timeWindow: "0:35 – 1:10",
+          startSec: 35,
+          endSec: 70,
+          durationSec: 35,
+          icon: '<svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>',
+          takeaway: "Chuyển đổi dự báo ẩm độ thành lượng nước chỉ định theo quy tắc cân bằng nước FAO-56 và tưới ngập–khô xen kẽ (AWD), giữ quyền kiểm duyệt ở con người.",
+          wordCountTarget: "~95 từ (35 giây)",
+          scriptBeats: [
+            {
+              cue: "[Thao tác UI] Chuyển sang tab Tưới tiêu → Cuộn qua Bảng Quyết Định Điều Phối 42 Phân Khu",
+              text: "Chuyển sang tab Tưới tiêu, bảng điều phối tổng hợp ẩm độ hiện tại T0, xu hướng dự báo T+1 đến T+3, trạng thái tưới ngập–khô xen kẽ AWD và lượng nước chỉ định cho từng phân khu."
+            },
+            {
+              cue: "[Thao tác UI] Chỉ vào cột 'Lượng Nước Chỉ Định' & nút 'Xuất Phiếu Lệnh (CSV)' / 'Điều Phối Hàng Loạt'",
+              text: "Thay vì dùng các thuật toán tìm kiếm ngẫu nhiên (meta-heuristic) vốn khó giải thích cho người vận hành và có thể dao động kết quả giữa các lần chạy, hệ thống áp dụng quy tắc tất định dựa trên cân bằng nước FAO-56: hiệu suất mặt ruộng 75%, giới hạn tối đa 45 mm mỗi đợt và không quá 5 ngày khô liên tục. Người quản lý có thể duyệt lệnh đơn lẻ hoặc xuất phiếu lệnh CSV trước khi kích hoạt van SCADA."
+            }
+          ],
+          specs: [
+            {
+              name: "Cấu trúc bảng điều phối 42 phân khu",
+              symbol: "8 cột chuẩn hóa",
+              value: "Mã Cell, Địa bàn & Kênh, T0, T+1→T+3, AWD, Lượng nước, Van SCADA, Thực thi",
+              role: "Cung cấp đầy đủ đầu vào vật lý và trạng thái phần cứng trên một dòng để cán bộ thủy nông ra quyết định."
+            },
+            {
+              name: "Hiệu suất tưới mặt ruộng",
+              symbol: "η (fraction)",
+              value: "0.75 (75%)",
+              role: "Quy đổi từ nhu cầu thiếu hụt ẩm đất thực tế sang tổng lượng nước cần cấp tại đầu van nhằm bù thất thoát bề mặt."
+            },
+            {
+              name: "Giới hạn mỗi đợt tưới & chu kỳ khô",
+              symbol: "max_app / max_dry",
+              value: "45.0 mm/đợt | ≤ 5 ngày khô",
+              role: "Ràng buộc an toàn nông học theo quy trình AWD, tránh ngập úng đột ngột hoặc khô hạn kéo dài gây giảm năng suất."
+            },
+            {
+              name: "Khối tham chiếu thực địa & xuất lệnh",
+              symbol: "Pani-pipe / Trạm bơm / CSV",
+              value: "Hỗ trợ duyệt đơn lẻ & hàng loạt",
+              role: "Kết nối chỉ số tính toán với ống đo mực nước Pani-pipe thực địa và xuất phiếu lệnh CSV cho vận hành trạm bơm."
+            }
+          ],
+          rigor: {
+            basis: "Quy trình tưới ngập–khô xen kẽ (AWD) và phương trình cân bằng nước vùng rễ FAO-56 (rice_alluvial.yaml), kết hợp chỉ số mực nước tham chiếu ống Pani-pipe.",
+            rationale: "Ưu tiên bộ quy tắc tất định (deterministic) kết hợp con người duyệt lệnh (Human-in-the-loop) thay cho tối ưu hóa meta-heuristic (như GA/PSO). Cách này giúp kết quả ổn định, truy vết được nguyên nhân từng milimét nước và phù hợp với quy trình duyệt lệnh trạm bơm hiện hữu.",
+            tradeoff: "Lợi ích: tính minh bạch và khả năng lặp lại cao, dễ giải trình trước hội đồng và kỹ sư thủy lợi. Đánh đổi: chưa tự động giải bài toán lập lịch đa mục tiêu đồng thời theo giá điện giờ thấp điểm hay giới hạn lưu lượng thủy lực liên kênh.",
+            mitigation: "Bảng điều phối cho phép lọc nhóm 'Cần tưới' và xuất phiếu lệnh CSV để cán bộ thủy nông điều chỉnh theo lịch vận hành kênh thực tế; lớp tối ưu lịch bơm có thể bổ sung độc lập ở pha tiếp theo."
+          },
+          checklist: [
+            "Giải thích nhanh lý do dùng quy tắc FAO-56/AWD tất định thay cho meta-heuristic.",
+            "Đọc rõ 3 thông số định mức: hiệu suất 75%, tối đa 45 mm/đợt, tối đa 5 ngày khô.",
+            "Chỉ vào nút Xuất Phiếu Lệnh (CSV) và Van SCADA để minh họa cơ chế duyệt lệnh."
+          ]
+        },
+        {
+          id: "du-bao",
+          index: 3,
+          group: 1,
+          title: "Dự báo",
+          subtitle: "Chi tiết ẩm độ T+1 → T+3",
+          timeWindow: "1:10 – 1:50",
+          startSec: 70,
+          endSec: 110,
+          durationSec: 40,
+          icon: '<svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
+          takeaway: "Sử dụng kiến trúc lai chuyên biệt theo độ sâu và chân trời (Strategy C), chọn lọc độc lập trên tập Validation 2023 thay vì ép một mô hình đơn lẻ cho mọi tầng đất.",
+          wordCountTarget: "~110 từ (40 giây)",
+          scriptBeats: [
+            {
+              cue: "[Thao tác UI] Mở tab Dự báo → Chỉ vào biểu đồ forecastChart 3 tầng đất & nút 'Tất cả tầng' / 'Chỉ tầng rễ SWVL2'",
+              text: "Ở tab Dự báo, biểu đồ theo dõi động thái ẩm độ của 3 tầng đất từ 0 đến 100 cm trong 3 ngày tới: bề mặt SWVL1 biến động nhanh theo mưa nắng, tầng rễ SWVL2 quyết định lịch tưới, và tầng sâu SWVL3 có quán tính lớn."
+            },
+            {
+              cue: "[Thao tác UI] Chuyển đổi bộ lọc An Giang / Đồng Tháp & chỉ vào khối 'Sinh Học Cây Trồng' / '5 Ô Ruộng Liền Kề'",
+              text: "Thay vì dùng một mô hình đơn lẻ cho cả 9 đầu ra, chúng tôi chọn kiến trúc lai Strategy C trên tập Validation 2023: Random Forest Direct cho tầng rễ SWVL2 (RMSE 0.0107–0.0190 m³/m³), Random Forest Residual cho tầng sâu, và kết hợp DL4J LSTM tại SWVL1 T+2. Các mô hình này khai thác tương quan thống kê từ chuỗi khí tượng chứ không tự suy diễn nhân quả vật lý, vì vậy giao diện luôn hiển thị kèm sinh học cây trồng và sổ tay AWD."
+            }
+          ],
+          specs: [
+            {
+              name: "Tầng đất & chân trời dự báo",
+              symbol: "SWVL1 / 2 / 3 × T+1..T+3",
+              value: "0–7 cm | 7–28 cm | 28–100 cm (9 mục tiêu)",
+              role: "Phản ánh đặc tính vật lý khác nhau theo độ sâu, tránh gộp chung một hàm mất mát cho cả lớp mặt và lớp sâu."
+            },
+            {
+              name: "Định tuyến tầng rễ SWVL2 (T+1..T+3)",
+              symbol: "rf_direct_v1 (RF Direct)",
+              value: "Test RMSE: 0.01073 / 0.01537 / 0.01896 m³/m³",
+              role: "Đạt chỉ số kỹ năng Persistence (PSS) từ 10.8% đến 11.0% — là nhánh trực tiếp phục vụ khuyến nghị tưới."
+            },
+            {
+              name: "Định tuyến tầng sâu SWVL3 (T+1..T+3)",
+              symbol: "rf_residual_v1 (RF Residual)",
+              value: "Test RMSE: 0.00357 / 0.00577 / 0.00766 m³/m³",
+              role: "Dự báo phần dư trên nền quán tính lớn giúp đạt PSS 21.0%–23.2% so với mô hình giữ nguyên giá trị."
+            },
+            {
+              name: "Định tuyến tầng bề mặt SWVL1",
+              symbol: "RF Res (T+1) / DL4J LSTM (T+2) / Linear Res (T+3)",
+              value: "Test RMSE: 0.02044 / 0.02855 / 0.03217 m³/m³",
+              role: "Nhánh LSTM trên Java DL4J dùng 14 đặc trưng × chuỗi 7 ngày (2 lớp ẩn, 64 đơn vị); độ trễ cả pipeline đạt 231.39 ms (< SLO 700 ms)."
+            }
+          ],
+          rigor: {
+            basis: "Đo kiểm thực nghiệm trên tập kiểm thử độc lập 2024–2025 (final_architecture_test_evaluation.csv, routing.yaml). Quy trình chọn mô hình thực hiện trên Validation 2023 với test_used_for_selection: false.",
+            rationale: "Các tầng đất có quán tính và mức nhiễu khác nhau: cây quyết định (RF Direct/Residual) xử lý tốt dữ liệu dạng bảng tại tầng rễ và tầng sâu, trong khi mô hình chuỗi và tuyến tính phần dư hỗ trợ lớp mặt. Kiến trúc lai giúp cân bằng sai số trung bình toàn cục (Macro Test RMSE 0.01591 m³/m³, Macro PSS 13.11%).",
+            tradeoff: "Lợi ích: cải thiện độ chính xác tổng thể so với Mono-RF (0.01623) và Mono-LSTM (0.01745). Đánh đổi: cần quản lý 4 tệp mô hình (207.2 MB) và độ trễ suy luận tăng lên 231.39 ms so với 94.61 ms của Mono-RF.",
+            mitigation: "Độ trễ 231.39 ms vẫn thấp hơn nhiều ngưỡng SLO L3 (< 700 ms). Ngoài ra, minh bạch ghi nhận tại swvl1_t2: mô hình LSTM được chọn trên Val 2023 có Test RMSE nhỉnh hơn Mono-RF 0.69%, phản ánh nhiễu thời tiết lớp bề mặt và tính trung thực khi không hiệu chỉnh theo tập Test."
+          },
+          checklist: [
+            "Bật tắt chế độ 'Chỉ tầng rễ SWVL2' và 'Tất cả tầng' trên biểu đồ.",
+            "Nêu rõ Strategy C được chọn trên Validation 2023, không nhìn tập Test 2024–2025.",
+            "Nhấn mạnh mô hình học tương quan chuỗi thời gian, không tự đồng nhất với nhân quả vật lý."
+          ]
+        },
+        {
+          id: "lich-su",
+          index: 4,
+          group: 2,
+          title: "Lịch sử",
+          subtitle: "Đối chiếu Thực tế vs Dự báo",
+          timeWindow: "1:50 – 2:25",
+          startSec: 110,
+          endSec: 145,
+          durationSec: 35,
+          icon: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+          takeaway: "Đánh giá không chỉ qua RMSE trên tập chia theo thời gian 2018–2025 mà còn kiểm toán cân bằng nước vật lý để phát hiện hiện tượng tăng ẩm giả.",
+          wordCountTarget: "~95 từ (35 giây)",
+          scriptBeats: [
+            {
+              cue: "[Thao tác UI] Chuyển sang tab Lịch sử → Chọn cửa sổ '90 ngày (Vụ Đông Xuân)' trên historyChart",
+              text: "Tại tab Lịch sử, người dùng đối chiếu trực tiếp đường dự báo với dữ liệu thực tế theo khung 7 ngày, 30 ngày hoặc trọn vụ Đông Xuân 90 ngày, kèm nhật ký sự kiện thủy văn và tùy chọn xuất CSV hoặc HDF5."
+            },
+            {
+              cue: "[Thao tác UI] Chỉ vào khối 'Đánh giá Hiệu Quả Tưới Thông Minh' & 'Nhật Ký Sự Kiện Thủy Văn'",
+              text: "Dữ liệu nền ERA5-Land giai đoạn 2018–2025 được tách theo trục thời gian nghiêm ngặt: huấn luyện 2018–2022, chọn mô hình trên 2023 và kiểm thử trên 2024–2025 để tránh rò rỉ dữ liệu tương lai. Ngoài chỉ số RMSE, chúng tôi kiểm toán cân bằng nước vật lý: nhánh Random Forest có tỷ lệ tăng ẩm giả khi không mưa là 0.14%, thấp hơn đáng kể so với mức 0.56% ở Single LSTM."
+            }
+          ],
+          specs: [
+            {
+              name: "Phân chia dữ liệu theo thời gian",
+              symbol: "Train / Val / Test",
+              value: "2018–2022 / 2023 / 2024–2025",
+              role: "Mô phỏng đúng điều kiện triển khai thực tế: chỉ dùng quá khứ để dự báo tương lai trên 8 năm ERA5-Land."
+            },
+            {
+              name: "Kiểm toán sai số cân bằng nước",
+              symbol: "Mean E_wb (mm)",
+              value: "ERA5: 5.58 | RF: 5.18 | Single LSTM: 6.50 mm",
+              role: "Đánh giá mức độ nhất quán của chuỗi dự báo với định luật bảo toàn khối lượng nước đầu vào – đầu ra."
+            },
+            {
+              name: "Tỷ lệ tăng ẩm giả (Ghost Moisture Gain)",
+              symbol: "GMG Rate (%)",
+              value: "RF: 0.14% vs Single LSTM: 0.56%",
+              role: "Đo tần suất mô hình dự báo độ ẩm tăng lên vô lý trong ngày không có mưa hoặc lệnh tưới."
+            },
+            {
+              name: "Xuất dữ liệu & bộ lọc chu kỳ",
+              symbol: "7d / 30d / 90d & CSV/HDF5",
+              value: "Hỗ trợ kiểm tra lại ngoài nền tảng",
+              role: "Giúp nhóm nghiên cứu và kỹ sư thủy lợi trích xuất chuỗi đối chiếu để hậu kiểm độc lập."
+            }
+          ],
+          rigor: {
+            basis: "Kiểm toán cân bằng nước (water_balance_audit.csv) và bảng đánh đổi hiệu năng – độ phức tạp (engineering_complexity_tradeoff.csv) trên toàn bộ tập kiểm thử 2024–2025.",
+            rationale: "Chỉ số RMSE trung bình có thể che khuất các sai lệch phi vật lý (như dự báo đất tự ẩm lên khi trời nắng). Việc kết hợp đối chiếu theo chế độ khô/mưa và tỷ lệ tăng ẩm giả giúp đánh giá mô hình sát với bài toán thủy văn hơn.",
+            tradeoff: "Lợi ích: phát hiện sớm hạn chế của mạng neural đơn khối (Mono-LSTM đạt PSS chỉ 1.18% và tăng ẩm giả 0.56%) để không triển khai mù quáng lên sản xuất. Đánh đổi: quy trình kiểm toán tốn thêm chi phí tính toán và chuẩn bị nhãn chế độ thời tiết.",
+            mitigation: "Dữ liệu đối chiếu lịch sử hiện dựa chủ yếu vào tái phân tích ERA5-Land; cần tiếp tục thu thập chuỗi cảm biến ESP32 thực địa qua nhiều vụ Đông Xuân – Hè Thu để hiệu chỉnh sai số cục bộ theo từng cánh đồng."
+          },
+          checklist: [
+            "Chuyển đổi giữa khung 7 ngày, 30 ngày và 90 ngày (Vụ Đông Xuân).",
+            "Nêu rõ tỷ lệ tách 2018–2022 / 2023 / 2024–2025 nhằm chống rò rỉ dữ liệu.",
+            "Nhắc số liệu Ghost Moisture Gain (0.14% ở RF so với 0.56% ở Single LSTM)."
+          ]
+        },
+        {
+          id: "he-thong",
+          index: 5,
+          group: 2,
+          title: "Hệ thống",
+          subtitle: "AI Pipeline & Cảm biến",
+          timeWindow: "2:25 – 3:00",
+          startSec: 145,
+          endSec: 180,
+          durationSec: 35,
+          icon: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+          takeaway: "Kết nối khép kín từ cảm biến ESP32 qua luồng Kafka–Spark–DL4J có kiểm soát gói tin trễ (Watermark 4h + DLQ) đến trợ lý giải thích Sentinel và cảnh báo Telegram.",
+          wordCountTarget: "~95 từ (35 giây)",
+          scriptBeats: [
+            {
+              cue: "[Thao tác UI] Mở tab Hệ thống → Chỉ qua sơ đồ 6 pha & thông số SLO đo đạc",
+              text: "Cuối cùng, tab Hệ thống trình bày kiến trúc 6 pha từ nút cảm biến ESP32 mô phỏng Wokwi (VWC Pin 32 + DHT22) qua Kafka, Spark, suy luận Java DL4J đến giao diện SSE. Đường ống áp dụng cửa sổ ngày 24 giờ với Watermark 4 giờ; gói tin trễ quá ngưỡng được chuyển sang hàng đợi DLQ để không làm sai lệch trạng thái hiện hành. Kiểm thử chịu tải Machine A đạt ngưỡng 500 sự kiện/giây với 0 gói rơi."
+            },
+            {
+              cue: "[Thao tác UI] Bấm câu hỏi mẫu 'Tại sao cần tưới?' trên Sentinel Assistant & chỉ nút 'Gửi Tin Nhắn Test' Telegram",
+              text: "Thay vì phát minh kiến trúc mạng mới, đóng góp chính của hệ thống là tích hợp định tuyến lai, hợp đồng luồng chịu lỗi và trợ lý Sentinel giải thích quyết định dựa trên dữ liệu thực của từng ô, đã vượt qua 24/24 bài kiểm thử bảo mật và bám sát ngữ cảnh."
+            }
+          ],
+          specs: [
+            {
+              name: "Hợp đồng thời gian & xử lý gói trễ",
+              symbol: "Tumbling 24h | Watermark 4h",
+              value: "00:00–23:59 UTC (07:00 ICT) | DLQ",
+              role: "Gói tin có độ trễ sự kiện > 4 giờ được định tuyến sang sensor-telemetry-dlq thay vì ghi đè cửa sổ đã chốt."
+            },
+            {
+              name: "Mục tiêu độ trễ & khả năng chịu tải",
+              symbol: "SLO L1/L2/L3 & Throughput",
+              value: "L1 < 500ms | L2 < 800ms | L3 < 700ms | ≥ 500 EPS",
+              role: "Tải danh định chỉ 0.14–0.70 events/s (42 ô); hệ thống đã kiểm tải ở mức 500 events/s liên tục (RTO ≤ 60 s)."
+            },
+            {
+              name: "Nút cảm biến phần cứng mục tiêu",
+              symbol: "ESP32 Wokwi (VWC + DHT22)",
+              value: "VWC Pin 32 + Nhiệt/Ẩm không khí DHT22",
+              role: "Chuẩn hóa cấu trúc gói tin telemetry.v1 giữa môi trường mô phỏng và mạch nhúng thực tế."
+            },
+            {
+              name: "Trợ lý giải thích & kênh cảnh báo",
+              symbol: "Sentinel Assistant & Telegram Bot",
+              value: "24/24 bài kiểm thử bảo mật & grounding",
+              role: "Trả lời câu hỏi kỹ thuật (SWVL2, lý do tưới, AWD) bám sát dữ liệu ô ruộng, hạn chế suy diễn tự do."
+            }
+          ],
+          rigor: {
+            basis: "Xác thực bởi hợp đồng temporal_contract.yaml, slo_contract.yaml và kịch bản kiểm tra tự động run_all.py (6 bước đầu–cuối, gồm kiểm thử Machine A 500 EPS và 24/24 bài kiểm thử Sentinel).",
+            rationale: "So với các nghiên cứu 3–5 năm gần đây thường tập trung vào một mô hình học sâu tĩnh hoặc bộ cảm biến ngưỡng cứng, kiến trúc này giải quyết khoảng trống vận hành thực tế: kiểm soát dữ liệu trễ, hợp đồng schema chặt chẽ và giải thích quyết định cho người dùng cuối.",
+            tradeoff: "Lợi ích: sẵn sàng mở rộng số lượng ô ruộng và tách biệt rõ trách nhiệm từng dịch vụ. Đánh đổi: vận hành nhiều thành phần (Node.js, Python, Java DL4J, ESP32) phức tạp hơn một ứng dụng đơn khối.",
+            mitigation: "Đã đóng gói hợp đồng YAML kiểm tra tự động (verify_system_contracts.py, verify_feature_lineage.py) và trình khởi chạy một lệnh run_all.py để giảm công sức triển khai và kiểm chứng."
+          },
+          checklist: [
+            "Chỉ qua 6 pha xử lý dữ liệu và nhắc Watermark 4h + DLQ.",
+            "Nêu rõ kiểm tải 500 EPS (so với tải danh định 0.14–0.70 EPS) và 24/24 test Sentinel.",
+            "Nhấn câu hỏi mẫu trên Sentinel Assistant để kết thúc bài demo đúng mốc 3:00."
+          ]
+        },
+        {
+          id: "phan-bien",
+          index: 6,
+          group: 3,
+          title: "Phản biện & Minh bạch",
+          subtitle: "So sánh 2021–2026 & Hỏi–Đáp",
+          timeWindow: "Tham chiếu Q&A",
+          startSec: 180,
+          endSec: 180,
+          durationSec: 0,
+          icon: '<svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
+          takeaway: "Tổng hợp số liệu đối chứng giữa 4 chiến lược mô hình, vị thế đóng góp thực chất so với nghiên cứu 3–5 năm gần đây và câu trả lời chuẩn cho 5 câu hỏi phản biện trọng tâm.",
+          isReferenceTab: true
+        }
+      ];
+
+      const STRATEGY_TABLE = [
+        {
+          name: "Strategy A: Monolithic Direct RF",
+          rmse: "0.01623",
+          pss: "8.09%",
+          artifacts: "1",
+          storage: "103.4 MB",
+          latency: "94.61 ms",
+          note: "Đơn giản, độ trễ thấp; sai số tầng sâu và tầng bề mặt kém chuyên biệt."
+        },
+        {
+          name: "Strategy B: Depth-Specialized",
+          rmse: "0.01622",
+          pss: "8.12%",
+          artifacts: "2",
+          storage: "103.6 MB",
+          latency: "136.78 ms",
+          note: "Tách nhánh mặt và nhánh sâu; chưa tối ưu riêng theo từng chân trời T+1..T+3."
+        },
+        {
+          name: "Strategy C: Validation-Selected Hybrid (Đang dùng)",
+          rmse: "0.01591",
+          pss: "9.88% (Macro PSS 13.11%)",
+          artifacts: "4",
+          storage: "207.2 MB",
+          latency: "231.39 ms",
+          note: "Kết hợp RF Direct + RF Residual + Linear/DL4J LSTM; đạt sai số thấp nhất trong 4 phương án."
+        },
+        {
+          name: "Strategy D: Monolithic Direct LSTM",
+          rmse: "0.01745",
+          pss: "1.18%",
+          artifacts: "1",
+          storage: "0.3 MB",
+          latency: "42.17 ms",
+          note: "Nhẹ và nhanh nhất nhưng chất lượng dự báo thấp trên dữ liệu đa tầng, dễ tăng ẩm giả."
+        }
+      ];
+
+      const QA_ITEMS = [
+        {
+          q: "1. Tại sao không dùng một mạng LSTM duy nhất cho cả 3 tầng đất?",
+          a: "Thực nghiệm trên tập Test 2024–2025 cho thấy Monolithic LSTM đạt Mean Test RMSE 0.01745 m³/m³ và Mean PSS chỉ 1.18%, kém hơn rõ rệt so với Strategy C (0.01591 m³/m³, Macro PSS 13.11%). Ngoài ra, kiểm toán cân bằng nước ghi nhận tỷ lệ tăng ẩm giả ở Single LSTM là 0.56%, cao gấp 4 lần mức 0.14% của Random Forest."
+        },
+        {
+          q: "2. Tại sao tầng ra quyết định không dùng thuật toán meta-heuristic (như GA, PSO)?",
+          a: "Meta-heuristic phù hợp khi cần tìm nghiệm gần tối ưu cho bài toán tổ hợp lớn (ví dụ lập lịch hàng loạt trạm bơm theo biểu giá điện và ràng buộc thủy lực kênh). Ở quy mô 42 phân khu hiện tại, cán bộ thủy nông cần sự minh bạch và khả năng lặp lại; quy tắc tất định FAO-56/AWD kết hợp duyệt lệnh trực tiếp giúp giải trình rõ lý do từng milimét nước và tránh biến động ngẫu nhiên giữa các lần chạy."
+        },
+        {
+          q: "3. Đóng góp thực sự của đề tài so với các nghiên cứu 3–5 năm gần đây (2021–2026) là gì?",
+          a: "Đề tài không tuyên bố phát minh một lớp mạng neural mới. Đóng góp thực tế nằm ở tầng kiến trúc hệ thống: (i) định tuyến mô hình chuyên biệt theo độ sâu–chân trời chọn trên Validation độc lập, (ii) hợp đồng dữ liệu luồng có Watermark 4h và hàng đợi DLQ, và (iii) tích hợp trợ lý giải thích Sentinel bám sát ngữ cảnh (24/24 test) thay cho hộp đen đơn lẻ."
+        },
+        {
+          q: "4. Dữ liệu ERA5-Land khác gì cảm biến thực địa? Những giả định nào cần lưu ý?",
+          a: "ERA5-Land là dữ liệu tái phân tích cấp lưới khí tượng, chưa phản ánh đầy đủ vi dị thể của từng bờ thửa hay chế độ đóng mở cống cục bộ. Ngoài ra, tệp cấu hình nông học rice_alluvial.yaml hiện đánh dấu calibrated: false (dùng thông số chuẩn FAO-56 cho đất phù sa). Hệ thống giảm thiểu rủi ro này bằng chế độ Human-in-the-loop và nhánh đối chiếu cảm biến ESP32/Pani-pipe tại ô ruộng."
+        },
+        {
+          q: "5. Mô hình AI có chứng minh được quan hệ nhân quả trong đất trồng lúa không?",
+          a: "Không. Các mô hình học máy trong Strategy C chỉ học mối tương quan thống kê giữa đặc trưng khí tượng–đất và ẩm độ mục tiêu, không tự suy ra cơ chế nhân quả vật lý. Vì vậy, đầu ra dự báo luôn được ràng buộc qua bước kiểm toán cân bằng nước và quy tắc nông học AWD trước khi đưa ra khuyến nghị tưới."
+        }
+      ];
+
+      // State
+      let activeIndex = 0;
+      let timerRunning = false;
+      let elapsedSeconds = 0;
+      let timerInterval = null;
+      const checkedMap = {};
+
+      const navGroup1 = document.getElementById("nav-group-1");
+      const navGroup2 = document.getElementById("nav-group-2");
+      const navGroup3 = document.getElementById("nav-group-3");
+      const timelineSegments = document.getElementById("timeline-segments");
+      const contentArea = document.getElementById("content-area");
+      const timerReadout = document.getElementById("timer-readout");
+      const timerCurrentEl = document.getElementById("timer-current");
+      const timerPaceBadge = document.getElementById("timer-pace-badge");
+      const btnTimerToggle = document.getElementById("btn-timer-toggle");
+      const btnTimerReset = document.getElementById("btn-timer-reset");
+
+      function formatMMSS(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const m = String(Math.floor(s / 60)).padStart(2, "0");
+        const r = String(s % 60).padStart(2, "0");
+        return m + ":" + r;
+      }
+
+      function renderSidebar() {
+        navGroup1.innerHTML = "";
+        navGroup2.innerHTML = "";
+        navGroup3.innerHTML = "";
+
+        SECTIONS.forEach(function (sec, idx) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "nav-item" + (idx === activeIndex ? " active" : "");
+          btn.setAttribute("data-idx", String(idx));
+          btn.innerHTML =
+            '<span class="nav-icon">' + sec.icon + '</span>' +
+            '<span class="nav-text">' +
+              '<span class="nav-title-row">' +
+                '<span class="nav-title">' + (sec.isReferenceTab ? sec.title : sec.index + ". " + sec.title) + '</span>' +
+                '<span class="nav-time">' + sec.timeWindow + '</span>' +
+              '</span>' +
+              '<div class="nav-sub">' + sec.subtitle + '</div>' +
+            '</span>';
+          btn.addEventListener("click", function () {
+            setActiveSection(idx);
+          });
+
+          if (sec.group === 1) navGroup1.appendChild(btn);
+          else if (sec.group === 2) navGroup2.appendChild(btn);
+          else navGroup3.appendChild(btn);
+        });
+      }
+
+      function renderTimelineSegments() {
+        timelineSegments.innerHTML = "";
+        SECTIONS.slice(0, 5).forEach(function (sec, idx) {
+          const seg = document.createElement("button");
+          seg.type = "button";
+          seg.className = "seg-btn";
+          seg.setAttribute("data-seg-idx", String(idx));
+          seg.innerHTML =
+            '<span class="seg-fill"></span>' +
+            '<span class="seg-label">' + sec.index + ". " + sec.title + '</span>' +
+            '<span class="seg-dur">' + sec.durationSec + 's</span>';
+          seg.addEventListener("click", function () {
+            setActiveSection(idx);
+          });
+          timelineSegments.appendChild(seg);
+        });
+        updateTimerUI();
+      }
+
+      function updateTimerUI() {
+        timerCurrentEl.textContent = formatMMSS(elapsedSeconds);
+        timerReadout.classList.remove("state-warn", "state-over");
+
+        if (elapsedSeconds > TOTAL_DEMO_SECONDS) {
+          timerReadout.classList.add("state-over");
+          timerPaceBadge.textContent = "Quá giờ +" + (elapsedSeconds - TOTAL_DEMO_SECONDS) + "s";
+        } else if (elapsedSeconds >= TOTAL_DEMO_SECONDS - 15) {
+          timerReadout.classList.add("state-warn");
+          timerPaceBadge.textContent = "Còn " + (TOTAL_DEMO_SECONDS - elapsedSeconds) + "s";
+        } else {
+          timerPaceBadge.textContent = "Còn " + (TOTAL_DEMO_SECONDS - elapsedSeconds) + "s / 180s";
+        }
+
+        const segBtns = timelineSegments.querySelectorAll(".seg-btn");
+        segBtns.forEach(function (btn, idx) {
+          const sec = SECTIONS[idx];
+          const fill = btn.querySelector(".seg-fill");
+          btn.classList.remove("is-current", "is-warn", "is-done");
+          if (idx === activeIndex) btn.classList.add("is-current");
+
+          if (elapsedSeconds >= sec.endSec) {
+            btn.classList.add("is-done");
+            fill.style.width = "100%";
+          } else if (elapsedSeconds > sec.startSec) {
+            const pct = Math.min(100, ((elapsedSeconds - sec.startSec) / sec.durationSec) * 100);
+            fill.style.width = pct.toFixed(1) + "%";
+            if (sec.endSec - elapsedSeconds <= 5) btn.classList.add("is-warn");
+          } else {
+            fill.style.width = "0%";
+          }
+        });
+      }
+
+      function renderReferenceTab(sec) {
+        const strategyRows = STRATEGY_TABLE.map(function (r) {
+          return (
+            "<tr>" +
+              "<td><strong>" + r.name + "</strong></td>" +
+              '<td class="mono">' + r.rmse + "</td>" +
+              '<td class="mono">' + r.pss + "</td>" +
+              '<td class="mono">' + r.artifacts + " / " + r.storage + "</td>" +
+              '<td class="mono">' + r.latency + "</td>" +
+              "<td>" + r.note + "</td>" +
+            "</tr>"
+          );
+        }).join("");
+
+        const qaHtml = QA_ITEMS.map(function (item) {
+          return (
+            '<div class="qa-card">' +
+              '<div class="qa-q">' + item.q + "</div>" +
+              '<p class="qa-a">' + item.a + "</p>" +
+            "</div>"
+          );
+        }).join("");
+
+        contentArea.innerHTML =
+          '<section class="card">' +
+            '<div class="section-header">' +
+              '<div>' +
+                '<div class="badge-row">' +
+                  '<span class="badge badge-forest">Tài liệu Phản biện &amp; Kiểm chứng</span>' +
+                  '<span class="badge badge-mono">' + sec.timeWindow + '</span>' +
+                '</div>' +
+                '<h1 class="sec-title">' + sec.title + ' — ' + sec.subtitle + '</h1>' +
+                '<p class="sec-subtitle">Đối chiếu định lượng 4 chiến lược mô hình, định vị đóng góp 2021–2026 và các câu hỏi hội đồng thường gặp.</p>' +
+              '</div>' +
+            '</div>' +
+            '<div class="takeaway-box"><strong>Nguyên tắc trình bày:</strong> ' + sec.takeaway + '</div>' +
+          '</section>' +
+
+          '<section class="card">' +
+            '<div class="card-title-row">' +
+              '<h2 class="card-title">Bảng So Sánh Định Lượng 4 Chiến Lược (Tập Test 2024–2025)</h2>' +
+              '<span class="card-meta">Nguồn: engineering_complexity_tradeoff.csv</span>' +
+            '</div>' +
+            '<div class="table-wrap">' +
+              '<table class="spec-table">' +
+                '<thead><tr>' +
+                  '<th>Chiến lược</th>' +
+                  '<th>Mean Test RMSE (m³/m³)</th>' +
+                  '<th>PSS so với Persistence</th>' +
+                  '<th>Số tệp / Dung lượng</th>' +
+                  '<th>Độ trễ suy luận</th>' +
+                  '<th>Nhận xét kỹ thuật</th>' +
+                '</tr></thead>' +
+                '<tbody>' + strategyRows + '</tbody>' +
+              '</table>' +
+            '</div>' +
+          '</section>' +
+
+          '<section class="card">' +
+            '<div class="card-title-row">' +
+              '<h2 class="card-title">5 Câu Hỏi Phản Biện Trọng Tâm (Hỏi – Đáp Ngắn Gọn)</h2>' +
+              '<span class="card-meta">Trả lời dựa trên số liệu thực nghiệm</span>' +
+            '</div>' +
+            '<div class="qa-list">' + qaHtml + '</div>' +
+          '</section>' +
+
+          '<div class="section-footer-nav">' +
+            '<button class="btn" id="btn-prev-sec" type="button">← Phần 5: Hệ thống</button>' +
+            '<button class="btn btn-primary" id="btn-next-sec" type="button">Quay lại Phần 1: Tổng quan</button>' +
+          '</div>';
+
+        document.getElementById("btn-prev-sec").addEventListener("click", function () { setActiveSection(4); });
+        document.getElementById("btn-next-sec").addEventListener("click", function () { setActiveSection(0); });
+      }
+
+      function renderSection() {
+        const sec = SECTIONS[activeIndex];
+        if (sec.isReferenceTab) {
+          renderReferenceTab(sec);
+          return;
+        }
+
+        const beatsHtml = sec.scriptBeats.map(function (b) {
+          return (
+            '<div class="script-beat">' +
+              '<div class="cue-tag">' + b.cue + '</div>' +
+              '<p class="spoken-text">' + b.text + '</p>' +
+            '</div>'
+          );
+        }).join("");
+
+        const specsRows = sec.specs.map(function (sp) {
+          return (
+            '<tr>' +
+              '<td><strong>' + sp.name + '</strong></td>' +
+              '<td><span class="code-chip">' + sp.symbol + '</span></td>' +
+              '<td class="mono">' + sp.value + '</td>' +
+              '<td>' + sp.role + '</td>' +
+            '</tr>'
+          );
+        }).join("");
+
+        const checklistHtml = sec.checklist.map(function (item, i) {
+          const key = sec.id + "-" + i;
+          const isChecked = Boolean(checkedMap[key]);
+          return (
+            '<label class="check-item' + (isChecked ? ' checked' : '') + '">' +
+              '<input type="checkbox" data-check-key="' + key + '"' + (isChecked ? ' checked' : '') + ' />' +
+              '<span>' + item + '</span>' +
+            '</label>'
+          );
+        }).join("");
+
+        const prevLabel = activeIndex > 0 ? "← Phần " + SECTIONS[activeIndex - 1].index + ": " + SECTIONS[activeIndex - 1].title : "← Về Phản biện & Q&A";
+        const nextSec = SECTIONS[activeIndex + 1];
+        const nextLabel = nextSec.isReferenceTab ? "Xem Phản biện & Minh bạch →" : "Tiếp Phần " + nextSec.index + ": " + nextSec.title + " →";
+
+        contentArea.innerHTML =
+          '<section class="card">' +
+            '<div class="section-header">' +
+              '<div>' +
+                '<div class="badge-row">' +
+                  '<span class="badge badge-forest">Phần ' + sec.index + '/5</span>' +
+                  '<span class="badge badge-mono">' + sec.timeWindow + ' (' + sec.durationSec + ' giây)</span>' +
+                  '<span class="badge">' + sec.wordCountTarget + '</span>' +
+                '</div>' +
+                '<h1 class="sec-title">' + sec.title + ' — ' + sec.subtitle + '</h1>' +
+              '</div>' +
+            '</div>' +
+            '<div class="takeaway-box"><strong>Thông điệp cốt lõi:</strong> ' + sec.takeaway + '</div>' +
+          '</section>' +
+
+          '<section class="card block-script">' +
+            '<div class="card-title-row">' +
+              '<h2 class="card-title">Kịch Bản Trình Bày &amp; Thao Tác Giao Diện</h2>' +
+              '<span class="card-meta">Nhịp nói ~150 từ/phút</span>' +
+            '</div>' +
+            '<div class="script-flow">' + beatsHtml + '</div>' +
+          '</section>' +
+
+          '<section class="card block-specs">' +
+            '<div class="card-title-row">' +
+              '<h2 class="card-title">Giải Thích Thông Số &amp; Chức Năng Chi Tiết</h2>' +
+              '<span class="card-meta">Đơn vị chuẩn &amp; ngưỡng thực nghiệm</span>' +
+            '</div>' +
+            '<div class="table-wrap">' +
+              '<table class="spec-table">' +
+                '<thead><tr>' +
+                  '<th>Thành phần / Thông số</th>' +
+                  '<th>Ký hiệu &amp; Đơn vị</th>' +
+                  '<th>Giá trị / Ngưỡng</th>' +
+                  '<th>Diễn giải &amp; Vai trò vận hành</th>' +
+                '</tr></thead>' +
+                '<tbody>' + specsRows + '</tbody>' +
+              '</table>' +
+            '</div>' +
+          '</section>' +
+
+          '<section class="card block-rigor">' +
+            '<div class="card-title-row">' +
+              '<h2 class="card-title">Cơ Sở Khoa Học, Đánh Đổi (Trade-off) &amp; Minh Bạch Hạn Chế</h2>' +
+              '<span class="card-meta">Chuẩn phản biện kỹ thuật</span>' +
+            '</div>' +
+            '<div class="rigor-grid">' +
+              '<div class="rigor-box"><h4>1. Cơ sở lý thuyết / thực nghiệm</h4><p>' + sec.rigor.basis + '</p></div>' +
+              '<div class="rigor-box"><h4>2. Lý do chọn thiết kế</h4><p>' + sec.rigor.rationale + '</p></div>' +
+              '<div class="rigor-box tradeoff"><h4>3. Lợi ích &amp; Đánh đổi (Trade-off)</h4><p>' + sec.rigor.tradeoff + '</p></div>' +
+              '<div class="rigor-box limit"><h4>4. Hạn chế &amp; Hướng khắc phục</h4><p>' + sec.rigor.mitigation + '</p></div>' +
+            '</div>' +
+          '</section>' +
+
+          '<section class="card block-script">' +
+            '<div class="card-title-row">' +
+              '<h2 class="card-title">Checklist Tập Dượt Phần ' + sec.index + '</h2>' +
+              '<span class="card-meta">Đánh dấu khi thao tác thử</span>' +
+            '</div>' +
+            '<div class="checklist">' + checklistHtml + '</div>' +
+          '</section>' +
+
+          '<div class="section-footer-nav">' +
+            '<button class="btn" id="btn-prev-sec" type="button">' + prevLabel + '</button>' +
+            '<button class="btn btn-primary" id="btn-next-sec" type="button">' + nextLabel + '</button>' +
+          '</div>';
+
+        contentArea.querySelectorAll('input[type="checkbox"]').forEach(function (cb) {
+          cb.addEventListener("change", function () {
+            const key = cb.getAttribute("data-check-key");
+            checkedMap[key] = cb.checked;
+            cb.closest(".check-item").classList.toggle("checked", cb.checked);
+          });
+        });
+
+        document.getElementById("btn-prev-sec").addEventListener("click", function () {
+          setActiveSection(activeIndex > 0 ? activeIndex - 1 : SECTIONS.length - 1);
+        });
+        document.getElementById("btn-next-sec").addEventListener("click", function () {
+          setActiveSection(activeIndex < SECTIONS.length - 1 ? activeIndex + 1 : 0);
+        });
+      }
+
+      function setActiveSection(idx) {
+        activeIndex = idx;
+        renderSidebar();
+        renderSection();
+        updateTimerUI();
+      }
+
+      function toggleTimer() {
+        if (timerRunning) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          timerRunning = false;
+          btnTimerToggle.textContent = "Tiếp tục";
+        } else {
+          timerRunning = true;
+          btnTimerToggle.textContent = "Tạm dừng";
+          timerInterval = setInterval(function () {
+            elapsedSeconds += 1;
+            updateTimerUI();
+          }, 1000);
+        }
+      }
+
+      function resetTimer() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+        timerRunning = false;
+        elapsedSeconds = 0;
+        btnTimerToggle.textContent = "Bắt đầu 3p";
+        updateTimerUI();
+      }
+
+      btnTimerToggle.addEventListener("click", toggleTimer);
+      btnTimerReset.addEventListener("click", resetTimer);
+
+      document.querySelectorAll(".filter-pill").forEach(function (pill) {
+        pill.addEventListener("click", function () {
+          document.querySelectorAll(".filter-pill").forEach(function (p) { p.classList.remove("active"); });
+          pill.classList.add("active");
+          document.body.setAttribute("data-view-mode", pill.getAttribute("data-mode"));
+        });
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+        if (e.code === "Space") {
+          e.preventDefault();
+          toggleTimer();
+        } else if (e.key >= "1" && e.key <= "6") {
+          setActiveSection(Number(e.key) - 1);
+        } else if (e.key === "ArrowRight") {
+          setActiveSection((activeIndex + 1) % SECTIONS.length);
+        } else if (e.key === "ArrowLeft") {
+          setActiveSection((activeIndex - 1 + SECTIONS.length) % SECTIONS.length);
+        }
+      });
+
+      renderSidebar();
+      renderTimelineSegments();
+      renderSection();
+    })();
+  </script>
+</body>
+</html>

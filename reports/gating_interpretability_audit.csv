@@ -1,0 +1,10 @@
+Dimension,Category,Mean_Gate
+Depth,SWVL1 (0-7cm),0.514105
+Depth,SWVL2 (7-28cm),0.5047567
+Depth,SWVL3 (28-100cm),0.5052523
+Horizon,T+1,0.5022732
+Horizon,T+2,0.50792223
+Horizon,T+3,0.5139184
+Rainfall,Dry (tp < 0.1mm),0.50506866
+Rainfall,Moderate Rain,0.50506866
+Rainfall,Heavy Rain (tp >= 25mm),0.5050687

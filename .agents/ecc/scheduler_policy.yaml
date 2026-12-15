@@ -1,0 +1,99 @@
+version: "1.0"
+name: "token-aware-execution-scheduler"
+description: >-
+  Routing policy selecting between Lightweight Direct Mode (AGENTS.md + SKILL.md),
+  Hybrid Specialist Mode, and Full ECC Multi-Agent Orchestration to optimize token consumption.
+
+tiers:
+  tier_1_direct:
+    label: "Lightweight Direct Mode (AGENTS.md + SKILL.md)"
+    estimated_overhead: "low"
+    score_range: [0, 2]
+    loaded_context:
+      - "AGENTS.md (always-on)"
+      - "0-2 targeted .agents/skills/*/SKILL.md"
+      - "CodeGraphContext MCP queries (symbol-level)"
+    ecc_agents_loaded: 0
+    suitable_for:
+      - "Single-module bug fix or refactor (<= 3 files)"
+      - "Config/YAML value update without schema change"
+      - "UI component tweak using ui-ux-pro-max"
+      - "Documentation or test addition in one stack"
+
+  tier_2_hybrid:
+    label: "Hybrid Assisted Mode (AGENTS.md + SKILL.md + 1 ECC Specialist)"
+    estimated_overhead: "medium"
+    score_range: [3, 5]
+    loaded_context:
+      - "AGENTS.md (always-on)"
+      - "Targeted .agents/skills/*/SKILL.md"
+      - "CodeGraphContext blast-radius query"
+      - "1 selected .agents/ecc/agents/<role>.md + matching stack rules"
+    ecc_agents_loaded: 1
+    suitable_for:
+      - "Multi-file feature within one language stack (4-8 files)"
+      - "Targeted security, silent-failure, or stack-specific code review"
+      - "Build/test failure recovery requiring specialized diagnostics"
+
+  tier_3_ecc_multi_agent:
+    label: "Full ECC Multi-Agent Mode (.agents/ecc/ Orchestration)"
+    estimated_overhead: "high"
+    score_range: [6, 15]
+    loaded_context:
+      - "AGENTS.md (always-on)"
+      - "immutable-plan-audit + code-graph-context skills"
+      - "ECC context mode (.agents/ecc/contexts/{dev,research,review}.md)"
+      - "2-4 parallel/staged ECC specialist subagents"
+    ecc_agents_loaded: "2-4"
+    suitable_for:
+      - "Cross-stack changes spanning >= 2 runtimes (Python, Java DL4J, Node.js, ESP32 C++)"
+      - "Modifications to system contracts in configs/*_contract.yaml or configs/schemas/"
+      - "Immutable plan execution requiring independent Planner -> Implementer -> Reviewer/Security Auditor gates"
+      - "High-risk architectural refactors or production reliability audits"
+
+scoring_rubric:
+  - factor: "file_spread"
+    description: "Number of files expected to change"
+    points:
+      "1-3 files": 0
+      "4-8 files": 1
+      "9+ files": 3
+  - factor: "cross_stack_boundary"
+    description: "Number of runtime stacks touched (Python, Node.js, Java DL4J, C++ ESP32, Docker/Kafka)"
+    points:
+      "1 stack": 0
+      "2 stacks": 2
+      "3+ stacks": 4
+  - factor: "contract_or_schema_impact"
+    description: "Touches configs/*_contract.yaml, configs/schemas/, model_registry.yaml, or Sentinel security invariants"
+    points:
+      "none": 0
+      "read_only_dependency": 1
+      "schema_or_contract_change": 3
+  - factor: "verification_and_risk"
+    description: "Security sensitivity, concurrency/streaming reliability, or immutable plan audit requirement"
+    points:
+      "routine_unit_test": 0
+      "integration_or_ui_verification": 1
+      "security_audit_or_immutable_plan_gate": 3
+  - factor: "ambiguity"
+    description: "Clarity of requirements and blast radius"
+    points:
+      "clear_and_bounded": 0
+      "moderate_unknowns": 1
+      "high_architectural_uncertainty": 2
+
+hard_overrides:
+  force_tier_1:
+    - "Simple factual Q&A or single-file explanation"
+    - "Trivial formatting, typo, or comment fix"
+  force_tier_3:
+    - "Explicit user request for ECC multi-agent review/orchestration"
+    - "Changes modifying both firmware/C++ or Java DL4J and Python/Node.js contracts"
+    - "Full immutable-plan-audit with multi-phase execution"
+
+token_guardrails:
+  - "Default to Tier 1 unless rubric score >= 3 or a hard override triggers."
+  - "Always run CodeGraphContext symbol/relationship queries before reading > 3 files."
+  - "Never load unrelated ECC agents or stack rules into the active context."
+  - "De-escalate back to Tier 1 for final documentation or trivial follow-up edits."

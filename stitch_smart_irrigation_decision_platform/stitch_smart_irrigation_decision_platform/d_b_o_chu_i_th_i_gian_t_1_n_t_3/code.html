@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="vi"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><title>Mekong Smart Irrigation</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "surface": "#f8f9ff",
+          "on-primary-fixed": "#002114",
+          "surface-container-highest": "#d3e4fe",
+          "error": "#ba1a1a",
+          "primary-fixed-dim": "#a5d0b9",
+          "surface-container-lowest": "#ffffff",
+          "surface-container-high": "#dce9ff",
+          "surface-bright": "#f8f9ff",
+          "on-secondary-fixed-variant": "#004b73",
+          "surface-container-low": "#eff4ff",
+          "error-container": "#ffdad6",
+          "on-primary-fixed-variant": "#274e3d",
+          "inverse-on-surface": "#eaf1ff",
+          "outline": "#717973",
+          "on-surface": "#0b1c30",
+          "on-error-container": "#93000a",
+          "primary-container": "#1b4332",
+          "primary": "#012d1d",
+          "on-secondary": "#ffffff",
+          "surface-variant": "#d3e4fe",
+          "secondary-fixed": "#cce5ff",
+          "on-tertiary": "#ffffff",
+          "on-primary-container": "#86af99",
+          "surface-dim": "#cbdbf5",
+          "on-error": "#ffffff",
+          "on-primary": "#ffffff",
+          "on-surface-variant": "#414844",
+          "on-secondary-fixed": "#001d31",
+          "outline-variant": "#c1c8c2",
+          "tertiary-fixed-dim": "#95d4b3",
+          "background": "#f8f9ff",
+          "primary-fixed": "#c1ecd4",
+          "secondary-container": "#5bb8fe",
+          "tertiary-fixed": "#b1f0ce",
+          "on-secondary-container": "#00476e",
+          "surface-container": "#e5eeff",
+          "secondary-fixed-dim": "#93ccff",
+          "tertiary-container": "#00452e",
+          "on-tertiary-container": "#75b393",
+          "on-tertiary-fixed": "#002114",
+          "inverse-surface": "#213145",
+          "on-tertiary-fixed-variant": "#0e5138",
+          "secondary": "#006398",
+          "on-background": "#0b1c30",
+          "surface-tint": "#3f6653",
+          "tertiary": "#002d1c",
+          "inverse-primary": "#a5d0b9"
+        },
+        "borderRadius": {
+          "DEFAULT": "0.25rem",
+          "lg": "0.5rem",
+          "xl": "0.75rem",
+          "full": "9999px"
+        },
+        "spacing": {
+          "space-xl": "2rem",
+          "space-xs": "0.25rem",
+          "margin-desktop": "1.5rem",
+          "space-sm": "0.5rem",
+          "space-lg": "1.25rem",
+          "margin": "1rem",
+          "gutter-desktop": "1.5rem",
+          "gutter": "1rem",
+          "space-md": "0.75rem"
+        },
+        "fontFamily": {
+          "headline-lg-mobile": [
+            "Plus Jakarta Sans"
+          ],
+          "label-sm": [
+            "Plus Jakarta Sans"
+          ],
+          "headline-sm": [
+            "Plus Jakarta Sans"
+          ],
+          "body-lg": [
+            "Plus Jakarta Sans"
+          ],
+          "headline-md": [
+            "Plus Jakarta Sans"
+          ],
+          "label-numeric": [
+            "JetBrains Mono"
+          ],
+          "body-md": [
+            "Plus Jakarta Sans"
+          ],
+          "headline-lg": [
+            "Plus Jakarta Sans"
+          ],
+          "body-sm": [
+            "Plus Jakarta Sans"
+          ]
+        },
+        "fontSize": {
+          "headline-lg-mobile": [
+            "24px",
+            {
+              "lineHeight": "32px",
+              "fontWeight": "700"
+            }
+          ],
+          "label-sm": [
+            "11px",
+            {
+              "lineHeight": "16px",
+              "fontWeight": "600"
+            }
+          ],
+          "headline-sm": [
+            "18px",
+            {
+              "lineHeight": "26px",
+              "fontWeight": "600"
+            }
+          ],
+          "body-lg": [
+            "16px",
+            {
+              "lineHeight": "24px",
+              "fontWeight": "400"
+            }
+          ],
+          "headline-md": [
+            "24px",
+            {
+              "lineHeight": "32px",
+              "fontWeight": "600"
+            }
+          ],
+          "label-numeric": [
+            "14px",
+            {
+              "lineHeight": "20px",
+              "fontWeight": "500"
+            }
+          ],
+          "body-md": [
+            "14px",
+            {
+              "lineHeight": "20px",
+              "fontWeight": "400"
+            }
+          ],
+          "headline-lg": [
+            "32px",
+            {
+              "lineHeight": "40px",
+              "fontWeight": "700"
+            }
+          ],
+          "body-sm": [
+            "12px",
+            {
+              "lineHeight": "18px",
+              "fontWeight": "400"
+            }
+          ]
+        }
+      }
+    }
+  }</script></head><body class="bg-surface font-body-md text-on-surface antialiased min-h-screen"><header class="fixed top-0 left-0 right-0 h-16 z-50 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="w-full h-16 px-gutter flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-md min-w-[280px]"><div class="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center text-primary-fixed"><span class="material-symbols-outlined text-[22px]">waves</span></div><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-primary tracking-tight leading-tight">Mekong Smart Irrigation</span><span class="font-label-sm text-label-sm text-on-surface-variant">ĐBSCL • Trạm An Giang &amp; Đồng Tháp Mười</span></div></div><div class="hidden xl:flex items-center gap-space-sm py-1.5 px-space-md rounded-full bg-surface-container-low"><div class="flex items-center gap-1.5 px-space-sm py-0.5 rounded-full bg-surface-container-lowest"><span class="w-2 h-2 rounded-full bg-primary-container animate-pulse"></span><span class="font-label-numeric text-label-sm text-on-surface font-semibold">SSE: Connected</span></div><span class="text-outline-variant font-label-sm">•</span><div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[15px] text-secondary">swap_vert</span><span class="font-label-numeric text-label-sm text-on-surface-variant">Kafka: <strong class="text-on-surface font-semibold">120 msg/s</strong></span></div><span class="text-outline-variant font-label-sm">•</span><div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[15px] text-on-surface-variant">schedule</span><span class="font-label-sm text-label-sm text-on-surface-variant">Cập nhật: Vừa xong</span></div></div><div class="flex items-center gap-space-md"><div class="hidden md:flex items-center gap-space-xs bg-surface-container-low px-space-sm py-1 rounded-lg"><span class="material-symbols-outlined text-on-surface-variant text-[18px]">location_on</span><div class="flex flex-col text-left"><span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Khu vực</span><span class="font-body-sm text-body-sm text-on-surface font-medium">An Giang • Tri Tôn / Thoại Sơn</span></div></div><button class="flex items-center gap-space-xs bg-secondary text-on-secondary px-space-md py-1.5 rounded-lg hover:bg-on-secondary-container transition-colors shadow-sm" type="button"><span class="material-symbols-outlined text-[18px]">replay</span><span class="font-label-sm text-label-sm font-semibold tracking-wide">Wokwi Replay</span></button><div class="flex items-center gap-space-sm pl-space-xs"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></div></header><aside class="fixed left-0 top-16 bottom-0 w-64 bg-surface-container-low z-40 flex flex-col py-space-md justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col gap-space-xs px-space-sm"><div class="px-space-md py-space-xs mb-space-xs"><span class="font-label-sm text-label-sm font-semibold text-on-surface-variant uppercase tracking-wider">Điều phối Nông học</span></div><nav class="flex flex-col gap-1" data-active-classes="bg-primary-container text-on-primary font-semibold shadow-sm"><a class="flex items-center gap-space-md px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="tong-quan" href="#"><span class="material-symbols-outlined text-[20px]">map</span><div class="flex flex-col"><span class="font-body-md text-body-md leading-tight">Tổng quan</span><span class="font-label-sm text-label-sm opacity-75">Map-first &amp; Quyết định</span></div></a><a aria-current="page" class="flex items-center gap-space-md px-space-md py-2.5 rounded-lg transition-all bg-primary-container text-on-primary font-semibold shadow-sm" data-path="du-bao" href="#"><span class="material-symbols-outlined text-[20px]">trending_up</span><div class="flex flex-col"><span class="font-body-md text-body-md leading-tight">Dự báo</span><span class="font-label-sm text-label-sm opacity-75">Chi tiết T+1 • T+2 • T+3</span></div></a><a class="flex items-center gap-space-md px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="tuoi-tieu" href="#"><span class="material-symbols-outlined text-[20px]">water_drop</span><div class="flex flex-col"><span class="font-body-md text-body-md leading-tight">Tưới tiêu</span><span class="font-label-sm text-label-sm opacity-75">Bảng điều phối tưới</span></div></a><a class="flex items-center gap-space-md px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="lich-su" href="#"><span class="material-symbols-outlined text-[20px]">history</span><div class="flex flex-col"><span class="font-body-md text-body-md leading-tight">Lịch sử</span><span class="font-label-sm text-label-sm opacity-75">Thực tế vs Mô hình</span></div></a><a class="flex items-center gap-space-md px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="he-thong" href="#"><span class="material-symbols-outlined text-[20px]">settings</span><div class="flex flex-col"><span class="font-body-md text-body-md leading-tight">Hệ thống</span><span class="font-label-sm text-label-sm opacity-75">Big Data &amp; AI Pipeline</span></div></a></nav></div><div class="px-space-md py-space-sm"><div class="p-space-sm rounded-lg bg-surface-container-lowest shadow-sm flex flex-col gap-1"><div class="flex items-center justify-between"><span class="font-label-sm text-label-sm text-on-surface-variant">Trạm quan trắc</span><span class="w-2 h-2 rounded-full bg-primary-container"></span></div><span class="font-label-numeric text-label-sm text-on-surface font-semibold">14/14 Node Online</span><div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden mt-1"><div class="bg-primary-container h-full w-full"></div></div></div></div></aside><div class="pl-64"><main class="relative w-full pt-16 bg-surface min-h-[calc(100vh-4rem)]"><div class="flex flex-col w-full">
+<div class="p-gutter-desktop flex flex-col gap-space-xl max-w-[1720px] mx-auto w-full">
+<!-- Top Sub-Navigation & Agronomic Context Strip -->
+<div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-space-lg">
+<div class="flex flex-col gap-1 min-w-0">
+<div class="flex items-center gap-space-sm">
+<span class="px-2.5 py-0.5 rounded bg-primary text-on-primary font-label-numeric text-label-sm uppercase tracking-wider">AI Pipeline v4.2</span>
+<span class="text-on-surface-variant font-label-sm uppercase tracking-wide">Mô hình DL4J / LSTM Khí tượng Thủy văn</span>
+<span class="text-outline-variant">•</span>
+<span class="text-secondary font-label-numeric text-label-sm flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-ping"></span>
+            RMSE: 1.42% • Confidence: 95%
+          </span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Dự báo Động thái Nước &amp; Khí quyển</h1>
+<p class="font-body-md text-body-md text-on-surface-variant">Truy vết suy giảm ẩm tầng rễ (0-30cm) và mô phỏng bốc thoát hơi T+1 đến T+3 cho vựa lúa An Giang.</p>
+</div>
+<!-- Action Presets & Refresh Stamp -->
+<div class="flex flex-wrap items-center gap-space-sm">
+<div class="flex items-center gap-2 bg-surface-container-low px-space-md py-2 rounded-xl shadow-sm">
+<span class="material-symbols-outlined text-secondary text-[20px]">psychology</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Chu kỳ suy luận</span>
+<span class="font-label-numeric text-label-sm font-semibold text-on-surface">15 phút / lần (Epoch #1,840)</span>
+</div>
+</div>
+<button class="flex items-center gap-1.5 bg-surface-container-lowest hover:bg-surface-container text-on-surface px-space-md py-2 rounded-xl shadow-sm transition-all" type="button">
+<span class="material-symbols-outlined text-[18px]">download</span>
+<span class="font-label-sm text-label-sm font-semibold">Xuất dữ liệu CSV</span>
+</button>
+</div>
+</div>
+<!-- Filters & Precision Cell Selector Bar -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-space-md">
+<!-- Sector Cell Selector -->
+<div class="flex flex-wrap items-center gap-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase px-space-xs font-semibold">Phân khu ô:</span>
+<button class="group flex items-center gap-2 px-space-md py-2 rounded-lg bg-primary-container text-on-primary shadow-sm transition-all" data-cell-btn="AG-023" type="button">
+<span class="w-2 h-2 rounded-full bg-primary-fixed"></span>
+<div class="flex flex-col text-left">
+<span class="font-label-numeric text-label-sm font-bold leading-none">Cell AG-023</span>
+<span class="font-label-sm text-[10px] text-on-primary-container leading-none mt-1">Tri Tôn • Cánh đồng 1</span>
+</div>
+<span class="ml-1 text-[11px] px-1.5 py-0.5 rounded bg-surface-container-lowest/20 font-label-numeric">68%</span>
+</button>
+<button class="group flex items-center gap-2 px-space-md py-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface shadow-sm transition-all" data-cell-btn="AG-012" type="button">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<div class="flex flex-col text-left">
+<span class="font-label-numeric text-label-sm font-bold leading-none">Cell AG-012</span>
+<span class="font-label-sm text-[10px] text-on-surface-variant leading-none mt-1">Thoại Sơn • Vùng trũng</span>
+</div>
+<span class="ml-1 text-[11px] px-1.5 py-0.5 rounded bg-surface-container-highest font-label-numeric text-on-secondary-container">52%</span>
+</button>
+<button class="group flex items-center gap-2 px-space-md py-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface shadow-sm transition-all" data-cell-btn="AG-005" type="button">
+<span class="w-2 h-2 rounded-full bg-outline"></span>
+<div class="flex flex-col text-left">
+<span class="font-label-numeric text-label-sm font-bold leading-none">Cell AG-005</span>
+<span class="font-label-sm text-[10px] text-on-surface-variant leading-none mt-1">Châu Phú • Phù sa cổ</span>
+</div>
+<span class="ml-1 text-[11px] px-1.5 py-0.5 rounded bg-surface-container-highest font-label-numeric text-on-secondary-container">61%</span>
+</button>
+<div class="h-6 w-px bg-surface-container-high mx-1 hidden sm:block"></div>
+<button class="flex items-center gap-1.5 px-space-sm py-2 rounded-lg text-secondary hover:bg-surface-container-low font-label-sm text-label-sm font-semibold transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">tune</span>
+          Tùy chọn 14 trạm
+        </button>
+</div>
+<!-- Variable Mode Switcher (1-2 Variables constraint) -->
+<div class="flex items-center p-1 bg-surface-container-low rounded-lg self-start xl:self-center">
+<button class="flex items-center gap-2 px- space-sm py-1.5 px-3 rounded-md bg-surface-container-lowest text-primary font-label-sm text-label-sm font-semibold shadow-sm" id="btn-var-moisture" type="button">
+<span class="material-symbols-outlined text-secondary text-[16px]">water_loss</span>
+          Độ ẩm đất (VWC %)
+        </button>
+<button class="flex items-center gap-2 px-3 py-1.5 rounded-md text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm font-medium transition-colors" id="btn-var-temp" type="button">
+<span class="material-symbols-outlined text-[16px]">thermostat</span>
+          Nhiệt độ tầng rễ
+        </button>
+<button class="flex items-center gap-2 px-3 py-1.5 rounded-md text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm font-medium transition-colors" id="btn-var-rain" type="button">
+<span class="material-symbols-outlined text-[16px]">rainy</span>
+          Mưa &amp; ET0
+        </button>
+</div>
+</div>
+<!-- Main Grid: Forecasting Band Canvas + Biological Card Stack -->
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-space-lg items-start">
+<!-- Left / Center Heavy: 8 Cols - Time-Series Forecast Band Chart -->
+<div class="xl:col-span-8 flex flex-col gap-space-md">
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+<!-- Chart Header & Agronomic Legend -->
+<div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-space-md pb-space-sm border-b border-surface-container-high/60">
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-headline-sm text-headline-sm text-on-surface">Động thái Ẩm độ Đất • Vùng Rễ Hoạt Động (0-30cm)</span>
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-numeric text-[11px] font-bold">Cell AG-023</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Đối sánh dữ liệu cảm biến thực địa và dải dự phóng mô hình nơ-ron LSTM (Chu kỳ 96h)</span>
+</div>
+<!-- Legend Badges -->
+<div class="flex flex-wrap items-center gap-3">
+<div class="flex items-center gap-1.5">
+<span class="w-3.5 h-1 rounded-full bg-primary-container"></span>
+<span class="font-label-sm text-label-sm text-on-surface">Cảm biến đo (Observed)</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-3.5 h-1 rounded-full bg-secondary"></span>
+<span class="font-label-sm text-label-sm text-on-surface">Dự báo LSTM</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-3 h-3 rounded bg-secondary-fixed/40"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Dải tin cậy 95%</span>
+</div>
+</div>
+</div>
+<!-- Threshold Status Bar Flags -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-space-sm">
+<div class="bg-surface-container-low p-space-sm rounded-lg flex flex-col">
+<span class="font-label-sm text-[11px] text-on-surface-variant uppercase">Độ ẩm quan sát lúc này</span>
+<div class="flex items-baseline gap-1.5 mt-0.5">
+<span class="font-label-numeric text-[26px] font-bold text-primary">68.2%</span>
+<span class="font-label-sm text-[12px] text-primary-container font-semibold">Tối ưu</span>
+</div>
+<span class="font-body-sm text-[11px] text-on-surface-variant mt-0.5">Tốc độ tiêu hao: -4.8%/ngày</span>
+</div>
+<div class="bg-surface-container-low p-space-sm rounded-lg flex flex-col">
+<span class="font-label-sm text-[11px] text-on-surface-variant uppercase">Dự báo T+3 (Sau 72h)</span>
+<div class="flex items-baseline gap-1.5 mt-0.5">
+<span class="font-label-numeric text-[26px] font-bold text-secondary">54.1%</span>
+<span class="font-label-sm text-[11px] text-on-secondary-fixed-variant font-semibold">Chạm ngưỡng tưới</span>
+</div>
+<span class="font-body-sm text-[11px] text-on-surface-variant mt-0.5">Dải biên: 51.5% • 56.8%</span>
+</div>
+<div class="bg-surface-container-low p-space-sm rounded-lg flex flex-col">
+<span class="font-label-sm text-[11px] text-on-surface-variant uppercase">Bốc thoát hơi ET0 (T+1 - T+3)</span>
+<div class="flex items-baseline gap-1.5 mt-0.5">
+<span class="font-label-numeric text-[26px] font-bold text-on-surface">15.4</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">mm</span>
+</div>
+<span class="font-body-sm text-[11px] text-error font-medium mt-0.5">Nắng gắt • Gió Đông Nam</span>
+</div>
+<div class="bg-surface-container-low p-space-sm rounded-lg flex flex-col">
+<span class="font-label-sm text-[11px] text-on-surface-variant uppercase">Mưa tích lũy dự kiến</span>
+<div class="flex items-baseline gap-1.5 mt-0.5">
+<span class="font-label-numeric text-[26px] font-bold text-on-surface">1.8</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">mm</span>
+</div>
+<span class="font-body-sm text-[11px] text-on-surface-variant mt-0.5">Xác suất mưa thấp (&lt;20%)</span>
+</div>
+</div>
+<!-- Complex SVG Forecast Band Chart Canvas -->
+<div class="relative w-full overflow-hidden bg-surface-container-lowest rounded-xl py-2">
+<svg class="w-full h-auto text-on-surface select-none font-sans" preserveaspectratio="xMidYMid meet" viewbox="0 0 980 440">
+<defs>
+<!-- Gradient for 95% Confidence Band -->
+<lineargradient id="confidenceBandGrad" x1="0%" x2="0%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#5bb8fe" stop-opacity="0.35"></stop>
+<stop offset="50%" stop-color="#5bb8fe" stop-opacity="0.18"></stop>
+<stop offset="100%" stop-color="#5bb8fe" stop-opacity="0.04"></stop>
+</lineargradient>
+<!-- Gradient for Observed Fill -->
+<lineargradient id="observedAreaGrad" x1="0%" x2="0%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#1b4332" stop-opacity="0.22"></stop>
+<stop offset="100%" stop-color="#1b4332" stop-opacity="0.0"></stop>
+</lineargradient>
+<!-- Gradient for Rain bars -->
+<lineargradient id="rainBarGrad" x1="0%" x2="0%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#006398" stop-opacity="0.5"></stop>
+<stop offset="100%" stop-color="#5bb8fe" stop-opacity="0.15"></stop>
+</lineargradient>
+<!-- Pattern for Critical Zone -->
+<pattern height="12" id="criticalStripes" patternunits="userSpaceOnUse" width="12">
+<path d="M-2,2 l4,-4 M0,12 l12,-12 M10,14 l4,-4" stroke="#ffdad6" stroke-width="1.5"></path>
+</pattern>
+</defs>
+<!-- Chart Background Grid & Bands -->
+<!-- Critical wilting zone (<40%) fill -->
+<rect fill="url(#criticalStripes)" height="90" opacity="0.6" width="870" x="70" y="270"></rect>
+<rect fill="#ba1a1a" height="90" opacity="0.04" width="870" x="70" y="270"></rect>
+<!-- Optimum Refill Zone (40% - 55%) -->
+<rect fill="#eff4ff" height="90" opacity="0.4" width="870" x="70" y="180"></rect>
+<!-- Y-Axis Grid Lines & Tick Labels (30% to 80%) -->
+<!-- 80% (y = 30) -->
+<line stroke="#e5eeff" stroke-width="1" x1="70" x2="940" y1="30" y2="30"></line>
+<text class="font-label-numeric text-[11px]" fill="#717973" text-anchor="end" x="58" y="34">80%</text>
+<!-- 70% (y = 90) -->
+<line stroke="#e5eeff" stroke-width="1" x1="70" x2="940" y1="90" y2="90"></line>
+<text class="font-label-numeric text-[11px]" fill="#717973" text-anchor="end" x="58" y="94">70%</text>
+<!-- 60% (y = 150) -->
+<line stroke="#e5eeff" stroke-width="1" x1="70" x2="940" y1="150" y2="150"></line>
+<text class="font-label-numeric text-[11px]" fill="#717973" text-anchor="end" x="58" y="154">60%</text>
+<!-- 55% Refill Threshold (y = 180) -->
+<line stroke="#f59e0b" stroke-dasharray="6,4" stroke-width="1.75" x1="70" x2="940" y1="180" y2="180"></line>
+<text class="font-label-sm text-[11px] font-semibold" fill="#b45309" text-anchor="end" x="935" y="174">Ngưỡng tưới tối ưu (Field Capacity): 55%</text>
+<text class="font-label-numeric text-[11px] font-bold" fill="#d97706" text-anchor="end" x="58" y="184">55%</text>
+<!-- 50% (y = 210) -->
+<line stroke="#e5eeff" stroke-width="1" x1="70" x2="940" y1="210" y2="210"></line>
+<text class="font-label-numeric text-[11px]" fill="#717973" text-anchor="end" x="58" y="214">50%</text>
+<!-- 40% Critical Wilting Point (y = 270) -->
+<line stroke="#dc2626" stroke-dasharray="5,4" stroke-width="2" x1="70" x2="940" y1="270" y2="270"></line>
+<text class="font-label-sm text-[11px] font-bold" fill="#b91c1c" text-anchor="end" x="935" y="264">Ngưỡng tới hạn (Critical Wilting Point): 40%</text>
+<text class="font-label-numeric text-[11px] font-bold" fill="#dc2626" text-anchor="end" x="58" y="274">40%</text>
+<!-- 30% (y = 330) -->
+<line stroke="#e5eeff" stroke-width="1" x1="70" x2="940" y1="330" y2="330"></line>
+<text class="font-label-numeric text-[11px]" fill="#717973" text-anchor="end" x="58" y="334">30%</text>
+<!-- Vertical Time Divisors -->
+<!-- X positions:
+                   Yesterday 00h: 70
+                   Yesterday 12h: 170
+                   Today (Current) 00h: 270
+                   Today Now (14:00): 390 -> Present Line
+                   T+1 (Day 1): 550
+                   T+2 (Day 2): 730
+                   T+3 (Day 3): 910
+              -->
+<line stroke="#d3e4fe" stroke-dasharray="3,3" stroke-width="1" x1="270" x2="270" y1="20" y2="360"></line>
+<line stroke="#d3e4fe" stroke-dasharray="3,3" stroke-width="1" x1="550" x2="550" y1="20" y2="360"></line>
+<line stroke="#d3e4fe" stroke-dasharray="3,3" stroke-width="1" x1="730" x2="730" y1="20" y2="360"></line>
+<line stroke="#d3e4fe" stroke-dasharray="3,3" stroke-width="1" x1="910" x2="910" y1="20" y2="360"></line>
+<!-- PRESENT TIME MARKER (NOW) at x = 390 -->
+<line stroke="#006398" stroke-width="2" x1="390" x2="390" y1="15" y2="360"></line>
+<polygon fill="#006398" points="385,15 395,15 390,24"></polygon>
+<rect fill="#006398" height="18" rx="4" width="90" x="345" y="0"></rect>
+<text class="font-label-numeric text-[10px] font-bold" fill="#ffffff" text-anchor="middle" x="390" y="13">HIỆN TẠI (14:00)</text>
+<!-- Rainfall Bars at Bottom (Scale 0-25mm mapped to y 360-420) -->
+<rect fill="url(#rainBarGrad)" height="15" rx="2" width="22" x="135" y="385"></rect>
+<text class="font-label-numeric text-[9px]" fill="#006398" text-anchor="middle" x="146" y="380">4.2mm</text>
+<rect fill="url(#rainBarGrad)" height="6" rx="2" width="22" x="310" y="394"></rect>
+<text class="font-label-numeric text-[9px]" fill="#006398" text-anchor="middle" x="321" y="389">1.0mm</text>
+<!-- T+1 Rain -->
+<rect fill="url(#rainBarGrad)" height="3" opacity="0.6" rx="2" width="24" x="610" y="397"></rect>
+<text class="font-label-numeric text-[9px]" fill="#717973" text-anchor="middle" x="622" y="392">0.4mm</text>
+<!-- T+2 Rain (Dry) -->
+<text class="font-label-numeric text-[9px]" fill="#717973" text-anchor="middle" x="790" y="395">0.0mm</text>
+<!-- T+3 Rain -->
+<rect fill="url(#rainBarGrad)" height="8" opacity="0.6" rx="2" width="24" x="860" y="392"></rect>
+<text class="font-label-numeric text-[9px]" fill="#006398" text-anchor="middle" x="872" y="387">1.4mm</text>
+<!-- Rain Axis Baseline -->
+<line stroke="#c1c8c2" stroke-width="1" x1="70" x2="940" y1="400" y2="400"></line>
+<text class="font-label-numeric text-[10px]" fill="#717973" text-anchor="end" x="58" y="403">Mưa</text>
+<!-- CONFIDENCE BAND 95% POLYGON (From x=390 to x=910)
+                   Upper bound: 390,101 -> 550,115 -> 730,135 -> 910,165
+                   Lower bound back: 910,205 -> 730,175 -> 550,145 -> 390,101
+              -->
+<polygon fill="url(#confidenceBandGrad)" points="
+                390,101 
+                460,107 550,118 640,132 730,146 820,162 910,178
+                910,210 820,192 730,176 640,158 550,142 460,123 
+                390,101
+              "></polygon>
+<!-- Confidence Band Boundary Lines -->
+<path d="M 390,101 Q 550,118 730,146 T 910,178" fill="none" opacity="0.7" stroke="#5bb8fe" stroke-dasharray="2,2" stroke-width="1"></path>
+<path d="M 390,101 Q 550,142 730,176 T 910,210" fill="none" opacity="0.7" stroke="#5bb8fe" stroke-dasharray="2,2" stroke-width="1"></path>
+<!-- OBSERVED SENSOR LINE (Past to Now: x=70 to x=390) -->
+<!-- Area under observed curve -->
+<path d="
+                M 70,82
+                C 120,78 170,85 220,92
+                C 270,90 330,95 390,101
+                L 390,360
+                L 70,360
+                Z
+              " fill="url(#observedAreaGrad)"></path>
+<!-- Observed Line -->
+<path d="
+                M 70,82 
+                C 120,78 170,85 220,92 
+                C 270,90 330,95 390,101
+              " fill="none" stroke="#012d1d" stroke-linecap="round" stroke-width="3.5"></path>
+<!-- Observed Sensor Keypoint Dots -->
+<circle cx="70" cy="82" fill="#012d1d" r="4.5" stroke="#ffffff" stroke-width="2"></circle>
+<circle cx="170" cy="86" fill="#012d1d" r="4.5" stroke="#ffffff" stroke-width="2"></circle>
+<circle cx="270" cy="90" fill="#012d1d" r="4.5" stroke="#ffffff" stroke-width="2"></circle>
+<circle cx="390" cy="101" fill="#012d1d" r="6" stroke="#c1ecd4" stroke-width="3"></circle>
+<!-- Current Value Tag on Chart -->
+<rect fill="#012d1d" height="22" rx="4" width="60" x="360" y="65"></rect>
+<text class="font-label-numeric text-[12px] font-bold" fill="#ffffff" text-anchor="middle" x="390" y="80">68.2%</text>
+<!-- FORECAST PREDICTED TRAJECTORY (LSTM Mean Forecast: x=390 to x=910) -->
+<path d="
+                M 390,101 
+                C 460,114 510,125 550,132 
+                C 630,147 680,154 730,161 
+                C 800,172 860,183 910,195
+              " fill="none" stroke="#006398" stroke-dasharray="6,4" stroke-linecap="round" stroke-width="3"></path>
+<!-- Forecast Points and Value Labels -->
+<!-- T+1 (x=550, y=132 -> ~63%) -->
+<circle cx="550" cy="132" fill="#5bb8fe" r="5" stroke="#006398" stroke-width="2"></circle>
+<rect fill="#e5eeff" height="20" rx="3" width="50" x="525" y="105"></rect>
+<text class="font-label-numeric text-[11px] font-bold" fill="#00476e" text-anchor="middle" x="550" y="119">63.0%</text>
+<!-- T+2 (x=730, y=161 -> ~58.2%) -->
+<circle cx="730" cy="161" fill="#5bb8fe" r="5" stroke="#006398" stroke-width="2"></circle>
+<rect fill="#e5eeff" height="20" rx="3" width="50" x="705" y="134"></rect>
+<text class="font-label-numeric text-[11px] font-bold" fill="#00476e" text-anchor="middle" x="730" y="148">58.2%</text>
+<!-- T+3 (x=910, y=195 -> ~54.1%) -->
+<circle cx="910" cy="195" fill="#ba1a1a" r="5.5" stroke="#ffffff" stroke-width="2"></circle>
+<rect fill="#ffdad6" height="22" rx="4" width="60" x="880" y="165"></rect>
+<text class="font-label-numeric text-[11px] font-bold" fill="#93000a" text-anchor="middle" x="910" y="180">54.1% ⚠️</text>
+<!-- X-Axis Labels (Timeline bottom) -->
+<line stroke="#c1c8c2" stroke-width="1.5" x1="70" x2="940" y1="360" y2="360"></line>
+<g transform="translate(170, 375)">
+<text class="font-label-sm text-[12px] font-semibold" fill="#414844" text-anchor="middle" x="0" y="0">Hôm qua</text>
+<text class="font-label-numeric text-[10px]" fill="#717973" text-anchor="middle" x="0" y="14">26/10 • Thực đo</text>
+</g>
+<g transform="translate(390, 375)">
+<text class="font-label-sm text-[12px] font-bold" fill="#006398" text-anchor="middle" x="0" y="0">Hôm nay</text>
+<text class="font-label-numeric text-[10px] font-semibold" fill="#006398" text-anchor="middle" x="0" y="14">27/10 • 14:00</text>
+</g>
+<g transform="translate(550, 375)">
+<text class="font-label-sm text-[12px] font-semibold" fill="#414844" text-anchor="middle" x="0" y="0">Dự báo T+1</text>
+<text class="font-label-numeric text-[10px]" fill="#717973" text-anchor="middle" x="0" y="14">28/10 (+24h)</text>
+</g>
+<g transform="translate(730, 375)">
+<text class="font-label-sm text-[12px] font-semibold" fill="#414844" text-anchor="middle" x="0" y="0">Dự báo T+2</text>
+<text class="font-label-numeric text-[10px]" fill="#717973" text-anchor="middle" x="0" y="14">29/10 (+48h)</text>
+</g>
+<g transform="translate(910, 375)">
+<text class="font-label-sm text-[12px] font-bold" fill="#ba1a1a" text-anchor="middle" x="0" y="0">Dự báo T+3</text>
+<text class="font-label-numeric text-[10px] font-semibold" fill="#ba1a1a" text-anchor="middle" x="0" y="14">30/10 (+72h)</text>
+</g>
+</svg>
+</div>
+<!-- Bottom Micro Metrics Strip -->
+<div class="flex flex-wrap items-center justify-between gap-space-sm pt-space-xs text-on-surface-variant font-label-sm text-label-sm">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+<span>Cảm biến: TDR tầng nông Decagon 5TE (Đo mỗi 5p)</span>
+</div>
+<div class="flex items-center gap-4">
+<span>Độ ẩm bão hòa (Saturation): <strong>78.0%</strong></span>
+<span>Dung tích đồng ruộng (FC): <strong>65.0%</strong></span>
+<span>Ngưỡng tưới lại đề xuất: <strong>55.0%</strong></span>
+</div>
+</div>
+</div>
+<!-- Water Balance Matrix & Depletion Rate breakdown -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Mô phỏng cân bằng nước</span>
+<span class="material-symbols-outlined text-secondary text-[18px]">balance</span>
+</div>
+<div class="my-space-sm">
+<span class="font-label-numeric text-headline-sm font-bold text-on-surface">-13.6 mm</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Thâm hụt ròng lũy kế 72h tới (ET0 - Rainfall)</p>
+</div>
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+<div class="bg-secondary h-full rounded-full" style="width: 72%"></div>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Độ mặn kênh cấp (ECe)</span>
+<span class="material-symbols-outlined text-primary-container text-[18px]">water_ph</span>
+</div>
+<div class="my-space-sm">
+<div class="flex items-baseline gap-1">
+<span class="font-label-numeric text-headline-sm font-bold text-primary">0.42</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">g/l</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Cống Trà Sư an toàn lấy nước (&lt;1.0 g/l)</p>
+</div>
+<span class="px-2 py-0.5 rounded bg-primary-fixed text-on-primary-fixed font-label-numeric text-[11px] font-semibold w-fit">An toàn tưới tự do</span>
+</div>
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Thời điểm cần tưới</span>
+<span class="material-symbols-outlined text-error text-[18px]">alarm_on</span>
+</div>
+<div class="my-space-sm">
+<span class="font-label-numeric text-headline-sm font-bold text-error">Sáng T+3</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">30/10 lúc 06:00 - 08:30 (Tránh nắng trưa)</p>
+</div>
+<span class="px-2 py-0.5 rounded bg-error-container text-on-error-container font-label-numeric text-[11px] font-semibold w-fit">Định lượng: 28 mm</span>
+</div>
+</div>
+</div>
+<!-- Right 4 Cols: Multi-cell Forecast Snapshot & Agronomic Biology Advisory -->
+<div class="xl:col-span-4 flex flex-col gap-space-md">
+<!-- Multi-cell Comparison Snapshot Card -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between border-b border-surface-container-high/60 pb-space-sm">
+<div class="flex flex-col">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Các Ô Thủy Nông Liền Kề</h2>
+<span class="font-body-sm text-body-sm text-on-surface-variant">So sánh dự phóng ẩm độ 5 ô trọng điểm</span>
+</div>
+<span class="material-symbols-outlined text-secondary text-[22px]">grid_view</span>
+</div>
+<!-- Multi-cell List -->
+<div class="flex flex-col gap-space-sm">
+<!-- Item 1: AG-023 (Active) -->
+<div class="p-space-sm rounded-lg bg-surface-container-low border-l-4 border-primary-container flex flex-col gap-1.5 transition-all">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="font-label-numeric text-label-sm font-bold text-primary">AG-023 (Đang chọn)</span>
+<span class="px-1.5 py-0.2 rounded bg-surface-container-lowest text-[10px] text-on-surface-variant font-medium">Lúa OM18</span>
+</div>
+<span class="flex items-center gap-1 text-[11px] font-label-sm font-semibold text-primary">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span> Giảm chậm
+                </span>
+</div>
+<div class="grid grid-cols-4 gap-1 text-center py-1 bg-surface-container-lowest/80 rounded">
+<div class="flex flex-col">
+<span class="font-label-sm text-[10px] text-on-surface-variant">Hiện tại</span>
+<span class="font-label-numeric text-[13px] font-bold text-primary">68%</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-[10px] text-on-surface-variant">T+1</span>
+<span class="font-label-numeric text-[13px] font-semibold text-on-surface">63%</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-[10px] text-on-surface-variant">T+2</span>
+<span class="font-label-numeric text-[13px] font-semibold text-on-surface">59%</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-[10px] text-on-surface-variant">T+3</span>
+<span class="font-label-numeric text-[13px] font-bold text-secondary">54%</span>
+</div>
+</div>
+</div>
+<!-- Item 2: AG-024 (Critical) -->
+<div class="p-space-sm rounded-lg bg-error-container/30 border-l-4 border-error flex flex-col gap-1.5 transition-all">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="font-label-numeric text-label-sm font-bold text-on-error-container">Cell AG-024</span>
+<span class="px-1.5 py-0.2 rounded bg-surface-container-lowest text-[10px] text-on-surface-variant font-medium">Tri Tôn Bắc</span>
+</div>
+<span class="flex items-center gap-1 text-[11px] font-label-sm font-bold text-error">
+<span class="w-2 h-2 rounded-full bg-error animate-pulse"></span> Cạn kiệt nhanh 🔴
+                </span>
+</div>
+<div class="grid grid-cols-4 gap-1 text-center py-1 bg-surface-container-lowest rounded">
+<div class="flex flex-col">
+<span class="font-label-sm text-[10px] text-on-surface-variant">Hiện tại</span>
+<span class="font-label-numeric text-[13px] font-bold text-on-surface">48%</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-[10px] text-on-surface-variant">T+1</span>
+<span class="font-label-numeric text-[13px] font-semibold text-on-surface">43%</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-[10px] text-on-surface-variant">T+2</span>
+<span class="font-label-numeric text-[13px] font-semibold text-error">39%</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-[10px] text-on-surface-variant">T+3</span>
+<span class="font-label-numeric text-[13px] font-black text-error">35%</span>
+</div>
+</div>
+<div class="flex items-center justify-between px-1">
+<span class="font-body-sm text-[11px] text-on-error-container">Chạm điểm héo rũ ngày T+2</span>
+<a class="text-secondary hover:underline font-label-sm text-[11px] font-semibold" href="#">Tưới khẩn cấp →</a>
+</div>
+</div>
+<!-- Item 3: AG-025 (Stable) -->
+<div class="p-space-sm rounded-lg bg-surface-container-low border-l-4 border-primary-fixed-dim flex flex-col gap-1.5 transition-all">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="font-label-numeric text-label-sm font-bold text-on-surface">Cell AG-025</span>
+<span class="px-1.5 py-0.2 rounded bg-surface-container-lowest text-[10px] text-on-surface-variant font-medium">Kênh Vĩnh Tế</span>
+</div>
+<span class="flex items-center gap-1 text-[11px] font-label-sm font-semibold text-primary">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-fixed-dim"></span> Ổn định 🟢
+                </span>
+</div>
+<div class="grid grid-cols-4 gap-1 text-center py-1 bg-surface-container-lowest/80 rounded">
+<div class="flex flex-col">
+<span class="font-label-sm text-[10px] text-on-surface-variant">Hiện tại</span>
+<span class="font-label-numeric text-[13px] font-bold text-on-surface">72%</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-[10px] text-on-surface-variant">T+1</span>
+<span class="font-label-numeric text-[13px] font-semibold text-on-surface">71%</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-[10px] text-on-surface-variant">T+2</span>
+<span class="font-label-numeric text-[13px] font-semibold text-on-surface">70%</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-[10px] text-on-surface-variant">T+3</span>
+<span class="font-label-numeric text-[13px] font-semibold text-on-surface">68%</span>
+</div>
+</div>
+</div>
+<!-- Item 4: AG-012 -->
+<div class="p-space-sm rounded-lg bg-surface-container-low flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="font-label-numeric text-label-sm font-semibold text-on-surface">Cell AG-012</span>
+<span class="px-1.5 py-0.2 rounded bg-surface-container-lowest text-[10px] text-on-surface-variant font-medium">Thoại Sơn</span>
+</div>
+<span class="font-label-sm text-[11px] text-on-surface-variant">52% → T+3: 46%</span>
+</div>
+</div>
+<!-- Item 5: AG-005 -->
+<div class="p-space-sm rounded-lg bg-surface-container-low flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="font-label-numeric text-label-sm font-semibold text-on-surface">Cell AG-005</span>
+<span class="px-1.5 py-0.2 rounded bg-surface-container-lowest text-[10px] text-on-surface-variant font-medium">Châu Phú</span>
+</div>
+<span class="font-label-sm text-[11px] text-on-surface-variant">61% → T+3: 55%</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Biological Agronomy Card: Rice Growth Stage & Water Advisory -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-primary-container text-primary-fixed flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[24px]">eco</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-primary font-bold uppercase tracking-wide">Sinh học cây trồng</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Giai đoạn "Đẻ nhánh - Làm đòng"</h3>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Lúa vụ Thu Đông • Ngày tuổi 38/95</span>
+</div>
+</div>
+<!-- Phenology Image Placeholder -->
+<div class="relative w-full h-36 rounded-lg overflow-hidden bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="Close up photography of vibrant green Mekong Delta rice plants during the tillering and panicle initiation phase with reflective clean irrigation water between crop rows under morning soft tropical light and high clarity scientific agricultural precision" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC4pcX0H8VGA9-sQMJK9Ox67CFNQnsuz9d9jQVA1ZM4x2D1uBvOIPzXDYdl64I0b1E7YcoGsex3by_IN4hrGYQ8PBoaadxwvmz6yQ_pRo9owIv7j-rnwLNHZyOvU_hLq8pfrasGhC-8I_pAl3v4obPitEOQlBtkzCj-R3_pM1uE8pk2nEQ64DvbzxyuB5WTGQFRDZASQ5T60L9_Ycsc70Fp6RIPYsFFWujjeh5vAX5fdw0vSWRHUw2y"/>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/80 via-transparent to-transparent"></div>
+<div class="absolute bottom-2 left-3 right-3 flex items-center justify-between text-on-primary font-label-sm text-label-sm">
+<span>Độ sâu mực nước ruộng yêu cầu: <strong>3 - 5 cm</strong></span>
+<span class="bg-surface-container-lowest/30 backdrop-blur px-2 py-0.5 rounded font-label-numeric">AWD ướt khô xen kẽ</span>
+</div>
+</div>
+<!-- Bio Requirements Checklist -->
+<div class="flex flex-col gap-2 p-space-sm bg-surface-container-low rounded-lg">
+<div class="flex items-start gap-2">
+<span class="material-symbols-outlined text-primary text-[18px] mt-0.5">check_circle</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm font-semibold text-on-surface">Yêu cầu ẩm độ bắt buộc: 60% - 70%</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Thiếu ẩm giai đoạn này gây nghẽn đòng, giảm 18-25% số hạt/bông.</span>
+</div>
+</div>
+<div class="flex items-start gap-2 pt-2 border-t border-surface-container-high">
+<span class="material-symbols-outlined text-secondary text-[18px] mt-0.5">water_pump</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm font-semibold text-on-surface">Khuyến nghị điều phối:</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Chủ động bơm tích trữ nước ngọt vào kênh mương nội đồng trước ngày T+2 để đón đầu đợt khô hạn ngắn ngày.</span>
+</div>
+</div>
+</div>
+<!-- Deterministic Action Trigger -->
+<div class="p-space-sm rounded-lg bg-surface-container-lowest flex items-center justify-between gap-space-sm">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm font-bold text-on-surface">Lập lịch tưới tự động (AWD)</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Kích hoạt van tưới tự động cho AG-023 vào 30/10</span>
+</div>
+<button class="bg-primary text-on-primary hover:bg-primary-container px-space-md py-2 rounded-lg font-label-sm text-label-sm font-semibold shrink-0 transition-colors shadow-sm" type="button">
+              Xác nhận lịch
+            </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+  // Simple interactive toggle for cell selection preview
+  document.querySelectorAll('[data-cell-btn]').forEach(button => {
+    button.addEventListener('click', function () {
+      document.querySelectorAll('[data-cell-btn]').forEach(b => {
+        b.classList.remove('bg-primary-container', 'text-on-primary');
+        b.classList.add('bg-surface-container-low', 'text-on-surface');
+      });
+      this.classList.add('bg-primary-container', 'text-on-primary');
+      this.classList.remove('bg-surface-container-low', 'text-on-surface');
+    });
+  });
+
+  // Switch between variables
+  const varButtons = ['btn-var-moisture', 'btn-var-temp', 'btn-var-rain'];
+  varButtons.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('click', function() {
+        varButtons.forEach(otherId => {
+          const other = document.getElementById(otherId);
+          other.classList.remove('bg-surface-container-lowest', 'text-primary', 'font-semibold', 'shadow-sm');
+          other.classList.add('text-on-surface-variant', 'font-medium');
+        });
+        this.classList.add('bg-surface-container-lowest', 'text-primary', 'font-semibold', 'shadow-sm');
+        this.classList.remove('text-on-surface-variant', 'font-medium');
+      });
+    }
+  });
+</script></main></div></body></html>

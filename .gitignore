@@ -1,0 +1,39 @@
+# Environment variables and secrets
+.env
+.cdsapirc
+
+# Python virtual environment & cache
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Data files (large datasets)
+data/raw/*.nc
+data/raw/*.zip
+data/preprocessed/*
+!data/raw/.gitkeep
+!data/preprocessed/.gitkeep
+
+# Local SQLite runtime database
+stitch_smart_irrigation_decision_platform/data/*.db
+stitch_smart_irrigation_decision_platform/data/*.db-wal
+stitch_smart_irrigation_decision_platform/data/*.db-shm
+
+# Additional large data & model artifacts (V1-V3)
+data/raw/*
+data/interim/*
+data/processed/*.nc
+data/processed/*.parquet
+!data/interim/.gitkeep
+models/*.joblib
+models/rf_*_trees.json
+
+# Virtual environments, build outputs, logs & OS metadata
+.venv_v4/
+.pytest_cache/
+stitch_smart_irrigation_decision_platform/node_modules/
+java-dl4j/target/
+firmware/.pio/
+crawl.log
+*:Zone.Identifier

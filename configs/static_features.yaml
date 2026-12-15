@@ -1,0 +1,138 @@
+version: '1.0'
+description: Static GIS features decoupled from deployment membership
+features:
+- name: dist_tien_km
+  order: 0
+  unit: km
+  dtype: float32
+- name: dist_hau_km
+  order: 1
+  unit: km
+  dtype: float32
+cell_values:
+  0:
+    dist_tien_km: 91.38105407757313
+    dist_hau_km: 82.87695791588355
+  1:
+    dist_tien_km: 82.45802499961414
+    dist_hau_km: 76.89962968699032
+  2:
+    dist_tien_km: 74.0729111509544
+    dist_hau_km: 72.09212944345198
+  3:
+    dist_tien_km: 66.4297224343406
+    dist_hau_km: 68.70048379522957
+  4:
+    dist_tien_km: 59.81355674225592
+    dist_hau_km: 66.94025047880619
+  5:
+    dist_tien_km: 54.5990558313622
+    dist_hau_km: 66.94025047880568
+  6:
+    dist_tien_km: 51.216150468163455
+    dist_hau_km: 68.7004837952281
+  7:
+    dist_tien_km: 50.037716990051344
+    dist_hau_km: 72.09212944344964
+  8:
+    dist_tien_km: 51.21615046816148
+    dist_hau_km: 76.89962968698724
+  9:
+    dist_tien_km: 54.59905583135848
+    dist_hau_km: 82.87695791587987
+  10:
+    dist_tien_km: 59.813556742250825
+    dist_hau_km: 89.79079212023058
+  11:
+    dist_tien_km: 66.42972243433856
+    dist_hau_km: 97.44199048248002
+  12:
+    dist_tien_km: 85.80969068526493
+    dist_hau_km: 74.22478572441031
+  13:
+    dist_tien_km: 76.23394431465408
+    dist_hau_km: 67.48306819071873
+  14:
+    dist_tien_km: 67.07195080743995
+    dist_hau_km: 61.94714410612861
+  15:
+    dist_tien_km: 58.51837414058946
+    dist_hau_km: 57.96353510443493
+  16:
+    dist_tien_km: 50.880988197257196
+    dist_hau_km: 55.86530908199378
+  17:
+    dist_tien_km: 44.63262502784722
+    dist_hau_km: 55.865309081993175
+  18:
+    dist_tien_km: 40.42262913097341
+    dist_hau_km: 57.96353510443316
+  19:
+    dist_tien_km: 38.91822432559552
+    dist_hau_km: 61.947144106125876
+  20:
+    dist_tien_km: 40.42262913097089
+    dist_hau_km: 67.4830681907152
+  21:
+    dist_tien_km: 44.632625027842664
+    dist_hau_km: 74.22478572440619
+  22:
+    dist_tien_km: 50.88098819725119
+    dist_hau_km: 81.87497501499367
+  23:
+    dist_tien_km: 58.518374140587134
+    dist_hau_km: 90.20278555451314
+  24:
+    dist_tien_km: 81.38417124699303
+    dist_hau_km: 66.31235777300407
+  25:
+    dist_tien_km: 71.2122190530077
+    dist_hau_km: 58.665656029368186
+  26:
+    dist_tien_km: 61.30071101623091
+    dist_hau_km: 52.20064093585557
+  27:
+    dist_tien_km: 51.79936826617952
+    dist_hau_km: 47.40329121034732
+  28:
+    dist_tien_km: 42.98107024981286
+    dist_hau_km: 44.812437525630195
+  29:
+    dist_tien_km: 35.3605825686106
+    dist_hau_km: 44.812437525629434
+  30:
+    dist_tien_km: 29.86921181574858
+    dist_hau_km: 47.40329121034517
+  31:
+    dist_tien_km: 27.798731661139684
+    dist_hau_km: 52.20064093585232
+  32:
+    dist_tien_km: 29.86921181574517
+    dist_hau_km: 58.66565602936413
+  33:
+    dist_tien_km: 35.36058256860484
+    dist_hau_km: 66.31235777299945
+  34:
+    dist_tien_km: 42.981070249805754
+    dist_hau_km: 74.7791120820273
+  35:
+    dist_tien_km: 51.799368266176906
+    dist_hau_km: 83.81777559264957
+  36:
+    dist_tien_km: 78.29902928256641
+    dist_hau_km: 59.43584849386644
+  37:
+    dist_tien_km: 67.66109308126836
+    dist_hau_km: 50.76058668689434
+  38:
+    dist_tien_km: 57.133072071794935
+    dist_hau_km: 43.12365802357274
+  39:
+    dist_tien_km: 46.78922252916511
+    dist_hau_km: 37.17066479112786
+  40:
+    dist_tien_km: 36.785240108565205
+    dist_hau_km: 33.803291683672086
+  41:
+    dist_tien_km: 27.49464758509631
+    dist_hau_km: 33.803291683671084

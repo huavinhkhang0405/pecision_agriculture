@@ -1,0 +1,773 @@
+/* Mekong Smart Irrigation - Typography, Hierarchy & Custom Enhancements */
+
+:root {
+  --font-ui: 'Be Vietnam Pro', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono-code: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html,
+body {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.55;
+  color: #0f172a;
+  background-color: #f8fafc;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Keep numeric readouts crisp and aligned in Be Vietnam Pro instead of cramped monospace */
+.font-label-numeric {
+  font-family: var(--font-ui) !important;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* Restrict monospace strictly to code/log terminals */
+.font-code-only {
+  font-family: var(--font-mono-code);
+}
+
+/* Prevent 1-word orphan wrapping across headings, descriptions, and compact badges */
+h1, h2, h3, h4,
+.font-headline-sm,
+.font-headline-md,
+.font-headline-lg {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+.kv-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.kv-label {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.kv-value {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Clean progressive-disclosure accordion styling */
+details.progressive-panel > summary {
+  list-style: none;
+  cursor: pointer;
+}
+details.progressive-panel > summary::-webkit-details-marker {
+  display: none;
+}
+details.progressive-panel[open] .progressive-chevron {
+  transform: rotate(180deg);
+}
+
+/* Smooth Transitions */
+.app-view {
+  animation: fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-view,
+  .cell-marker,
+  .animate-pulse,
+  .animate-ping {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ==========================================
+   Leaflet Custom Marker Styling (Decision-Support Hierarchy)
+   >30% Normal: Solid emerald, calm, NO animation
+   25-30% Watch: Solid amber, calm, NO animation
+   <25% Irrigation: Solid crimson with gentle warning aura
+   Selected: Distinct cyan/blue outline halo
+   ========================================== */
+.cell-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: #ffffff;
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.35);
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+  border: 2.5px solid #ffffff;
+  user-select: none;
+}
+
+.cell-marker:hover {
+  transform: scale(1.22);
+  z-index: 1000 !important;
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.4);
+}
+
+/* 🟢 Normal (>30%): Solid emerald, calm & steady */
+.cell-marker.optimal,
+.cell-marker.normal {
+  background: radial-gradient(circle at 35% 35%, #22c55e, #15803d);
+}
+
+/* 🟡 Watch (25-30%): Solid amber, calm & steady */
+.cell-marker.watch {
+  background: radial-gradient(circle at 35% 35%, #f59e0b, #b45309);
+}
+
+/* 🔴 Critical / Irrigation (<25%): Gentle warning pulse */
+.cell-marker.critical {
+  background: radial-gradient(circle at 35% 35%, #ef4444, #b91c1c);
+  animation: subtleCriticalPulse 2.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* 🎯 Selected Cell: High-visibility focus ring */
+.cell-marker.selected {
+  outline: 3px solid #0284c7;
+  outline-offset: 3px;
+  transform: scale(1.25);
+  z-index: 1001 !important;
+  box-shadow: 0 0 16px rgba(2, 132, 199, 0.45);
+}
+
+@keyframes subtleCriticalPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.6);
+  }
+  70% {
+    box-shadow: 0 0 0 9px rgba(220, 38, 38, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0);
+  }
+}
+
+/* ==========================================
+   Leaflet Layer Control & Attribution Customization
+   ========================================== */
+.leaflet-control-layers {
+  border-radius: 12px !important;
+  box-shadow: 0 8px 24px -4px rgba(15, 23, 42, 0.15) !important;
+  border: 1px solid rgba(226, 232, 240, 0.8) !important;
+  font-family: var(--font-ui) !important;
+  font-size: 12px !important;
+  padding: 8px 12px !important;
+  background: rgba(255, 255, 255, 0.95) !important;
+  backdrop-filter: blur(8px) !important;
+}
+
+.leaflet-control-layers-base label {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin-bottom: 4px !important;
+  cursor: pointer !important;
+  font-weight: 500 !important;
+  color: #1e293b !important;
+}
+
+.leaflet-control-attribution {
+  background: rgba(255, 255, 255, 0.85) !important;
+  backdrop-filter: blur(4px) !important;
+  border-radius: 6px 0 0 0 !important;
+  font-family: var(--font-ui) !important;
+  font-size: 10px !important;
+  padding: 3px 8px !important;
+  color: #64748b !important;
+  line-height: 1.3 !important;
+}
+
+.leaflet-control-attribution a {
+  color: #0284c7 !important;
+  text-decoration: none !important;
+}
+
+.leaflet-control-attribution a:hover {
+  text-decoration: underline !important;
+}
+
+/* Leaflet Popup Styling */
+.leaflet-popup-content-wrapper {
+  background: #ffffff !important;
+  color: #0b1c30 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 12px 32px -4px rgba(15, 23, 42, 0.16) !important;
+  border: 1px solid #e2e8f0 !important;
+  font-family: var(--font-ui) !important;
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+.leaflet-popup-content {
+  margin: 0 !important;
+  line-height: 1.4 !important;
+}
+
+.leaflet-popup-tip {
+  background: #ffffff !important;
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(113, 121, 115, 0.3);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(113, 121, 115, 0.5);
+}
+
+/* Toast Styles */
+.app-toast {
+  pointer-events: auto;
+  animation: toastIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 0.2s;
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ==========================================
+   Sentinel Assistant Floating Widget Styling
+   ========================================== */
+#sentinel-assistant-dialog.assistant-open {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  transform: translateY(0) scale(1) !important;
+}
+
+#sentinel-assistant-dialog.assistant-minimized {
+  height: 52px !important;
+  overflow: hidden !important;
+}
+
+.assistant-msg-user {
+  background: linear-gradient(135deg, #1b4332 0%, #2d6a4f 100%);
+  color: #ffffff;
+  border-bottom-right-radius: 4px;
+}
+
+.assistant-msg-bot {
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid rgba(51, 65, 85, 0.7);
+  color: #e2e8f0;
+  border-bottom-left-radius: 4px;
+}
+
+.source-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  font-size: 10px;
+  font-weight: 600;
+  background: rgba(16, 185, 129, 0.12);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  transition: all 0.2s ease;
+}
+
+.source-badge:hover {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: rgba(16, 185, 129, 0.45);
+}
+
+.quick-prompt-pill {
+  padding: 3px 10px;
+  border-radius: 9999px;
+  background: rgba(51, 65, 85, 0.5);
+  color: #94a3b8;
+  border: 1px solid rgba(71, 85, 105, 0.5);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 11px;
+}
+
+.quick-prompt-pill:hover {
+  background: rgba(16, 185, 129, 0.15);
+  color: #a7f3d0;
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+/* ==========================================
+   Volumetric Duotone Agri-Hydro Icon Badges
+   ========================================== */
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  vertical-align: middle;
+}
+
+.nav-link.bg-primary-container .material-symbols-outlined,
+.ms-filled {
+  font-variation-settings: 'FILL' 1, 'wght' 450, 'GRAD' 0, 'opsz' 24;
+}
+
+.agri-icon-badge {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  position: relative;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 4px 12px -2px rgba(15, 23, 42, 0.08);
+}
+
+.agri-icon-badge-sm {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+}
+
+.group:hover .agri-icon-badge,
+.agri-icon-badge:hover {
+  transform: translateY(-1.5px) scale(1.04);
+}
+
+.agri-icon-rose {
+  background: linear-gradient(145deg, #fff1f2 0%, #ffe4e6 55%, #fecdd3 100%);
+  border: 1px solid rgba(244, 63, 94, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 6px 14px -4px rgba(225, 29, 72, 0.22);
+}
+
+.agri-icon-amber {
+  background: linear-gradient(145deg, #fffbeb 0%, #fef3c7 55%, #fde68a 100%);
+  border: 1px solid rgba(245, 158, 11, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 6px 14px -4px rgba(217, 119, 6, 0.22);
+}
+
+.agri-icon-emerald {
+  background: linear-gradient(145deg, #ecfdf5 0%, #d1fae5 55%, #a7f3d0 100%);
+  border: 1px solid rgba(16, 185, 129, 0.26);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 6px 14px -4px rgba(5, 150, 105, 0.22);
+}
+
+.agri-icon-ocean {
+  background: linear-gradient(145deg, #f0fdfa 0%, #ccfbf1 50%, #99f6e4 100%);
+  border: 1px solid rgba(13, 148, 136, 0.26);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 6px 14px -4px rgba(15, 118, 110, 0.22);
+}
+
+.agri-icon-sky {
+  background: linear-gradient(145deg, #f0f9ff 0%, #e0f2fe 55%, #bae6fd 100%);
+  border: 1px solid rgba(2, 132, 199, 0.25);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 6px 14px -4px rgba(2, 132, 199, 0.22);
+}
+
+.agri-icon-brand {
+  background: linear-gradient(145deg, #064e3b 0%, #047857 60%, #0d9488 100%);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 14px -3px rgba(4, 120, 87, 0.35);
+}
+
+/* ==========================================
+   Mekong Hydro-AI DSS Navbar & Logo (Version 2 Dark Banner)
+   ========================================== */
+.mekong-navbar {
+  background: linear-gradient(135deg, #06323F 0%, #0E6F7E 100%);
+  border-bottom: 1px solid rgba(53, 194, 193, 0.24);
+  box-shadow: 0 4px 16px -4px rgba(6, 50, 63, 0.35);
+}
+
+.brand-ai {
+  background: linear-gradient(90deg, #ffffff 0%, #35C2C1 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.brand-dss {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: #F2B84B;
+  color: #3A2600;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+.brand-sub {
+  color: #BFE6E8;
+}
+
+.logo-wave {
+  animation: mekongFlow 5s linear infinite;
+}
+
+.logo-wave.back {
+  animation-duration: 8s;
+  animation-direction: reverse;
+  opacity: 0.55;
+}
+
+@keyframes mekongFlow {
+  to { transform: translateX(-32px); }
+}
+
+.logo-node {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mekongPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes mekongPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.5); opacity: 0.6; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-wave,
+  .logo-node {
+    animation: none !important;
+  }
+}
+
+/* ==========================================
+   Sub-Cell Field IoT Sensor Nodes (Zoom >= 12 LOD)
+   ========================================== */
+.sub-sensor-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px 3px 5px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1.5px solid rgba(15, 23, 42, 0.18);
+  box-shadow: 0 3px 10px rgba(6, 50, 63, 0.25);
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  font-weight: 700;
+  color: #0f172a;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  backdrop-filter: blur(4px);
+}
+
+.sub-sensor-chip:hover {
+  transform: scale(1.1);
+  box-shadow: 0 6px 16px rgba(6, 50, 63, 0.35);
+  z-index: 1200 !important;
+}
+
+.sub-sensor-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9);
+}
+
+.sub-sensor-tag {
+  font-size: 10px;
+  font-weight: 700;
+  color: #475569;
+  letter-spacing: 0.01em;
+}
+
+.sub-sensor-popup {
+  padding: 12px 14px;
+  min-width: 230px;
+  font-family: var(--font-ui);
+}
+
+/* ==========================================
+   Realistic Hardware Markers (Stations & Field Sensors)
+   ========================================== */
+.hw-leaflet-icon {
+  background: transparent !important;
+  border: none !important;
+}
+
+.mk {
+  --ok: #1FAE7A;
+  --watch: #F2A33A;
+  --alert: #E5484D;
+  --irrigating: #0284C7;
+  --off: #8A9BA3;
+  --ink: #0D2A33;
+  --c: var(--ok);
+  position: relative;
+  width: 38px;
+  height: 52px;
+  transform: translate(-50%, -92%);
+  cursor: pointer;
+}
+
+.mk.watch { --c: var(--watch); }
+.mk.alert { --c: var(--alert); }
+.mk.irrigating { --c: var(--irrigating); }
+.mk.off { --c: var(--off); }
+
+.mk.station {
+  width: 50px;
+  height: 67px;
+}
+
+.mk.station.compact {
+  width: 34px;
+  height: 46px;
+}
+
+.mk.selected .hw {
+  filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.95)) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5));
+  transform: scale(1.12);
+}
+
+.mk .hw {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: 50% 94%;
+  transition: transform 0.18s ease;
+  filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.42));
+}
+
+.mk:hover .hw {
+  transform: scale(1.16);
+}
+
+.mk.off .hw {
+  filter: grayscale(0.75) drop-shadow(0 3px 2px rgba(0, 0, 0, 0.4));
+}
+
+.mk .glow {
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: 48px;
+  height: 16px;
+  margin-left: -24px;
+  border-radius: 50%;
+  background: var(--c);
+  opacity: 0.34;
+  filter: blur(4px);
+  pointer-events: none;
+}
+
+.mk.station .glow {
+  width: 62px;
+  margin-left: -31px;
+}
+
+.mk.station.compact .glow {
+  width: 40px;
+  height: 13px;
+  margin-left: -20px;
+}
+
+.mk .ring {
+  position: absolute;
+  left: 50%;
+  bottom: -3px;
+  width: 36px;
+  height: 13px;
+  margin-left: -18px;
+  border: 2px solid var(--c);
+  border-radius: 50%;
+  opacity: 0;
+  animation: hwPing 2.6s ease-out infinite;
+  pointer-events: none;
+}
+
+.mk.station .ring {
+  width: 50px;
+  height: 16px;
+  margin-left: -25px;
+}
+
+.mk.station.compact .ring {
+  width: 30px;
+  height: 10px;
+  margin-left: -15px;
+}
+
+.mk .ring.r2 {
+  animation-delay: 1.3s;
+}
+
+.mk.off .ring {
+  display: none;
+}
+
+@keyframes hwPing {
+  0% { transform: scale(0.3); opacity: 0.9; }
+  100% { transform: scale(1.85); opacity: 0; }
+}
+
+.mk .led {
+  fill: var(--c);
+  filter: drop-shadow(0 0 2px var(--c));
+}
+
+.mk:not(.off) .led {
+  animation: hwLed 1.8s ease-in-out infinite;
+}
+
+@keyframes hwLed {
+  50% { opacity: 0.45; }
+}
+
+.mk .sig {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.mk:not(.off) .sig path {
+  animation: hwSig 1.8s ease-in-out infinite;
+}
+
+.mk .sig path:nth-child(2) {
+  animation-delay: 0.3s;
+}
+
+@keyframes hwSig {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+
+.mk .spin {
+  transform-origin: 24px 8px;
+  animation: hwSpin 2.2s linear infinite;
+}
+
+.mk.off .spin {
+  animation: none;
+}
+
+@keyframes hwSpin {
+  to { transform: rotate(360deg); }
+}
+
+.mk .rip {
+  fill: none;
+  stroke: #BDEBF7;
+  stroke-width: 0.8;
+  transform-origin: 24px 54px;
+  animation: hwRip 2.8s ease-out infinite;
+}
+
+@keyframes hwRip {
+  0% { transform: scale(0.55); opacity: 0.9; }
+  100% { transform: scale(1.15); opacity: 0; }
+}
+
+.mk .badge {
+  position: absolute;
+  right: -5px;
+  top: 2px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--c);
+  font: 800 11px/17px var(--font-ui);
+  text-align: center;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  animation: hwBlink 1.4s ease-in-out infinite;
+}
+
+@keyframes hwBlink {
+  50% { transform: scale(1.18); }
+}
+
+.mk .tag {
+  position: absolute;
+  left: 100%;
+  top: 14px;
+  margin-left: 2px;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2.5px 8px 2.5px 6px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
+  pointer-events: none;
+}
+
+.mk.station .tag {
+  top: 22px;
+  margin-left: 4px;
+}
+
+.mk.station.compact .tag {
+  top: 12px;
+  font-size: 10.5px;
+  padding: 1.5px 6px;
+}
+
+.mk .tag i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--c);
+  flex-shrink: 0;
+}
+
+.mk .tag b {
+  font-weight: 700;
+}
+
+.mk .tag em {
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk .ring,
+  .mk .badge,
+  .mk .led,
+  .mk .sig path,
+  .mk .spin,
+  .mk .rip {
+    animation: none !important;
+  }
+  .mk .ring {
+    opacity: 0.45;
+  }
+}

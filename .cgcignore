@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+stitch_smart_irrigation_decision_platform/node_modules/
+data/
+models/
+reports/
+firmware/.pio/
+java-dl4j/target/
+.agents/
+*.nc
+*.zip
+*.pt
+*.joblib
+*.log

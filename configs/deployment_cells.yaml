@@ -1,0 +1,305 @@
+version: '1.0'
+description: Deployment pilot sensor grid for An Giang and Dong Thap (Mekong Delta)
+source_research_grid:
+  total_valid_cells: 116
+  valid_range:
+  - 0
+  - 115
+deployment_grid:
+  total_cells: 42
+  is_strict_subset: true
+cells:
+- cell_id: CELL_000
+  research_cell_id: 0
+  latitude: 11.0
+  longitude: 104.7
+  province: An Giang
+  mapping_method: exact_grid_match
+  status: ACTIVE_PILOT
+- cell_id: CELL_001
+  research_cell_id: 1
+  latitude: 11.0
+  longitude: 104.8
+  province: An Giang
+  mapping_method: exact_grid_match
+  status: ACTIVE_PILOT
+- cell_id: CELL_002
+  research_cell_id: 2
+  latitude: 11.0
+  longitude: 104.89999999999999
+  province: An Giang
+  mapping_method: exact_grid_match
+  status: ACTIVE_PILOT
+- cell_id: CELL_003
+  research_cell_id: 3
+  latitude: 11.0
+  longitude: 104.99999999999999
+  province: An Giang
+  mapping_method: exact_grid_match
+  status: ACTIVE_PILOT
+- cell_id: CELL_004
+  research_cell_id: 4
+  latitude: 11.0
+  longitude: 105.09999999999998
+  province: An Giang
+  mapping_method: exact_grid_match
+  status: ACTIVE_PILOT
+- cell_id: CELL_005
+  research_cell_id: 5
+  latitude: 11.0
+  longitude: 105.19999999999997
+  province: An Giang
+  mapping_method: exact_grid_match
+  status: ACTIVE_PILOT
+- cell_id: CELL_006
+  research_cell_id: 6
+  latitude: 11.0
+  longitude: 105.29999999999997
+  province: An Giang
+  mapping_method: exact_grid_match
+  status: ACTIVE_PILOT
+- cell_id: CELL_007
+  research_cell_id: 7
+  latitude: 11.0
+  longitude: 105.39999999999996
+  province: Dong Thap
+  mapping_method: exact_grid_match
+  status: ACTIVE_PILOT
+- cell_id: CELL_008
+  research_cell_id: 8
+  latitude: 11.0
+  longitude: 105.49999999999996
+  province: Dong Thap
+  mapping_method: exact_grid_match
+  status: ACTIVE_PILOT
+- cell_id: CELL_009
+  research_cell_id: 9
+  latitude: 11.0
+  longitude: 105.59999999999995
+  province: Dong Thap
+  mapping_method: exact_grid_match
+  status: ACTIVE_PILOT
+- cell_id: CELL_010
+  research_cell_id: 10
+  latitude: 11.0
+  longitude: 105.69999999999995
+  province: Dong Thap
+  mapping_method: exact_grid_match
+  status: ACTIVE_PILOT
+- cell_id: CELL_011
+  research_cell_id: 11
+  latitude: 11.0
+  longitude: 105.8
+  province: Dong Thap
+  mapping_method: exact_grid_match
+  status: ACTIVE_PILOT
+- cell_id: CELL_012
+  research_cell_id: 12
+  latitude: 10.9
+  longitude: 104.7
+  province: An Giang
+  mapping_method: exact_grid_match
+  status: ACTIVE_PILOT
+- cell_id: CELL_013
+  research_cell_id: 13
+  latitude: 10.9
+  longitude: 104.8
+  province: An Giang
+  mapping_method: exact_grid_match
+  status: ACTIVE_PILOT
+- cell_id: CELL_014
+  research_cell_id: 14
+  latitude: 10.9
+  longitude: 104.89999999999999
+  province: An Giang
+  mapping_method: exact_grid_match
+  status: ACTIVE_PILOT
+- cell_id: CELL_015
+  research_cell_id: 15
+  latitude: 10.9
+  longitude: 104.99999999999999
+  province: An Giang
+  mapping_method: exact_grid_match
+  status: ACTIVE_PILOT
+- cell_id: CELL_016
+  research_cell_id: 16
+  latitude: 10.9
+  longitude: 105.09999999999998
+  province: An Giang
+  mapping_method: exact_grid_match
+  status: ACTIVE_PILOT
+- cell_id: CELL_017
+  research_cell_id: 17
+  latitude: 10.9
+  longitude: 105.19999999999997
+  province: An Giang
+  mapping_method: exact_grid_match
+  status: ACTIVE_PILOT
+- cell_id: CELL_018
+  research_cell_id: 18
+  latitude: 10.9
+  longitude: 105.29999999999997
+  province: An Giang
+  mapping_method: exact_grid_match
+  status: ACTIVE_PILOT
+- cell_id: CELL_019
+  research_cell_id: 19
+  latitude: 10.9
+  longitude: 105.39999999999996
+  province: Dong Thap
+  mapping_method: exact_grid_match
+  status: ACTIVE_PILOT
+- cell_id: CELL_020
+  research_cell_id: 20
+  latitude: 10.9
+  longitude: 105.49999999999996
+  province: Dong Thap
+  mapping_method: exact_grid_match
+  status: ACTIVE_PILOT
+- cell_id: CELL_021
+  research_cell_id: 21
+  latitude: 10.9
+  longitude: 105.59999999999995
+  province: Dong Thap
+  mapping_method: exact_grid_match
+  status: ACTIVE_PILOT
+- cell_id: CELL_022
+  research_cell_id: 22
+  latitude: 10.9
+  longitude: 105.69999999999995
+  province: Dong Thap
+  mapping_method: exact_grid_match
+  status: ACTIVE_PILOT
+- cell_id: CELL_023
+  research_cell_id: 23
+  latitude: 10.9
+  longitude: 105.8
+  province: Dong Thap
+  mapping_method: exact_grid_match
+  status: ACTIVE_PILOT
+- cell_id: CELL_024
+  research_cell_id: 24
+  latitude: 10.8
+  longitude: 104.7
+  province: An Giang
+  mapping_method: exact_grid_match
+  status: ACTIVE_PILOT
+- cell_id: CELL_025
+  research_cell_id: 25
+  latitude: 10.8
+  longitude: 104.8
+  province: An Giang
+  mapping_method: exact_grid_match
+  status: ACTIVE_PILOT
+- cell_id: CELL_026
+  research_cell_id: 26
+  latitude: 10.8
+  longitude: 104.89999999999999
+  province: An Giang
+  mapping_method: exact_grid_match
+  status: ACTIVE_PILOT
+- cell_id: CELL_027
+  research_cell_id: 27
+  latitude: 10.8
+  longitude: 104.99999999999999
+  province: An Giang
+  mapping_method: exact_grid_match
+  status: ACTIVE_PILOT
+- cell_id: CELL_028
+  research_cell_id: 28
+  latitude: 10.8
+  longitude: 105.09999999999998
+  province: An Giang
+  mapping_method: exact_grid_match
+  status: ACTIVE_PILOT
+- cell_id: CELL_029
+  research_cell_id: 29
+  latitude: 10.8
+  longitude: 105.19999999999997
+  province: An Giang
+  mapping_method: exact_grid_match
+  status: ACTIVE_PILOT
+- cell_id: CELL_030
+  research_cell_id: 30
+  latitude: 10.8
+  longitude: 105.29999999999997
+  province: An Giang
+  mapping_method: exact_grid_match
+  status: ACTIVE_PILOT
+- cell_id: CELL_031
+  research_cell_id: 31
+  latitude: 10.8
+  longitude: 105.39999999999996
+  province: Dong Thap
+  mapping_method: exact_grid_match
+  status: ACTIVE_PILOT
+- cell_id: CELL_032
+  research_cell_id: 32
+  latitude: 10.8
+  longitude: 105.49999999999996
+  province: Dong Thap
+  mapping_method: exact_grid_match
+  status: ACTIVE_PILOT
+- cell_id: CELL_033
+  research_cell_id: 33
+  latitude: 10.8
+  longitude: 105.59999999999995
+  province: Dong Thap
+  mapping_method: exact_grid_match
+  status: ACTIVE_PILOT
+- cell_id: CELL_034
+  research_cell_id: 34
+  latitude: 10.8
+  longitude: 105.69999999999995
+  province: Dong Thap
+  mapping_method: exact_grid_match
+  status: ACTIVE_PILOT
+- cell_id: CELL_035
+  research_cell_id: 35
+  latitude: 10.8
+  longitude: 105.8
+  province: Dong Thap
+  mapping_method: exact_grid_match
+  status: ACTIVE_PILOT
+- cell_id: CELL_036
+  research_cell_id: 36
+  latitude: 10.700000000000001
+  longitude: 104.7
+  province: An Giang
+  mapping_method: exact_grid_match
+  status: ACTIVE_PILOT
+- cell_id: CELL_037
+  research_cell_id: 37
+  latitude: 10.700000000000001
+  longitude: 104.8
+  province: An Giang
+  mapping_method: exact_grid_match
+  status: ACTIVE_PILOT
+- cell_id: CELL_038
+  research_cell_id: 38
+  latitude: 10.700000000000001
+  longitude: 104.89999999999999
+  province: An Giang
+  mapping_method: exact_grid_match
+  status: ACTIVE_PILOT
+- cell_id: CELL_039
+  research_cell_id: 39
+  latitude: 10.700000000000001
+  longitude: 104.99999999999999
+  province: An Giang
+  mapping_method: exact_grid_match
+  status: ACTIVE_PILOT
+- cell_id: CELL_040
+  research_cell_id: 40
+  latitude: 10.700000000000001
+  longitude: 105.09999999999998
+  province: An Giang
+  mapping_method: exact_grid_match
+  status: ACTIVE_PILOT
+- cell_id: CELL_041
+  research_cell_id: 41
+  latitude: 10.700000000000001
+  longitude: 105.19999999999997
+  province: An Giang
+  mapping_method: exact_grid_match
+  status: ACTIVE_PILOT

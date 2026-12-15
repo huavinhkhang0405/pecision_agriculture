@@ -1,0 +1,36 @@
+architecture_version: '1.0'
+feature_contract_version: '1.0'
+scaler_version: '1.0'
+model_registry_version: '1.0'
+strategy_name: depth_horizon_specialized_hybrid
+routing:
+  swvl1:
+    t1:
+      model_id: rf_residual_v1
+      target_subindex: 0
+    t2:
+      model_id: dl4j_lstm_heads_v1
+      target_subindex: 0
+    t3:
+      model_id: linear_residual_v1
+      target_subindex: 0
+  swvl2:
+    t1:
+      model_id: rf_direct_v1
+      target_subindex: 1
+    t2:
+      model_id: rf_direct_v1
+      target_subindex: 4
+    t3:
+      model_id: rf_direct_v1
+      target_subindex: 7
+  swvl3:
+    t1:
+      model_id: rf_residual_v1
+      target_subindex: 2
+    t2:
+      model_id: rf_residual_v1
+      target_subindex: 5
+    t3:
+      model_id: rf_residual_v1
+      target_subindex: 8

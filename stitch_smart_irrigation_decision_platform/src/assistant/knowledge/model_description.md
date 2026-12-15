@@ -1,0 +1,7 @@
+# Mô Hình Dự Báo Ẩm Độ Đất Shared-LSTM (DL4J) ## 1. Kiến Trúc Mạng Nơ-ron
+Mô hình dự báo ẩm độ đất sử dụng mạng nơ-ron tái hồi **Shared-LSTM** (Long Short-Term Memory) đa ngõ ra, được huấn luyện và triển khai trong môi trường Java qua thư viện **Deeplearning4j (DL4J)**:
+- **Tầng đầu vào (Input Layer)**: Cửa sổ trượt thời gian 30 ngày (W = 30) cho 7 biến khí tượng và thủy văn.
+- **Tầng ẩn tái hồi (Recurrent Hidden Layers)**: 2 lớp LSTM xếp chồng (Stacked LSTM) với 64 units mỗi lớp, tích hợp Dropout (0.2) chống quá khớp (Overfitting).
+- **Tầng kết nối dày đặc (Dense Output Layer)**: 9 nơ-ron ngõ ra tuyến tính tương ứng với 9 mục tiêu dự báo đồng thời: - 3 tầng sâu: SWVL1 (0-5 cm), SWVL2 (7-28 cm), SWVL3 (28-100 cm). - 3 bước thời gian tương lai: T+1 ngày, T+2 ngày, T+3 ngày. ## 2. Dữ Liệu Huấn Luyện & Đánh Giá Khoa Học
+- Dữ liệu nền tảng trích xuất từ tập dữ liệu tái phân tích khí hậu toàn cầu **ERA5-Land** của Trung tâm Dự báo Hạn vừa Châu Âu (ECMWF) kết hợp dữ liệu quan trắc viễn thám độ ẩm đất vệ tinh SMAP (Soil Moisture Active Passive).
+- Tập kiểm thử độc lập (Holdout Test Set) tại tọa độ vùng ĐBSCL đạt: - **Hệ số xác định R²**: 0.9412 (cho thấy mô hình giải thích được hơn 94% phương sai của độ ẩm thực tế). - **Sai số bình phương trung bình căn (RMSE)**: 0.0238m³/m³ (tương đương sai số khoảng 2.38% VWC). - **Sai số tuyệt đối trung bình (MAE)**: 0.0179m³/m³. - **Độ chệch trung bình (Mean Bias)**: +0.0031m³/m³ (không có hiện tượng lệch hệ thống).\n

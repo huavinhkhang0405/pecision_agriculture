@@ -1,0 +1,32 @@
+version: '1.0'
+authority_hierarchy:
+  K1_raw_telemetry:
+    component: 'Kafka topic: sensor-telemetry'
+    role: Immutable raw event source and high-frequency replay source
+    retention: 30 days
+  K2_spark_checkpoint:
+    component: HDFS / Local directory (checkpointLocation)
+    role: Spark internal streaming query recovery authority (offsets/watermark)
+    business_query_allowed: false
+  K3_daily_features:
+    component: 'Kafka topic: daily-features'
+    role: CANONICAL STREAMING INFERENCE SOURCE (Authority for inference & cache rebuild)
+    retention: 30 days
+  K4_feature_state_store:
+    component: JVM Preallocated Circular Buffer (FeatureStateStore.java)
+    role: Ephemeral hot-cache (21-day working set) for sub-millisecond inference
+    authority_for_revisions: false
+  K5_parquet_lakehouse:
+    component: Durable Parquet Sink (data/lakehouse/daily_features/)
+    role: Secondary durable replica for long-term analytics and audit
+invariants:
+  STATE_01: Canonical daily records originate strictly from topic daily-features (K3).
+  STATE_02: FeatureStateStore is never the authority for revision assignment.
+  STATE_03: Only monotonic revisions (rev_new > rev_curr) may overwrite existing state
+    in cache.
+  STATE_04: Stale revisions (rev_new < rev_curr) are strictly rejected; equal revisions
+    require identical payload hash.
+cache_capacity:
+  min_required_days: 8
+  hot_cache_capacity_days: 21
+  durable_replay_horizon_days: 30

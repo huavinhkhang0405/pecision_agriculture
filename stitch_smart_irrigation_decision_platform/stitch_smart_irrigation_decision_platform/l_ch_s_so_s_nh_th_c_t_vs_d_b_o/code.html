@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="vi"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><title>Mekong Smart Irrigation</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "surface": "#f8f9ff",
+          "on-primary-fixed": "#002114",
+          "surface-container-highest": "#d3e4fe",
+          "error": "#ba1a1a",
+          "primary-fixed-dim": "#a5d0b9",
+          "surface-container-lowest": "#ffffff",
+          "surface-container-high": "#dce9ff",
+          "surface-bright": "#f8f9ff",
+          "on-secondary-fixed-variant": "#004b73",
+          "surface-container-low": "#eff4ff",
+          "error-container": "#ffdad6",
+          "on-primary-fixed-variant": "#274e3d",
+          "inverse-on-surface": "#eaf1ff",
+          "outline": "#717973",
+          "on-surface": "#0b1c30",
+          "on-error-container": "#93000a",
+          "primary-container": "#1b4332",
+          "primary": "#012d1d",
+          "on-secondary": "#ffffff",
+          "surface-variant": "#d3e4fe",
+          "secondary-fixed": "#cce5ff",
+          "on-tertiary": "#ffffff",
+          "on-primary-container": "#86af99",
+          "surface-dim": "#cbdbf5",
+          "on-error": "#ffffff",
+          "on-primary": "#ffffff",
+          "on-surface-variant": "#414844",
+          "on-secondary-fixed": "#001d31",
+          "outline-variant": "#c1c8c2",
+          "tertiary-fixed-dim": "#95d4b3",
+          "background": "#f8f9ff",
+          "primary-fixed": "#c1ecd4",
+          "secondary-container": "#5bb8fe",
+          "tertiary-fixed": "#b1f0ce",
+          "on-secondary-container": "#00476e",
+          "surface-container": "#e5eeff",
+          "secondary-fixed-dim": "#93ccff",
+          "tertiary-container": "#00452e",
+          "on-tertiary-container": "#75b393",
+          "on-tertiary-fixed": "#002114",
+          "inverse-surface": "#213145",
+          "on-tertiary-fixed-variant": "#0e5138",
+          "secondary": "#006398",
+          "on-background": "#0b1c30",
+          "surface-tint": "#3f6653",
+          "tertiary": "#002d1c",
+          "inverse-primary": "#a5d0b9"
+        },
+        "borderRadius": {
+          "DEFAULT": "0.25rem",
+          "lg": "0.5rem",
+          "xl": "0.75rem",
+          "full": "9999px"
+        },
+        "spacing": {
+          "space-xl": "2rem",
+          "space-xs": "0.25rem",
+          "margin-desktop": "1.5rem",
+          "space-sm": "0.5rem",
+          "space-lg": "1.25rem",
+          "margin": "1rem",
+          "gutter-desktop": "1.5rem",
+          "gutter": "1rem",
+          "space-md": "0.75rem"
+        },
+        "fontFamily": {
+          "headline-lg-mobile": [
+            "Plus Jakarta Sans"
+          ],
+          "label-sm": [
+            "Plus Jakarta Sans"
+          ],
+          "headline-sm": [
+            "Plus Jakarta Sans"
+          ],
+          "body-lg": [
+            "Plus Jakarta Sans"
+          ],
+          "headline-md": [
+            "Plus Jakarta Sans"
+          ],
+          "label-numeric": [
+            "JetBrains Mono"
+          ],
+          "body-md": [
+            "Plus Jakarta Sans"
+          ],
+          "headline-lg": [
+            "Plus Jakarta Sans"
+          ],
+          "body-sm": [
+            "Plus Jakarta Sans"
+          ]
+        },
+        "fontSize": {
+          "headline-lg-mobile": [
+            "24px",
+            {
+              "lineHeight": "32px",
+              "fontWeight": "700"
+            }
+          ],
+          "label-sm": [
+            "11px",
+            {
+              "lineHeight": "16px",
+              "fontWeight": "600"
+            }
+          ],
+          "headline-sm": [
+            "18px",
+            {
+              "lineHeight": "26px",
+              "fontWeight": "600"
+            }
+          ],
+          "body-lg": [
+            "16px",
+            {
+              "lineHeight": "24px",
+              "fontWeight": "400"
+            }
+          ],
+          "headline-md": [
+            "24px",
+            {
+              "lineHeight": "32px",
+              "fontWeight": "600"
+            }
+          ],
+          "label-numeric": [
+            "14px",
+            {
+              "lineHeight": "20px",
+              "fontWeight": "500"
+            }
+          ],
+          "body-md": [
+            "14px",
+            {
+              "lineHeight": "20px",
+              "fontWeight": "400"
+            }
+          ],
+          "headline-lg": [
+            "32px",
+            {
+              "lineHeight": "40px",
+              "fontWeight": "700"
+            }
+          ],
+          "body-sm": [
+            "12px",
+            {
+              "lineHeight": "18px",
+              "fontWeight": "400"
+            }
+          ]
+        }
+      }
+    }
+  }</script></head><body class="bg-surface font-body-md text-on-surface antialiased min-h-screen"><header class="fixed top-0 left-0 right-0 h-16 z-50 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="w-full h-16 px-gutter flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-md min-w-[280px]"><div class="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center text-primary-fixed"><span class="material-symbols-outlined text-[22px]">waves</span></div><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-primary tracking-tight leading-tight">Mekong Smart Irrigation</span><span class="font-label-sm text-label-sm text-on-surface-variant">ĐBSCL • Trạm An Giang &amp; Đồng Tháp Mười</span></div></div><div class="hidden xl:flex items-center gap-space-sm py-1.5 px-space-md rounded-full bg-surface-container-low"><div class="flex items-center gap-1.5 px-space-sm py-0.5 rounded-full bg-surface-container-lowest"><span class="w-2 h-2 rounded-full bg-primary-container animate-pulse"></span><span class="font-label-numeric text-label-sm text-on-surface font-semibold">SSE: Connected</span></div><span class="text-outline-variant font-label-sm">•</span><div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[15px] text-secondary">swap_vert</span><span class="font-label-numeric text-label-sm text-on-surface-variant">Kafka: <strong class="text-on-surface font-semibold">120 msg/s</strong></span></div><span class="text-outline-variant font-label-sm">•</span><div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[15px] text-on-surface-variant">schedule</span><span class="font-label-sm text-label-sm text-on-surface-variant">Cập nhật: Vừa xong</span></div></div><div class="flex items-center gap-space-md"><div class="hidden md:flex items-center gap-space-xs bg-surface-container-low px-space-sm py-1 rounded-lg"><span class="material-symbols-outlined text-on-surface-variant text-[18px]">location_on</span><div class="flex flex-col text-left"><span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Khu vực</span><span class="font-body-sm text-body-sm text-on-surface font-medium">An Giang • Tri Tôn / Thoại Sơn</span></div></div><button class="flex items-center gap-space-xs bg-secondary text-on-secondary px-space-md py-1.5 rounded-lg hover:bg-on-secondary-container transition-colors shadow-sm" type="button"><span class="material-symbols-outlined text-[18px]">replay</span><span class="font-label-sm text-label-sm font-semibold tracking-wide">Wokwi Replay</span></button><div class="flex items-center gap-space-sm pl-space-xs"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></div></header><aside class="fixed left-0 top-16 bottom-0 w-64 bg-surface-container-low z-40 flex flex-col py-space-md justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col gap-space-xs px-space-sm"><div class="px-space-md py-space-xs mb-space-xs"><span class="font-label-sm text-label-sm font-semibold text-on-surface-variant uppercase tracking-wider">Điều phối Nông học</span></div><nav class="flex flex-col gap-1" data-active-classes="bg-primary-container text-on-primary font-semibold shadow-sm"><a class="flex items-center gap-space-md px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="tong-quan" href="#"><span class="material-symbols-outlined text-[20px]">map</span><div class="flex flex-col"><span class="font-body-md text-body-md leading-tight">Tổng quan</span><span class="font-label-sm text-label-sm opacity-75">Map-first &amp; Quyết định</span></div></a><a class="flex items-center gap-space-md px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="du-bao" href="#"><span class="material-symbols-outlined text-[20px]">trending_up</span><div class="flex flex-col"><span class="font-body-md text-body-md leading-tight">Dự báo</span><span class="font-label-sm text-label-sm opacity-75">Chi tiết T+1 • T+2 • T+3</span></div></a><a class="flex items-center gap-space-md px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="tuoi-tieu" href="#"><span class="material-symbols-outlined text-[20px]">water_drop</span><div class="flex flex-col"><span class="font-body-md text-body-md leading-tight">Tưới tiêu</span><span class="font-label-sm text-label-sm opacity-75">Bảng điều phối tưới</span></div></a><a aria-current="page" class="flex items-center gap-space-md px-space-md py-2.5 rounded-lg transition-all bg-primary-container text-on-primary font-semibold shadow-sm" data-path="lich-su" href="#"><span class="material-symbols-outlined text-[20px]">history</span><div class="flex flex-col"><span class="font-body-md text-body-md leading-tight">Lịch sử</span><span class="font-label-sm text-label-sm opacity-75">Thực tế vs Mô hình</span></div></a><a class="flex items-center gap-space-md px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="he-thong" href="#"><span class="material-symbols-outlined text-[20px]">settings</span><div class="flex flex-col"><span class="font-body-md text-body-md leading-tight">Hệ thống</span><span class="font-label-sm text-label-sm opacity-75">Big Data &amp; AI Pipeline</span></div></a></nav></div><div class="px-space-md py-space-sm"><div class="p-space-sm rounded-lg bg-surface-container-lowest shadow-sm flex flex-col gap-1"><div class="flex items-center justify-between"><span class="font-label-sm text-label-sm text-on-surface-variant">Trạm quan trắc</span><span class="w-2 h-2 rounded-full bg-primary-container"></span></div><span class="font-label-numeric text-label-sm text-on-surface font-semibold">14/14 Node Online</span><div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden mt-1"><div class="bg-primary-container h-full w-full"></div></div></div></div></aside><div class="pl-64"><main class="relative w-full pt-16 bg-surface min-h-[calc(100vh-4rem)]"><div class="flex flex-col w-full">
+<div class="w-full px-gutter-desktop py-space-lg flex flex-col gap-space-lg">
+<!-- Header Controls & Agronomic Filters -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md bg-surface-container-lowest p-space-md rounded-xl shadow-sm">
+<div class="flex flex-col sm:flex-row sm:items-center gap-space-md">
+<div class="flex items-center gap-space-xs bg-surface-container-low px-space-md py-1.5 rounded-lg text-primary">
+<span class="material-symbols-outlined text-[20px]">science</span>
+<span class="font-headline-sm text-headline-sm text-primary tracking-tight">Đối Soát &amp; Lịch Sử Dự Báo</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Ô giám sát:</span>
+<div class="inline-flex rounded-lg bg-surface-container-low p-1 gap-1">
+<button class="px-space-md py-1 text-on-primary bg-primary rounded-md font-label-sm text-label-sm font-semibold transition-all" id="btn-cell-ag023">AG-023 (Tri Tôn)</button>
+<button class="px-space-md py-1 text-on-surface-variant hover:text-on-surface rounded-md font-label-sm text-label-sm transition-all" id="btn-cell-ag024">AG-024 (Thoại Sơn)</button>
+<button class="px-space-md py-1 text-on-surface-variant hover:text-on-surface rounded-md font-label-sm text-label-sm transition-all" id="btn-cell-all">ĐBSCL Tập trung</button>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-space-md">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider hidden sm:inline">Khung đo:</span>
+<div class="inline-flex rounded-lg bg-surface-container-low p-1 gap-1">
+<button class="px-space-md py-1 bg-surface-container-lowest text-primary shadow-sm rounded-md font-label-sm text-label-sm font-semibold transition-all" id="filter-7d">7 ngày qua</button>
+<button class="px-space-md py-1 text-on-surface-variant hover:text-on-surface rounded-md font-label-sm text-label-sm transition-all" id="filter-30d">30 ngày qua</button>
+<button class="px-space-md py-1 text-on-surface-variant hover:text-on-surface rounded-md font-label-sm text-label-sm transition-all" id="filter-90d">90 ngày (Vụ Đông Xuân)</button>
+</div>
+<button class="flex items-center gap-1.5 px-space-md py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface transition-colors">
+<span class="material-symbols-outlined text-[18px]">file_download</span>
+<span class="font-label-sm text-label-sm font-semibold">CSV / HDF5</span>
+</button>
+</div>
+</div>
+<!-- Tier 1 Metrics Summary (Validation Quality Scorecards) -->
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-space-md">
+<!-- MAE Card -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Sai số tuyệt đối (MAE)</span>
+<span class="font-headline-lg text-headline-lg text-primary font-label-numeric mt-1 tracking-tight">1.82%</span>
+</div>
+<div class="w-10 h-10 rounded-lg bg-primary-fixed flex items-center justify-center text-on-primary-fixed">
+<span class="material-symbols-outlined text-[20px]">verified</span>
+</div>
+</div>
+<div class="flex items-center gap-1.5 mt-space-sm pt-space-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-primary">check_circle</span>
+<span class="font-body-sm text-body-sm"><strong class="text-primary font-semibold">&lt; 2.5%</strong> ngưỡng khuyến cáo FAO-56</span>
+</div>
+</div>
+<!-- RMSE Card -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Căn phương sai số (RMSE)</span>
+<span class="font-headline-lg text-headline-lg text-secondary font-label-numeric mt-1 tracking-tight">0.0195</span>
+</div>
+<div class="w-10 h-10 rounded-lg bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed">
+<span class="material-symbols-outlined text-[20px]">show_chart</span>
+</div>
+</div>
+<div class="flex items-center gap-1.5 mt-space-sm pt-space-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-secondary">trending_down</span>
+<span class="font-body-sm text-body-sm">Độ phân tán cục bộ thấp (-14% vs baseline)</span>
+</div>
+</div>
+<!-- R2 Score Card -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Hệ số xác định (R² Score)</span>
+<span class="font-headline-lg text-headline-lg text-primary-container font-label-numeric mt-1 tracking-tight">0.941</span>
+</div>
+<div class="w-10 h-10 rounded-lg bg-tertiary-fixed flex items-center justify-center text-on-tertiary-fixed">
+<span class="material-symbols-outlined text-[20px]">model_training</span>
+</div>
+</div>
+<div class="flex items-center gap-1.5 mt-space-sm pt-space-xs text-on-surface-variant">
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+<span class="font-body-sm text-body-sm">Tương quan cao cấp độ thủy văn thực địa</span>
+</div>
+</div>
+<!-- Hydrological Precision Rate -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Thời gian hội tụ phản ứng</span>
+<span class="font-headline-lg text-headline-lg text-on-surface font-label-numeric mt-1 tracking-tight">1.5h</span>
+</div>
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">speed</span>
+</div>
+</div>
+<div class="flex items-center gap-1.5 mt-space-sm pt-space-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-primary">sync</span>
+<span class="font-body-sm text-body-sm">Bắt trọn quán tính ngấm mao dẫn tầng rễ</span>
+</div>
+</div>
+</div>
+<!-- Main Section: Big Hydro Chart & Science Annotation -->
+<div class="grid grid-cols-1 xl:grid-cols-4 gap-space-lg">
+<!-- Observed vs Predicted Main Interactive Chart Panel (3 Cols) -->
+<div class="xl:col-span-3 bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm pb-space-xs">
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<h2 class="font-headline-sm text-headline-sm text-primary">Biểu Đồ Đối Soát Độ Ẩm Đất Tầng Rễ (Root-zone VWC)</h2>
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-semibold">Sensor Depth: -20cm</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Quan trắc thời gian thực từ cảm biến điện dung LoRaWAN đối chiếu chuỗi dự báo LSTM/Transformer T+1 &amp; T+2</p>
+</div>
+<!-- Visual Legend -->
+<div class="flex flex-wrap items-center gap-space-md bg-surface-container-low px-space-md py-1.5 rounded-lg">
+<div class="flex items-center gap-2">
+<span class="w-3.5 h-1 bg-primary rounded-full"></span>
+<span class="font-label-sm text-label-sm font-semibold text-on-surface">Thực tế đo (Ground Truth)</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-3.5 h-1 border-t-2 border-dashed border-secondary"></span>
+<span class="font-label-sm text-label-sm font-semibold text-secondary">Mô hình AI (T+1/T+2)</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 bg-secondary-fixed/50 rounded-sm"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Dải dư số (Residual ±2%)</span>
+</div>
+</div>
+</div>
+<!-- SVG Hydrological Comparison Chart Canvas -->
+<div class="relative w-full h-80 sm:h-96 rounded-lg bg-surface-bright p-space-sm overflow-hidden select-none">
+<!-- Background Grid & Field Saturation Bands -->
+<svg class="w-full h-full" fill="none" preserveaspectratio="none" viewbox="0 0 960 360">
+<!-- Soil Moisture Threshold Bands -->
+<!-- Saturated Band (>80%) -->
+<rect fill="#d3e4fe" fill-opacity="0.3" height="60" width="960" x="0" y="20"></rect>
+<!-- AWD Optimal Band (50% - 80%) -->
+<rect fill="#c1ecd4" fill-opacity="0.25" height="150" width="960" x="0" y="80"></rect>
+<!-- Stress / Dry Band (<50%) -->
+<rect fill="#ffdad6" fill-opacity="0.25" height="90" width="960" x="0" y="230"></rect>
+<!-- Horizontal Grid lines -->
+<line opacity="0.4" stroke="#c1c8c2" stroke-dasharray="3 3" x1="0" x2="960" y1="20" y2="20"></line>
+<text fill="#717973" font-family="JetBrains Mono" font-size="10" x="8" y="16">85% Bão hòa nước ngập</text>
+<line opacity="0.4" stroke="#c1c8c2" stroke-dasharray="3 3" x1="0" x2="960" y1="80" y2="80"></line>
+<text fill="#717973" font-family="JetBrains Mono" font-size="10" x="8" y="76">75% Ngưỡng tối ưu AWD</text>
+<line opacity="0.4" stroke="#c1c8c2" stroke-dasharray="3 3" x1="0" x2="960" y1="155" y2="155"></line>
+<text fill="#717973" font-family="JetBrains Mono" font-size="10" x="8" y="151">60% Trung bình ổn định</text>
+<line opacity="0.6" stroke="#ba1a1a" stroke-dasharray="4 4" x1="0" x2="960" y1="230" y2="230"></line>
+<text fill="#ba1a1a" font-family="JetBrains Mono" font-size="10" font-weight="600" x="8" y="226">45% Ngưỡng hạn rễ kích hoạt tưới</text>
+<!-- Vertical Time Delimiters (Days) -->
+<line stroke="#e5eeff" stroke-width="1.5" x1="137" x2="137" y1="20" y2="320"></line>
+<line stroke="#e5eeff" stroke-width="1.5" x1="274" x2="274" y1="20" y2="320"></line>
+<line stroke="#e5eeff" stroke-width="1.5" x1="411" x2="411" y1="20" y2="320"></line>
+<line stroke="#e5eeff" stroke-width="1.5" x1="548" x2="548" y1="20" y2="320"></line>
+<line stroke="#e5eeff" stroke-width="1.5" x1="685" x2="685" y1="20" y2="320"></line>
+<line stroke="#e5eeff" stroke-width="1.5" x1="822" x2="822" y1="20" y2="320"></line>
+<!-- Event 1 Vertical Marker (AWD Irrigation) -->
+<g>
+<line stroke="#006398" stroke-dasharray="2 2" stroke-width="1.5" x1="285" x2="285" y1="30" y2="320"></line>
+<rect fill="#006398" height="22" rx="4" width="100" x="235" y="32"></rect>
+<text fill="#ffffff" font-family="Plus Jakarta Sans" font-size="10" font-weight="600" x="242" y="47">Tưới AWD Trạm 3</text>
+</g>
+<!-- Event 2 Vertical Marker (Rainfall 22mm) -->
+<g>
+<line stroke="#012d1d" stroke-dasharray="2 2" stroke-width="1.5" x1="720" x2="720" y1="30" y2="320"></line>
+<rect fill="#1b4332" height="22" rx="4" width="100" x="670" y="32"></rect>
+<text fill="#c1ecd4" font-family="Plus Jakarta Sans" font-size="10" font-weight="600" x="677" y="47">Mưa rào 22mm</text>
+</g>
+<!-- Tight Confidence/Residual Error Band (Forecast vs Observed envelope) -->
+<path d="M 40 210 
+                     C 100 215, 180 230, 240 240 
+                     C 270 245, 280 235, 300 120 
+                     C 320 115, 370 125, 420 145 
+                     C 480 170, 540 195, 600 220 
+                     C 650 240, 680 250, 715 245 
+                     C 725 150, 740 70, 760 75 
+                     C 800 85, 860 100, 920 125
+                     L 920 137
+                     C 860 112, 800 97, 760 87
+                     C 740 82, 725 162, 715 257
+                     C 680 262, 650 252, 600 232
+                     C 540 207, 480 182, 420 157
+                     C 370 137, 320 127, 300 132
+                     C 280 247, 270 257, 240 252
+                     C 180 242, 100 227, 40 222 Z" fill="#5bb8fe" fill-opacity="0.22"></path>
+<!-- Predicted Line (Dashed Blue - T+1/T+2 AI Outlook) -->
+<path d="M 40 215 
+                     C 100 220, 180 235, 240 245 
+                     C 270 250, 285 220, 300 125 
+                     C 320 120, 370 130, 420 150 
+                     C 480 175, 540 200, 600 225 
+                     C 650 245, 685 255, 715 250 
+                     C 725 145, 740 74, 760 80 
+                     C 800 90, 860 105, 920 130" fill="none" stroke="#006398" stroke-dasharray="6 4" stroke-width="2.5"></path>
+<!-- Actual Sensor Line (Solid Dark Forest Green - Ground Truth) -->
+<path d="M 40 216 
+                     C 100 222, 180 237, 240 246 
+                     C 275 251, 282 235, 300 127 
+                     C 320 121, 370 132, 420 152 
+                     C 480 177, 540 202, 600 227 
+                     C 650 247, 680 257, 715 252 
+                     C 728 152, 738 72, 760 78 
+                     C 800 88, 860 106, 920 132" fill="none" stroke="#012d1d" stroke-linecap="round" stroke-width="3"></path>
+<!-- Sensor Telemetry Nodes (Data Points) -->
+<circle cx="240" cy="246" fill="#012d1d" r="4.5"></circle>
+<circle cx="300" cy="127" fill="#012d1d" r="4.5"></circle>
+<circle cx="420" cy="152" fill="#012d1d" r="4.5"></circle>
+<circle cx="600" cy="227" fill="#012d1d" r="4.5"></circle>
+<circle cx="715" cy="252" fill="#012d1d" r="4.5"></circle>
+<circle cx="760" cy="78" fill="#00452e" r="5" stroke="#c1ecd4" stroke-width="2"></circle>
+<circle cx="920" cy="132" fill="#012d1d" r="4.5"></circle>
+<!-- X-Axis Labels (Timeline Dates) -->
+<text fill="#414844" font-family="JetBrains Mono" font-size="11" x="40" y="342">07/03</text>
+<text fill="#414844" font-family="JetBrains Mono" font-size="11" x="180" y="342">08/03</text>
+<text fill="#414844" font-family="JetBrains Mono" font-size="11" x="320" y="342">09/03</text>
+<text fill="#414844" font-family="JetBrains Mono" font-size="11" x="460" y="342">10/03</text>
+<text fill="#414844" font-family="JetBrains Mono" font-size="11" x="600" y="342">11/03</text>
+<text fill="#414844" font-family="JetBrains Mono" font-size="11" font-weight="600" x="735" y="342">12/03</text>
+<text fill="#414844" font-family="JetBrains Mono" font-size="11" x="880" y="342">13/03</text>
+</svg>
+<!-- Floating Inspector Tooltip on 12/03 Spike -->
+<div class="absolute right-32 top-14 hidden md:flex flex-col bg-inverse-surface text-inverse-on-surface p-space-sm rounded-lg shadow-xl border-0 pointer-events-none w-56">
+<div class="flex items-center justify-between pb-1">
+<span class="font-label-sm text-label-sm text-surface-container-highest">12/03 • 14:30 SA</span>
+<span class="font-label-numeric text-[10px] text-primary-fixed bg-primary-container px-1 rounded">Delta 0.8%</span>
+</div>
+<div class="flex flex-col gap-0.5 mt-1 font-label-numeric text-label-sm">
+<div class="flex justify-between">
+<span class="text-surface-dim">Thực đo (Sensor):</span>
+<span class="font-semibold text-primary-fixed">76.2% VWC</span>
+</div>
+<div class="flex justify-between">
+<span class="text-surface-dim">Mô hình dự báo:</span>
+<span class="font-semibold text-secondary-fixed">75.4% VWC</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Analytical Diagnostic Footnote -->
+<div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-space-sm pt-space-xs text-on-surface-variant bg-surface-container-low p-space-md rounded-lg">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[20px] text-primary">analytics</span>
+<span class="font-body-sm text-body-sm">Sai lệch lớn nhất trong 7 ngày: <strong>-2.1%</strong> tại thời điểm bắt đầu mưa cục bộ (12/03 13:00).</span>
+</div>
+<div class="flex items-center gap-space-md">
+<span class="font-label-sm text-label-sm font-label-numeric text-secondary">Hồi quy: Poly Deg-3</span>
+<span class="w-1.5 h-1.5 rounded-full bg-outline-variant"></span>
+<span class="font-label-sm text-label-sm font-label-numeric text-primary">Độ tin cậy: 98.2%</span>
+</div>
+</div>
+</div>
+<!-- Right Column: Agro-Hydrological Resource Savings Card (Tier 3 Impact) -->
+<div class="xl:col-span-1 flex flex-col gap-space-md">
+<!-- Resource Savings Highlight Card -->
+<div class="bg-primary text-on-primary p-space-lg rounded-xl shadow-md flex flex-col justify-between relative overflow-hidden">
+<div class="absolute -right-8 -bottom-8 w-40 h-40 rounded-full bg-primary-container/30 pointer-events-none"></div>
+<div class="flex flex-col gap-space-sm relative z-10">
+<div class="flex items-center gap-2 text-primary-fixed">
+<span class="material-symbols-outlined text-[20px]">eco</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider font-semibold">Tối Ưu Tài Nguyên Vụ Lúa</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-white mt-1">Đánh giá Hiệu Quả Tưới Thông Minh</h3>
+<p class="font-body-sm text-body-sm text-primary-fixed-dim">So sánh trực tiếp với phương thức tưới tràn ngập nước liên tục truyền thống tại Huyện Tri Tôn.</p>
+</div>
+<div class="my-space-lg flex flex-col gap-space-md relative z-10">
+<!-- Freshwater Saved Metric -->
+<div class="bg-primary-container/60 p-space-md rounded-lg backdrop-blur-sm">
+<div class="flex items-center justify-between">
+<span class="font-body-sm text-body-sm text-primary-fixed">Nước ngọt tiết kiệm</span>
+<span class="font-headline-md text-headline-md font-label-numeric text-primary-fixed font-bold">-28%</span>
+</div>
+<div class="w-full bg-primary h-2 rounded-full mt-2 overflow-hidden">
+<div class="bg-secondary-container h-full w-[72%]"></div>
+</div>
+<span class="font-label-sm text-label-sm text-on-primary-container mt-1 inline-block">Giảm 2,450 m³/ha trong chu kỳ 90 ngày</span>
+</div>
+<!-- Energy & Electricity Saved Metric -->
+<div class="bg-primary-container/60 p-space-md rounded-lg backdrop-blur-sm">
+<div class="flex items-center justify-between">
+<span class="font-body-sm text-body-sm text-primary-fixed">Chi phí điện bơm</span>
+<span class="font-headline-md text-headline-md font-label-numeric text-primary-fixed font-bold">-18%</span>
+</div>
+<div class="w-full bg-primary h-2 rounded-full mt-2 overflow-hidden">
+<div class="bg-tertiary-fixed h-full w-[82%]"></div>
+</div>
+<span class="font-label-sm text-label-sm text-on-primary-container mt-1 inline-block">Tránh 12 ca bơm thừa khi trời sắp mưa</span>
+</div>
+</div>
+<div class="pt-space-sm border-0 border-t border-primary-container relative z-10">
+<div class="flex items-center gap-2 text-primary-fixed text-label-sm">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+<span>Kiểm định số liệu bởi Viện Lúa ĐBSCL</span>
+</div>
+</div>
+</div>
+<!-- Model Diagnostics Card -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm font-semibold uppercase text-on-surface-variant">Kiến Trúc Mô Hình Học Sâu</span>
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+</div>
+<div class="flex flex-col gap-2 font-body-sm text-body-sm text-on-surface">
+<div class="flex justify-between py-1 bg-surface-container-low px-2 rounded">
+<span class="text-on-surface-variant">Core Engine:</span>
+<span class="font-label-numeric font-semibold">Dual-Stage LSTM + FAO</span>
+</div>
+<div class="flex justify-between py-1 bg-surface-container-low px-2 rounded">
+<span class="text-on-surface-variant">Tần suất Re-train:</span>
+<span class="font-label-numeric font-semibold">00:00 Hàng đêm</span>
+</div>
+<div class="flex justify-between py-1 bg-surface-container-low px-2 rounded">
+<span class="text-on-surface-variant">Độ trễ truyền nhận:</span>
+<span class="font-label-numeric font-semibold text-primary">380 ms (Kafka)</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Tier 2: Events Timeline & Soil Physics Log (Irrigation & Rainfall Events) -->
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-space-lg">
+<!-- Event Log: Timeline Table (2 Cols) -->
+<div class="xl:col-span-2 bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex flex-col">
+<h3 class="font-headline-sm text-headline-sm text-primary">Nhật Ký Sự Kiện Thủy Văn &amp; Phản Ứng Đất</h3>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Đối chiếu tức thời giữa tác nhân thủy văn và độ nhạy mô hình AI</span>
+</div>
+<span class="px-space-md py-1 bg-surface-container-high text-primary rounded-lg font-label-sm text-label-sm font-semibold">
+            Đã ghi nhận: 2 sự kiện chính
+          </span>
+</div>
+<div class="flex flex-col gap-space-md mt-space-xs">
+<!-- Event 1: Rain Event -->
+<div class="flex flex-col sm:flex-row items-start sm:items-center gap-space-md p-space-md rounded-xl bg-surface-bright shadow-sm hover:shadow-md transition-shadow">
+<div class="w-12 h-12 rounded-xl bg-secondary-container/20 flex items-center justify-center text-secondary shrink-0">
+<span class="material-symbols-outlined text-[28px]">rainy</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-headline-sm text-[16px] text-on-surface font-semibold">Mưa Rào Tự Nhiên (22 mm)</span>
+<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-secondary text-white">Khí tượng</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                Độ ẩm đất tầng 20cm bật tăng mạnh từ <strong class="text-on-surface font-label-numeric">44%</strong> lên <strong class="text-on-surface font-label-numeric">76%</strong>. Hệ thống AI tự động phát hiện đỉnh ngấm mao dẫn sau <strong>1.5h</strong> và điều chỉnh giảm thời lượng tưới dự kiến của ngày T+1 xuống 0 phút.
+              </p>
+</div>
+<div class="flex sm:flex-col items-end justify-between sm:justify-center gap-1 shrink-0 w-full sm:w-auto pt-2 sm:pt-0">
+<span class="font-label-numeric text-label-sm text-on-surface font-semibold">12/03/2025</span>
+<span class="font-label-sm text-label-sm text-secondary font-medium">Bắt kịp trong 1.5h</span>
+</div>
+</div>
+<!-- Event 2: Controlled AWD Irrigation -->
+<div class="flex flex-col sm:flex-row items-start sm:items-center gap-space-md p-space-md rounded-xl bg-surface-bright shadow-sm hover:shadow-md transition-shadow">
+<div class="w-12 h-12 rounded-xl bg-primary-fixed flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[28px]">water_drop</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-headline-sm text-[16px] text-on-surface font-semibold">Kích Hoạt Tưới AWD Tự Động (Trạm Bơm 3)</span>
+<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-primary text-white">Tưới định lượng</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                Bơm bổ sung 15mm khi độ ẩm chạm đáy ngưỡng 46%. Đất đạt ngưỡng ẩm tối ưu <strong class="text-on-surface font-label-numeric">68%</strong> lúc 10:45. Sai số giữa lượng nước tính toán bởi mô hình và thể tích thực tế chênh lệch &lt; 2.1%.
+              </p>
+</div>
+<div class="flex sm:flex-col items-end justify-between sm:justify-center gap-1 shrink-0 w-full sm:w-auto pt-2 sm:pt-0">
+<span class="font-label-numeric text-label-sm text-on-surface font-semibold">08/03/2025</span>
+<span class="font-label-sm text-label-sm text-primary font-medium">Độ ẩm đạt 68%</span>
+</div>
+</div>
+<!-- Event 3: Natural Drying Cycle (AWD Phase) -->
+<div class="flex flex-col sm:flex-row items-start sm:items-center gap-space-md p-space-md rounded-xl bg-surface-bright shadow-sm">
+<div class="w-12 h-12 rounded-xl bg-surface-container-high flex items-center justify-center text-outline shrink-0">
+<span class="material-symbols-outlined text-[28px]">wb_sunny</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-headline-sm text-[16px] text-on-surface font-semibold">Giai Đoạn Phơi Đất Nứt Chân Chim (AWD Drying)</span>
+<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-surface-container-highest text-on-surface-variant">Chu kỳ đất</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                Tốc độ suy giảm độ ẩm đất thực đo đạt 3.8%/ngày so với dự báo 3.9%/ngày. Mô hình kiểm soát chính xác tốc độ thoát hơi nước bốc tán (ET0).
+              </p>
+</div>
+<div class="flex sm:flex-col items-end justify-between sm:justify-center gap-1 shrink-0 w-full sm:w-auto pt-2 sm:pt-0">
+<span class="font-label-numeric text-label-sm text-on-surface font-semibold">09 - 11/03</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Chuẩn FAO-56</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Field Sector Ground-Truth Inspector (1 Col) -->
+<div class="xl:col-span-1 bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<h3 class="font-headline-sm text-headline-sm text-primary">Ảnh Thực Địa &amp; Bản Đồ Cảm Biến</h3>
+<span class="material-symbols-outlined text-secondary">satellite_alt</span>
+</div>
+<div class="w-full h-44 rounded-lg bg-cover bg-center overflow-hidden shadow-inner relative" data-alt="High-resolution aerial agricultural drone view of lush green rice paddy fields in An Giang Mekong Delta Vietnam divided into precision square test plots with irrigation canals and LoRaWAN sensor solar nodes visible in warm daylight" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAXFHk5uPNV44PH_Tc93sY42b1UntP5qYGAQg4hvnSZL2mLTJavfEyjnA2Y93fNFL_JOWZ-Fi1vnTGq2vRG0INfp6pljtLD85msD6Lpw4WEYY9mHE7en2_eQjFOI00p4FzoFJP5PMBfyDpLuOnuYG1EXOAqDGUViB_8J8cc5WWPkJYb6JU-8B_jIxRJNVw5uWQHJqJnMrOaCaS3IHHX2tzEQdQUsl9YNZ4OHba1h_tEl7XqpnnnNKcz')">
+<div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+<div class="absolute bottom-2 left-2 right-2 flex justify-between items-end text-white">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-primary-fixed uppercase font-semibold">Thực địa Ô AG-023</span>
+<span class="font-body-sm text-body-sm">Cánh đồng Tri Tôn (12.4 ha)</span>
+</div>
+<span class="px-2 py-0.5 bg-primary/80 rounded font-label-numeric text-[11px]">NDVI: 0.78</span>
+</div>
+</div>
+<div class="flex flex-col gap-2 pt-space-xs">
+<span class="font-label-sm text-label-sm font-semibold uppercase text-on-surface-variant">Thông tin cấu hình phần cứng:</span>
+<div class="p-space-sm rounded-lg bg-surface-container-low flex flex-col gap-1">
+<div class="flex justify-between text-body-sm">
+<span class="text-on-surface-variant">Đầu dò điện dung:</span>
+<span class="font-semibold text-on-surface">FDR 3 tầng (10-20-40cm)</span>
+</div>
+<div class="flex justify-between text-body-sm">
+<span class="text-on-surface-variant">Gateway kết nối:</span>
+<span class="font-semibold text-on-surface">SX1302 LoRaWAN Base</span>
+</div>
+<div class="flex justify-between text-body-sm">
+<span class="text-on-surface-variant">Lưu lượng kế kênh:</span>
+<span class="font-semibold text-primary">Ultrasound Doppler 4G</span>
+</div>
+</div>
+</div>
+<div class="p-space-md rounded-lg bg-surface-container flex items-center justify-between mt-auto">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Tình trạng kiểm chuẩn</span>
+<span class="font-label-sm text-label-sm font-semibold text-primary">Đã hiệu chuẩn ngày 01/03/2025</span>
+</div>
+<span class="material-symbols-outlined text-primary text-[24px]">verified</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+  // Simple micro-interaction for active toggle states
+  document.addEventListener('DOMContentLoaded', function () {
+    const periodButtons = ['filter-7d', 'filter-30d', 'filter-90d'];
+    periodButtons.forEach(id => {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      btn.addEventListener('click', () => {
+        periodButtons.forEach(bId => {
+          const b = document.getElementById(bId);
+          b.className = 'px-space-md py-1 text-on-surface-variant hover:text-on-surface rounded-md font-label-sm text-label-sm transition-all';
+        });
+        btn.className = 'px-space-md py-1 bg-surface-container-lowest text-primary shadow-sm rounded-md font-label-sm text-label-sm font-semibold transition-all';
+      });
+    });
+
+    const cellButtons = ['btn-cell-ag023', 'btn-cell-ag024', 'btn-cell-all'];
+    cellButtons.forEach(id => {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      btn.addEventListener('click', () => {
+        cellButtons.forEach(bId => {
+          const b = document.getElementById(bId);
+          b.className = 'px-space-md py-1 text-on-surface-variant hover:text-on-surface rounded-md font-label-sm text-label-sm transition-all';
+        });
+        btn.className = 'px-space-md py-1 text-on-primary bg-primary rounded-md font-label-sm text-label-sm font-semibold transition-all';
+      });
+    });
+  });
+</script></main></div></body></html>

@@ -1,0 +1,27 @@
+version: '1.0'
+slos:
+  L1_ingestion_transit:
+    description: Time from sensor event generation to Spark streaming ingestion
+    target: < 500 ms
+  L2_microbatch_processing:
+    description: Spark window aggregation micro-batch execution time
+    target: < 800 ms
+  L3_inference_execution:
+    description: Inference feature builder + prediction router for 42 cells
+    target: < 700 ms
+  D3a_streaming_event_latency:
+    description: Raw event generation to validated Spark aggregation state update
+    p50: < 5.0 s
+    p95: < 12.0 s
+  D3b_per_cell_forecast_latency:
+    description: Per-cell latency from daily window finalization to Kafka prediction
+      publish
+    p50: < 1.0 s
+    p95: < 2.0 s
+    max_42_cells: < 5.0 s
+  D5_prototype_rto_target:
+    description: Recovery Time Objective after Worker/JVM restart to resume inference
+    target: <= 60 s
+workload_targets:
+  nominal_throughput: 0.14 - 0.70 events/s (42 cells x 1-5 min sampling)
+  stress_capacity_target: '>= 500 events/s sustained for 10 minutes with bounded lag'

@@ -1,0 +1,42 @@
+profile_version: '1.0'
+crop: rice
+variety: OM5451
+soil_type: alluvial
+region: An Giang & Dong Thap
+calibrated: false
+source: Assumed baseline parameters based on FAO-56 and Mekong Delta Rice Extension
+  standards
+root_depth:
+  value: 0.3
+  unit: m
+  description: Effective rooting depth of lowland wet rice
+theta_thresholds:
+  pwp:
+    value: 0.18
+    unit: m3/m3
+    description: Permanent Wilting Point
+  mad:
+    value: 0.28
+    unit: m3/m3
+    description: Management Allowed Depletion threshold
+  fc:
+    value: 0.38
+    unit: m3/m3
+    description: Field Capacity
+  saturation:
+    value: 0.52
+    unit: m3/m3
+    description: Saturation moisture capacity
+irrigation_rules:
+  efficiency:
+    value: 0.75
+    unit: fraction
+    description: Surface field irrigation efficiency
+  max_application_mm:
+    value: 45.0
+    unit: mm
+    description: Maximum application depth per irrigation
+  awd_cycle_max_dry_days:
+    value: 5
+    unit: days
+    description: Safe threshold for Alternate Wetting and Drying cycle
