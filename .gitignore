@@ -37,3 +37,15 @@ java-dl4j/target/
 firmware/.pio/
 crawl.log
 *:Zone.Identifier
+
+# === V4.0 Lean Edition Ignores ===
+v4/.env
+v4/opt/jars/*.jar
+!v4/opt/jars/.gitkeep
+v4/data/
+v4/volumes/
+v4/**/*.nc
+v4/**/*.parquet
+v4/**/*.joblib
+v4/**/__pycache__/
+v4/**/.pytest_cache/
