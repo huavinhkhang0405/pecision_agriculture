@@ -1,5 +1,6 @@
 ## Mô tả thay đổi
 - Sprint / Vai trò: (VD: Sprint 1 - TV2)
+- Issue liên quan: (VD: Closes #12)
 - Tóm tắt việc đã làm:
 
 ## Checklist bắt buộc trước khi TV1 merge

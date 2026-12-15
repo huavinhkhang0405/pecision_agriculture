@@ -20,7 +20,7 @@ Hệ thống Nông nghiệp Chính xác & Ra quyết định Tưới tiêu Thôn
 
 | Nhánh / Tag | Vai trò | Quy tắc |
 | --- | --- | --- |
-| `main` | Mốc gốc import ban đầu của V1–V3 | Không phát triển V4.0 trực tiếp trên đây |
+| `main` | Nhánh mặc định (mốc V1–V3 + `README.md` trang chủ repo) | Chỉ hiển thị tài liệu tổng quan; không phát triển code V4.0 trực tiếp trên đây |
 | `v3.0-legacy` (Tag) & `legacy/v3-angiang` | Lưu trữ bất biến V1–V3 | **Chỉ đọc hoàn toàn** (Lock branch, Block force push, Restrict deletions) |
 | `feat/v4-lean-lakehouse` | Nhánh tích hợp chính của **V4.0 Lean Edition** | **Chỉ nhận qua Pull Request** (tối thiểu 1 approval + Code Owner review, không push trực tiếp) |
 | `feat/s<sprint>-tv<N>-<scope>` | Nhánh làm việc cá nhân theo từng Sprint | Tách từ `feat/v4-lean-lakehouse`, rebase trước khi mở PR ngược về `feat/v4-lean-lakehouse` |
@@ -82,10 +82,14 @@ pip install --upgrade pip pytest pyyaml jsonschema pandas==2.2.3 pyarrow==16.1.0
 
 ## 5. Quy định & Kỷ luật Làm việc Bắt buộc
 
-1. **Khóa phạm vi (`CODEOWNERS` Scope)**:
+1. **100% Công việc & Sprint thực hiện qua GitHub**:
+   - Mọi tác vụ, lỗi phát sinh, quyết định kỹ thuật và nghiệm thu theo từng Sprint đều phải được theo dõi công khai qua **GitHub Issues / Projects / Milestones** và **Pull Requests** (tuyệt đối không gửi code qua chat hoặc file nén).
+   - Mỗi nhánh cá nhân / PR phải gắn với Issue tương ứng và liên kết trong mô tả PR bằng từ khóa `Closes #<số_issue>` (hoặc `Refs #<số_issue>`).
+   - Toàn bộ trao đổi review code, yêu cầu chỉnh sửa và xác nhận hoàn thành Sprint được ghi nhận trực tiếp trên GitHub PR/Issue.
+2. **Khóa phạm vi (`CODEOWNERS` Scope)**:
    - **TUYỆT ĐỐI KHÔNG** sửa bất kỳ file nào ngoài thư mục/tệp thuộc `v4/` được gán trong [`.github/CODEOWNERS`](./.github/CODEOWNERS).
    - Không chạm mã nguồn, cấu hình hay test V1–V3 bên ngoài `v4/`.
-2. **Quy trình Rebase & Pull Request**:
+3. **Quy trình Rebase & Pull Request**:
    - Không push trực tiếp lên `feat/v4-lean-lakehouse` hay `legacy/v3-angiang`.
    - Trước khi mở PR vào **sáng Thứ 5** hằng tuần, bắt buộc đồng bộ và chạy kiểm thử cục bộ:
      ```bash
@@ -94,7 +98,7 @@ pip install --upgrade pip pytest pyyaml jsonschema pandas==2.2.3 pyarrow==16.1.0
      pytest
      ```
    - Mọi PR phải điền đầy đủ checklist theo [`.github/pull_request_template.md`](./.github/pull_request_template.md), đính kèm log `pytest` pass 100%, và chờ TV1 + Code Owner phê duyệt.
-3. **Chống 3 sự cố kinh điển (Git Hygiene)**:
+4. **Chống 3 sự cố kinh điển (Git Hygiene)**:
    - **Không đẩy file nặng hoặc bí mật**: `.gitignore` đã chặn `.jar`, `.nc`, `.parquet`, `.joblib`, `.env`, `.venv_v4/`, `v4/data/`, `v4/volumes/`. Không dùng `git add -f` để vượt rào.
    - **Giữ chuẩn xuống dòng `LF`**: [`.gitattributes`](./.gitattributes) đã ép `eol=lf` cho `.sh`, `.py`, `.sql`, `.yml`, `.yaml`, `.json`, `.xml`, `Dockerfile*`. Không tắt rule này trên Windows để tránh lỗi `/bin/bash^M: bad interpreter` trong container Linux.
    - **Tránh xung đột merge**: Không tạo thêm thư mục tùy tiện bên ngoài cấu trúc `v4/` đã chốt.
