@@ -25,5 +25,16 @@ v4/
 ├── tests/
 │   ├── fixtures/                     # 3 tệp hợp đồng mẫu (TV2, TV4, TV5 push đầu Sprint 1)
 │   └── poc/                          # Bộ test kiểm chứng PoC & E2E (TV5)
-└── docs/                             # Tài liệu vận hành & báo cáo kiểm thử V4.0 (TV5)
+└── docs/
+    ├── sprint1/                      # Kế hoạch Sprint 1 & Phiếu I-O-V cho TV1–TV5
+    └── tuning_changelog.md           # Nhật ký benchmark & tinh chỉnh cụm (TV5)
 ```
+
+## Xem Task & Phiếu Giao việc Sprint 1
+
+- **Kế hoạch tổng thể & sơ đồ phụ thuộc:** [`docs/sprint1/00_sprint1_master_plan.md`](./docs/sprint1/00_sprint1_master_plan.md)
+- **TV1** (`feat/s1-tv1-host-infra`): [`docs/sprint1/01_tv1_host_infra.md`](./docs/sprint1/01_tv1_host_infra.md)
+- **TV2** (`feat/s1-tv2-contract-sim`): [`docs/sprint1/02_tv2_contract_sim.md`](./docs/sprint1/02_tv2_contract_sim.md)
+- **TV3** (`feat/s1-tv3-streaming-state`): [`docs/sprint1/03_tv3_streaming_state.md`](./docs/sprint1/03_tv3_streaming_state.md)
+- **TV4** (`feat/s1-tv4-ml-era5`): [`docs/sprint1/04_tv4_ml_era5.md`](./docs/sprint1/04_tv4_ml_era5.md)
+- **TV5** (`feat/s1-tv5-pg-grafana-qa`): [`docs/sprint1/05_tv5_pg_grafana_qa.md`](./docs/sprint1/05_tv5_pg_grafana_qa.md)
