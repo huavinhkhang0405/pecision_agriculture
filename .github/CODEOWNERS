@@ -1,0 +1,34 @@
+# TODO: Thay @tv2, @tv3, @tv4, @tv5 bằng username GitHub thật của các thành viên sau khi accept Collaborator.
+
+# Chủ sở hữu mặc định & Hạ tầng Host (TV1)
+/v4/docker-compose.yml            @huavinhkhang0405
+/v4/Dockerfile.spark              @huavinhkhang0405
+/v4/requirements-streaming.txt    @huavinhkhang0405
+/v4/configs/fairscheduler.xml     @huavinhkhang0405
+/v4/src/streaming/app.py          @huavinhkhang0405
+/v4/scripts/                      @huavinhkhang0405
+
+# Data Contract & Simulator (TV2)
+/v4/configs/schemas/              @tv2
+/v4/configs/v4_contract.yaml      @tv2
+/v4/configs/stations_500.yaml     @tv2
+/v4/src/simulator/                @tv2
+/v4/src/streaming/contract_validator.py @tv2
+
+# Core Streaming & State Machine (TV3)
+/v4/configs/agronomic_bentre_travinh.yaml @tv3
+/v4/src/streaming/q1_fast_path.py @tv3
+/v4/src/streaming/q2_bronze_dlq.py @tv3
+/v4/src/streaming/q3_silver.py    @tv3
+/v4/src/streaming/maint_worker.py @tv3
+
+# Batch ML & ERA5-Land (TV4)
+/v4/Dockerfile.ml                 @tv4
+/v4/requirements-ml.txt           @tv4
+/v4/src/ml_batch/                 @tv4
+
+# PostgreSQL 16, Grafana & QA/PoC (TV5)
+/v4/sql/                          @tv5
+/v4/grafana/                      @tv5
+/v4/tests/poc/                    @tv5
+/v4/docs/                         @tv5
