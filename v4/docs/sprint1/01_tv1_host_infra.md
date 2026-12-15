@@ -1,104 +1,107 @@
-# Phiếu Nhiệm vụ & Cổng Nghiệm thu Sprint 1 — TV1 (Host, Hạ tầng Docker & Tích hợp)
+# Phiếu Nhiệm vụ & Cổng Nghiệm thu I-O-V — TV1 (Host Infra, CI, PostgreSQL & Spark App)
 
-- **Người phụ trách:** TV1 (`@huavinhkhang0405`) — Tech Lead / Host Admin
-- **Nhánh làm việc:**
-  - Mốc **T+0h–T+2h (Bootstrap):** Dựng CI + Branch Protection + cập nhật `.github/CODEOWNERS` lên `feat/v4-lean-lakehouse`.
-  - Mốc **T+2h–T5:** Phát triển hạ tầng trên nhánh `feat/s1-tv1-host-infra` → mở PR về `feat/v4-lean-lakehouse`.
+- **Vai trò**: Core Dev 1 / Tech Lead (`@huavinhkhang0405`)
+- **Mục tiêu Sprint 1**: Dựng CI 2 giờ đầu (**Gate 1A**), chốt schema PostgreSQL động, dựng cụm Docker Lean Edition trên máy Host (`WSL2 6.3 GiB RAM`, `1.0 GiB Swap`, `30 GB` trống ổ `C:`, `Docker 28.3.3`), review PR của TV2/TV3 (**Gate 1B**) và chạy thông **PoC P1** (**Gate 1C**).
 
 ---
 
-## 1. Phạm vi & Sở hữu Tệp (`CODEOWNERS`)
+## 1. Phạm vi & Nhánh Git
 
-- **ĐƯỢC PHÉP tạo / chỉnh sửa:**
-  - `.github/workflows/v4-ci.yml`, `.github/CODEOWNERS` *(riêng TV1)*
-  - `v4/.env.example`
+- **Nhánh làm việc**: Tích hợp trực tiếp trên `feat/v4-lean-lakehouse` (hoặc mở nhánh ngắn `feat/s1-tv1-host-infra` merge vào `feat/v4-lean-lakehouse`).
+- **Thư mục / Tệp ĐƯỢC PHÉP sửa**:
+  - `.github/workflows/v4-ci.yml`, `.github/CODEOWNERS`
   - `v4/docker-compose.yml`, `v4/Dockerfile.spark`, `v4/requirements-streaming.txt`
   - `v4/configs/fairscheduler.xml`
+  - `v4/sql/01_init_schema.sql`
+  - `v4/scripts/download_jars.sh` (và các script hỗ trợ hạ tầng trong `v4/scripts/`)
   - `v4/src/streaming/app.py`
-  - `v4/scripts/download_jars.sh`, `v4/scripts/preflight_check.sh`, `v4/scripts/reset_poc_volumes.sh`
-- **CẤM chỉnh sửa:**
-  - Mọi tệp V1–V3 ngoài `v4/` (`src/`, `configs/`, `java-dl4j/`, `stitch_smart_irrigation_decision_platform/`, `tests/`).
-  - Các tệp thuộc sở hữu TV2–TV5 (`v4/configs/schemas/`, `v4/src/simulator/`, `v4/src/streaming/q1..q3/maint/state_machine_core.py`, `v4/src/ml_batch/`, `v4/sql/`, `v4/grafana/`, `v4/tests/poc/`).
-  - Tuyệt đối không commit file `.jar` thật trong `v4/opt/jars/` (chỉ giữ `.gitkeep`) và không commit `v4/.env`.
+  - `v4/tests/poc/test_p1_ram_oom_maint.py`
+- **Tệp CẤM sửa**:
+  - Toàn bộ mã nguồn & dữ liệu V1–V3 (`src/`, `configs/`, `java-dl4j/`, `stitch_smart_irrigation_decision_platform/`, `tests/`, `data/`).
+  - Các tệp thuộc sở hữu của TV2 (`telemetry.v4.json`, `contract_validator.py`, `state_machine_core.py`, `q1..q3`, `maint_worker.py`) và TV3 (`stations_500.yaml`, `kafka_telemetry_sim.py`, `v4/src/ml_batch/*`).
 
 ---
 
-## 2. INPUT Bắt buộc
+## 2. INPUT Bắt buộc (Đầu vào & Kế thừa từ V1–V3)
 
-1. **Tài liệu Sprint 0 & Kiến trúc:**
-   - `docs/v4_audit/01_hardware_env_audit.md` (ngưỡng Host: Windows 11, WSL2 `6.3 GiB` RAM, `1.0 GiB` Swap, `>= 30 GB` trống ổ `C:`, Docker `28.3.3`, cổng `5432` bị `postgresql-x64-17` chiếm).
-   - `docs/v4_audit/03_v4_feasibility_risks.md` (6 JAR offline, `SPARK_DAEMON_MEMORY=128m`, `RocksDBStateStoreProvider`, `KAFKA_LOG_SEGMENT_BYTES=33554432`, `json-file` anchor, `fairscheduler.xml`).
-   - `docs/v4_audit/04_upgrade_execution_plan.md` (cây thư mục `v4/` & tiêu chí PoC P1).
-   - `.gitignore`, `.gitattributes`, `.github/CODEOWNERS`, `.github/pull_request_template.md`.
-2. **Hợp đồng Gate 1A từ thành viên (mốc T+2h):**
-   - Từ **TV2:** `telemetry.v4.json`, `v4/tests/fixtures/sample_telemetry.jsonl` (để chạy smoke test Simulator → Kafka).
-   - Từ **TV5:** `v4/sql/01_init_schema.sql` (mount vào `/docker-entrypoint-initdb.d/` của `postgres` trong `docker-compose.yml`).
-3. **Môi trường Host TV1:** Đã hoàn tất Pre-flight (`C:` trống `>= 35–50 GB`, `.wslconfig` `memory=6656MB`, `processors=4`, `swap=1GB`, `sparseVhd=true`, Docker WSL2 Integration bật).
+### 2.1. Bảng Kế thừa & Nâng cấp từ V1–V3
 
----
+| Tệp nguồn V1–V3 | Đích trong `v4/` / `.github/` | Điểm cần chỉnh sửa cụ thể |
+| --- | --- | --- |
+| `docker-compose.lite.yml` | `v4/docker-compose.yml` | Nâng cấp từ 1 container Kafka (`1024M`) sang cụm Lean Edition đầy đủ: Kafka KRaft `3.7.x`, Spark Master, Spark Driver, 2 Spark Workers, PostgreSQL `16-alpine` (`5433:5432`), Grafana `11.x` (`3000:3000`); áp dụng logging `json-file` (`10m × 2`) cho 100% service. |
+| `requirements.txt` | `v4/requirements-streaming.txt` | Bỏ các gói EDA/NetCDF/PyTorch cũ; ghim đúng 9 gói chạy streaming trên **Python 3.11**: `pyspark==3.5.3`, `delta-spark==3.2.1`, `pandas==2.2.3`, `pyarrow==16.1.0`, `numpy==1.26.4`, `psycopg2-binary==2.9.9`, `pyyaml==6.0.2`, `jsonschema==4.23.0`, `confluent-kafka==2.5.3`. |
+| `.github/CODEOWNERS` | `.github/CODEOWNERS` | Cập nhật rút gọn về đúng **3 Core Devs** (`TV1` `@huavinhkhang0405`, `TV2`, `TV3`) để không nghẽn duyệt PR ở Sprint 1. |
 
-## 3. OUTPUT Bắt buộc
-
-### Giai đoạn A — Mốc T+0h–T+2h (Mở khóa toàn nhóm)
-1. **`.github/workflows/v4-ci.yml`** (chạy `< 2 phút` trên `ubuntu-latest`, trigger `pull_request` vào `feat/v4-lean-lakehouse`):
-   - **Job 1 (`boundary-and-hygiene`):** Chặn PR nếu đổi file ngoài `v4/` (ngoại lệ `.github/` chỉ cho phép `@huavinhkhang0405`); chặn mọi file `.jar`, `.nc`, `.parquet`, `.joblib`, `.env`.
-   - **Job 2 (`python-lint-and-config` — Python `3.11`):** Chạy `ruff check --select E9,F63,F7,F82 v4/src v4/tests` (KHÔNG ép formatter `black`/`flake8` full); kiểm tra cú pháp toàn bộ JSON/YAML trong `v4/configs/` và `v4/tests/fixtures/` (`json.load` / `yaml.safe_load`).
-   - **Job 3 (`unit-tests` — Python `3.11`):** Cài dependencies nhẹ (`pytest pyyaml jsonschema pandas==2.2.3 pyarrow==16.1.0 numpy==1.26.4`) và chạy `pytest v4/tests/unit` (KHÔNG chạy `v4/tests/poc` trên CI).
-   - **Job 4 (`sql-and-compose`):** Bật service `postgres:16-alpine` chạy `v4/sql/01_init_schema.sql` (nếu file tồn tại), xác minh có phân vùng `D-2..D+7` + `DEFAULT` và view `valve_command` chuyển `> 60s -> OFF`; chạy `docker compose -f v4/docker-compose.yml config -q` (nếu file tồn tại).
-   - **CẤM tuyệt đối trên CI:** Không `docker build` `Dockerfile.spark`, không tải 6 JAR, không chạy Spark/Kafka hay PoC P1–P7.
-2. **GitHub Branch Protection trên `feat/v4-lean-lakehouse`:** Bật `Require a pull request before merging` + `Require status checks to pass before merging` (trỏ tới các job của `v4-ci.yml`) + `Require review from Code Owners`.
-3. **`.github/CODEOWNERS`:** Thay `@tv2..@tv5` bằng GitHub username thật và bổ sung đường dẫn mới phát sinh (`/.github/`, `/v4/.env.example`, `/v4/src/streaming/state_machine_core.py`, `/v4/tests/unit/`, `/v4/tests/fixtures/`).
-
-### Giai đoạn B — Mốc T+2h–T5 (Hạ tầng Lean Edition & App Skeleton)
-4. **`v4/.env.example`:** Mẫu biến môi trường cho PostgreSQL (`POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_PORT=5433`), Kafka (`KAFKA_BOOTSTRAP_SERVERS=kafka:29092`), đường dẫn Shared Volume `/data/lakehouse`.
-5. **`v4/scripts/download_jars.sh`** (chuẩn `LF`, `chmod +x`, idempotent): Tải đúng 6 JAR từ Maven Central vào `v4/opt/jars/`:
-   - `delta-spark_2.12-3.2.1.jar`
-   - `delta-storage-3.2.1.jar`
-   - `spark-sql-kafka-0-10_2.12-3.5.3.jar`
-   - `spark-token-provider-kafka-0-10_2.12-3.5.3.jar`
-   - `kafka-clients-3.4.1.jar`
-   - `commons-pool2-2.11.1.jar`
-6. **`v4/scripts/preflight_check.sh`** & **`v4/scripts/reset_poc_volumes.sh`:** Kiểm tra RAM WSL2, dung lượng trống, cổng `3000`/`5433`, trạng thái Docker trước khi chạy PoC; dọn volume Kafka/Delta/PG giữa các tuần để giữ đĩa `< 5.5 GB`.
-7. **`v4/requirements-streaming.txt`:** Ghim đúng phiên bản Python 3.11:
-   `pyspark==3.5.3`, `delta-spark==3.2.1`, `pandas==2.2.3`, `pyarrow==16.1.0`, `numpy==1.26.4`, `psycopg2-binary==2.9.9`, `pyyaml==6.0.2`, `jsonschema==4.23.0`, `confluent-kafka==2.5.3`.
-8. **`v4/Dockerfile.spark`:** Base `apache/spark:3.5.3-python3`, kiểm tra/ép Python `3.11`, cài `requirements-streaming.txt` (`--no-cache-dir`), `COPY opt/jars/*.jar /opt/jars/`, tạo & cấp quyền ghi UID `185` (`spark`) cho `/data/lakehouse`, khóa `PYSPARK_PYTHON` & `PYSPARK_DRIVER_PYTHON`.
-9. **`v4/configs/fairscheduler.xml`:** 3 pool bắt buộc: `fast` (`FAIR`, `weight=100`, `minShare=1`), `ingest_silver` (`FAIR`, `weight=2`, `minShare=0`), `maint` (`FIFO`, `weight=1`, `minShare=0`).
-10. **`v4/docker-compose.yml`:** Dùng logging anchor `x-logging: &default-logging` (`json-file`, `max-size: "10m"`, `max-file: "2"`) cho **100% service**, Shared Volume `/data/lakehouse` mount đồng nhất trên Driver + 2 Workers, và đúng ngân sách tài nguyên:
-    - `kafka` (KRaft `3.7.x`, `mem_limit: 768m`, `4` partitions cho `sensor_data`, `KAFKA_LOG_SEGMENT_BYTES=33554432`, `KAFKA_LOG_SEGMENT_MS=1800000`, retention `2h` / `134217728` = `128 MB`)
-    - `spark-master` (`mem_limit: 320m`)
-    - `spark-driver` (`mem_limit: 1408m`, `-Xmx640m`, gắn `fairscheduler.xml`, `RocksDBStateStoreProvider`)
-    - `spark-worker-1` & `spark-worker-2` (`mem_limit: 1472m`/Worker, `1` core, `SPARK_DAEMON_MEMORY=128m`, `-Xmx512m`, `memoryOverhead=384m`)
-    - `postgres` (`postgres:16-alpine`, `mem_limit: 448m`, port `5433:5432`, `shared_buffers=96MB`, `max_wal_size=128MB`, mount `v4/sql/01_init_schema.sql`)
-    - `grafana` (`grafana/grafana-oss:11.x`, `mem_limit: 256m`, port `3000:3000`, mount `v4/grafana/provisioning/` & `dashboards/`)
-    - `simulator` (`mem_limit: 256m`, profile hoặc command chạy Simulator TV2)
-11. **`v4/src/streaming/app.py`:** Khởi tạo `SparkSession` duy nhất (Delta extensions, `RocksDBStateStoreProvider` + `compactOnCommit=true`, `fairscheduler.xml`, `/opt/jars/*.jar`), kích hoạt Q1 (`1.5s`, pool `fast`), Q2 (pool `ingest_silver`), Q3 (pool `ingest_silver`, `maxBytesPerTrigger=8m`) và thread `maint` dùng `spark.newSession()` (`shuffle.partitions=32`, pool `maint`).
+### 2.2. Hợp đồng & Đầu vào từ Thành viên khác
+- **Mốc Gate 1A (T+2h)**: Nhận `telemetry.v4.json`, `v4_contract.yaml` từ TV2 và `stations_500.yaml`, `sample_telemetry.jsonl`, mock `forecasts/date=YYYY-MM-DD.json` từ TV3 để gắn vào `v4/docker-compose.yml` và test CI.
+- **Mốc Gate 1B (Sáng T5)**: Nhận code streaming (`contract_validator.py`, `q1_fast_path.py`, `q2_bronze_dlq.py`, `q3_silver.py`, `maint_worker.py`) từ TV2 và simulator (`kafka_telemetry_sim.py`) từ TV3 để ghép vào `app.py` và chạy Gate 1C.
+- **Môi trường Host TV1**: WSL2 `6.3 GiB` RAM, `1.0 GiB` Swap, `30 GB` trống ổ `C:`, Docker `28.3.3`, Python 3.11 (dựng venv/CI chuẩn 3.11, không chạy Spark trên Python 3.14).
 
 ---
 
-## 4. Cổng Nghiệm thu 3 Lớp (Acceptance Criteria)
+## 3. OUTPUT Bắt buộc (Sản phẩm bàn giao)
 
-### Lớp 1 — Kiểm tra Tự động trên GitHub Actions CI (`v4-ci.yml`)
-- `docker compose -f v4/docker-compose.yml config -q` trả về exit code `0`.
-- `ruff check --select E9,F63,F7,F82 v4/src v4/tests` trả về exit code `0`.
-- Kiểm tra boundary & hygiene PASS (`0` file ngoài `v4/` trừ `.github/`, `0` file `.jar`/`.env`).
-- Trạng thái check CI toàn repo **XANH** (`< 2 phút`).
+### Mốc Gate 1A (T+0h–T+2h)
+1. **`.github/workflows/v4-ci.yml`** (chạy `< 2 phút`, bật Branch Protection chặn merge nếu đỏ):
+   - Bước 1: Kiểm tra diff PR chỉ đụng `v4/` (ngoại lệ `.github/` chỉ TV1) và **chặn tuyệt đối** `.jar`, `.nc`, `.parquet`, `.joblib`, `.env`.
+   - Bước 2: Cài Python **3.11**, chạy `ruff check --select E9,F63,F7,F82 v4/src v4/tests` (không ép style/formatter).
+   - Bước 3: Validate cú pháp toàn bộ JSON/YAML trong `v4/configs/` và `v4/tests/fixtures/`.
+   - Bước 4: Chạy `pytest` trên Python 3.11 cho các unit test độc lập không cần Spark/Kafka.
+   - Bước 5: Khởi động service `postgres:16-alpine` trên runner, chạy `v4/sql/01_init_schema.sql`, xác minh sinh phân vùng động `D-2..D+7` + `DEFAULT` và kiểm tra view `valve_command` trả `'OFF'` khi `now() - last_event_time > interval '60 seconds'`; chạy `docker compose -f v4/docker-compose.yml config`.
+   - **Cấm trên CI**: Không build `Dockerfile.spark`, không tải 6 JAR, không chạy cụm Spark/Kafka hoặc PoC P1–P7.
+2. **`.github/CODEOWNERS`**: Phân quyền rõ cho 3 Core Devs (`TV1`, `TV2`, `TV3`), xóa placeholder chưa dùng ở Sprint 1 gây nghẽn merge.
+3. **`v4/sql/01_init_schema.sql`**:
+   - Bảng `realtime_decisions` (`PARTITION BY RANGE (raw_event_time)`), khóa chính `(event_uuid, raw_event_time)`, toàn bộ cột thời gian dùng `TIMESTAMPTZ` (UTC).
+   - Khối `DO $$ ... END $$;` sinh phân vùng động theo UTC từ `CURRENT_DATE - 2` đến `CURRENT_DATE + 7` + phân vùng `DEFAULT` (**không** hardcode ngày tĩnh).
+   - Bảng `station_current_status` (`station_id` PK, `last_event_time TIMESTAMPTZ`, `raw_command`, `ec_w`, `ec_e_72h`, `vwc`, `updated_at TIMESTAMPTZ`).
+   - View `valve_command`: trả `effective_command = 'OFF'` và `is_failsafe_expired = true` nếu `now() - last_event_time > interval '60 seconds'`.
 
-### Lớp 2 — Checklist Tự rà soát & Review PR của TV2–TV5
-- **Tự rà soát hạ tầng TV1:**
-  1. `Dockerfile.spark` có `chown -R 185:185 /data/lakehouse` (hoặc cấp quyền ghi UID `185`) khớp với user chạy Spark trên Driver & 2 Workers.
-  2. `KAFKA_LOG_SEGMENT_BYTES=33554432` và `KAFKA_LOG_SEGMENT_MS=1800000` đã khai báo cho `kafka`.
-  3. Mọi service trong `v4/docker-compose.yml` đều kế thừa `<<: *default-logging` (`10m × 2`).
-  4. `app.py` bật `spark.scheduler.mode=FAIR`, trỏ đúng `/opt/configs/fairscheduler.xml` (hoặc đường dẫn mount tương ứng) và gọi `spark.sql.streaming.stateStore.providerClass=org.apache.spark.sql.execution.streaming.state.RocksDBStateStoreProvider`.
-- **Trách nhiệm Review PR TV2–TV5:** TV1 chỉ mở diff và review Lớp 2 cho PR của TV2–TV5 **sau khi CI đã XANH**.
+### Mốc Gate 1C (T5–T6 trên Host TV1)
+4. **`v4/scripts/download_jars.sh`**: Tải đúng **6 JAR offline** vào `v4/opt/jars/` (không commit `.jar` lên Git):
+   - `delta-spark_2.12-3.2.1.jar`, `delta-storage-3.2.1.jar`
+   - `spark-sql-kafka-0-10_2.12-3.5.3.jar`, `spark-token-provider-kafka-0-10_2.12-3.5.3.jar`
+   - `kafka-clients-3.4.1.jar`, `commons-pool2-2.11.1.jar`
+5. **`v4/Dockerfile.spark`** & **`v4/requirements-streaming.txt`**:
+   - Base `apache/spark:3.5.3-python3`, cài `requirements-streaming.txt`, copy `v4/opt/jars/*.jar` vào `/opt/jars/`, cấp quyền ghi cho UID `185` (`spark`) tại Shared Volume `/data/lakehouse`.
+6. **`v4/configs/fairscheduler.xml`**:
+   - Pool `fast` (`FAIR`, `weight=100`, `minShare=1`); `ingest_silver` (`FAIR`, `weight=2`, `minShare=0`); `maint` (`FIFO`, `weight=1`, `minShare=0`).
+7. **`v4/docker-compose.yml`**:
+   - Anchor `x-logging: &default-logging` (`json-file`, `max-size: "10m"`, `max-file: "2"`) gắn cho **100% service**.
+   - **Kafka KRaft `3.7.x`**: `mem_limit: 768m`, tạo sẵn topic `sensor_data` với `4` partitions, `KAFKA_LOG_SEGMENT_BYTES=33554432`, `KAFKA_LOG_SEGMENT_MS=1800000`, `KAFKA_LOG_RETENTION_HOURS=2`, `KAFKA_LOG_RETENTION_BYTES=134217728`.
+   - **Spark Master**: `320m`.
+   - **Spark Driver**: `1408m`, `-Xmx640m`, cấu hình `RocksDBStateStoreProvider` & `fairscheduler.xml`.
+   - **2 Spark Workers**: `1472m`/Worker, `1` core/Worker, `SPARK_DAEMON_MEMORY=128m`, `-Xmx512m`, `memoryOverhead=384m`, mount chung `/data/lakehouse` quyền UID `185`.
+   - **PostgreSQL `16-alpine`**: `448m`, port `5433:5432`, `shared_buffers=96MB`, `max_wal_size=128MB`, tự mount `v4/sql/01_init_schema.sql`.
+   - **Grafana `11.x`**: `256m`, port `3000:3000` (sẵn sàng healthcheck).
+8. **`v4/src/streaming/app.py`**:
+   - Khởi tạo 1 `SparkSession` duy nhất (`RocksDBStateStoreProvider`, `fairscheduler.xml`), kích hoạt 3 Streaming Queries (`Q1` trigger `1.5s`, `Q2` Bronze + đầu mối DLQ duy nhất + `.coalesce(1)`, `Q3` Silver `maxBytesPerTrigger=8m`) và thread `maint` dùng `spark.newSession()` (`spark.sql.shuffle.partitions=32`).
+9. **`v4/tests/poc/test_p1_ram_oom_maint.py`**:
+   - Chạy simulator `50 msg/s` liên tục, kích hoạt `maint` (`spark.newSession()`), thu thập `docker stats --no-stream`, kiểm tra `OOMKilled=false` và kiểm tra dung lượng đĩa/segment Kafka.
 
-### Lớp 3 — Kiểm chứng Tích hợp trên Máy Host (Gate 1C)
-Chạy trên máy Host TV1 sau khi merge đủ 5 PR vào `feat/v4-lean-lakehouse`:
-1. `./v4/scripts/preflight_check.sh` và `./v4/scripts/download_jars.sh` → đủ **6 JAR** trong `v4/opt/jars/`.
-2. `docker compose -f v4/docker-compose.yml up -d --build` → tất cả container `Up (healthy/running)`.
-3. Chạy `pytest -m poc v4/tests/poc/test_p1_ram_oom_maint.py` trong 30 phút @ 50 msg/s + `maint` mỗi 5 phút:
-   - `docker inspect` xác nhận **`OOMKilled=false`** trên `100%` container.
-   - `docker stats --no-stream` tổng RSS container nằm gọn trong ngân sách WSL2 `6.3 GiB`.
-   - `docker system df` + kích thước Shared Volume `< 5.5 GB`, Kafka log segment roll ở mức `32 MB`.
+---
 
-### Điều kiện Loại trực tiếp (Auto-Reject)
-- Đẩy file `.jar` hoặc `.env` thật lên Git; sửa mã nguồn V1–V3; chạy CI quá 2 phút do nhồi `docker build Dockerfile.spark` hoặc chạy Spark lên GitHub Actions; thiếu `SPARK_DAEMON_MEMORY=128m` hoặc `KAFKA_LOG_SEGMENT_BYTES=33554432`.
+## 4. Cổng Nghiệm thu 3 Lớp (Chỉ PASS khi đạt 100%)
+
+### Lớp 1 — GitHub Actions CI (`v4-ci.yml`)
+- `ruff check --select E9,F63,F7,F82 v4/src v4/tests` -> exit code `0`.
+- `docker compose -f v4/docker-compose.yml config` -> exit code `0`.
+- Service `postgres:16-alpine` thực thi `v4/sql/01_init_schema.sql` -> tạo đủ phân vùng `D-2..D+7` + `DEFAULT`, query `valve_command` với `last_event_time = now() - interval '65 seconds'` trả `effective_command = 'OFF'` (exit code `0`).
+
+### Lớp 2 — Review Logic (TV1 tự kiểm & chéo trên Diff)
+1. `01_init_schema.sql` dùng hoàn toàn `TIMESTAMPTZ` và `DO $$ ... END $$;` động, không có ngày tĩnh dạng `'2026-12-15'`.
+2. `docker-compose.yml` không bỏ sót anchor logging trên bất kỳ service nào, có `KAFKA_LOG_SEGMENT_BYTES=33554432`, `SPARK_DAEMON_MEMORY=128m`, và UID `185` ghi được `/data/lakehouse`.
+3. `app.py` dùng đúng 1 `SparkSession` cho Q1/Q2/Q3 và cấp `spark.newSession()` riêng cho `maint` (`shuffle.partitions=32`).
+
+### Lớp 3 — Host Integration (Gate 1C trên máy TV1)
+- Chạy `bash v4/scripts/download_jars.sh` -> đủ 6 file `.jar` trong `v4/opt/jars/`.
+- Chạy `docker compose -f v4/docker-compose.yml up -d --build` và `python v4/tests/poc/test_p1_ram_oom_maint.py`:
+  - `docker inspect --format '{{.Name}} OOMKilled={{.State.OOMKilled}}' $(docker ps -q)` -> **100% `OOMKilled=false`**.
+  - `docker stats --no-stream` -> tổng RSS các container nằm gọn trong ngân sách WSL2 `6.3 GiB` không thrash swap.
+  - Tổng dung lượng đĩa Docker + volume dự án **< 5.5 GB**; Kafka log segment xoay đúng ngưỡng **32 MB**.
+  - Luồng `maint` hoàn tất không đóng băng Q1 hoặc làm sập Driver.
+
+### Điều kiện Loại trực tiếp (Auto-Reject PR)
+- CI `v4-ci.yml` đỏ hoặc cố tình chạy build/tải JAR trên GitHub Actions.
+- Chạm tệp ngoài `v4/` (trừ `.github/workflows/v4-ci.yml` và `.github/CODEOWNERS`).
+- Commit `.jar`, `.nc`, `.parquet`, `.joblib`, `.env` lên Git.
+- Hardcode ngày phân vùng tĩnh trong `01_init_schema.sql`.
