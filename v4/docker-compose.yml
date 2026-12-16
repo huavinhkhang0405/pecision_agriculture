@@ -280,8 +280,6 @@ services:
       - --total-executor-cores
       - "2"
       - --conf
-      - spark.driver.extraJavaOptions=-Xmx640m
-      - --conf
       - spark.executor.memoryOverhead=384m
       - --conf
       - spark.memory.fraction=0.6

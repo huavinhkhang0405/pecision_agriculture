@@ -13,7 +13,7 @@ RUN uv python install 3.11 \
     && uv pip install --no-cache --python /opt/venv/bin/python -r /tmp/requirements-streaming.txt \
     && printf '#!/bin/sh\nexec /opt/venv/bin/python3 "$@"\n' > /usr/bin/python3 \
     && chmod 755 /usr/bin/python3 \
-    && rm -rf /tmp/requirements-streaming.txt /root/.cache/uv /usr/local/bin/uv \
+    && rm -rf /opt/venv/lib/python3.11/site-packages/pyspark/jars /root/.cache/uv /usr/local/bin/uv /tmp/* \
     && chmod -R a+rX /opt/python /opt/venv
 
 COPY opt/jars/*.jar /opt/spark/jars/
@@ -27,7 +27,8 @@ RUN mkdir -p /opt/v4 \
     /data/lakehouse/tmp \
     && chown -R 185:185 /opt/v4 /data/lakehouse
 
-ENV PATH="/opt/venv/bin:${PATH}" \
+ENV SPARK_HOME=/opt/spark \
+    PATH="/opt/venv/bin:${PATH}" \
     PYSPARK_PYTHON=/usr/bin/python3 \
     PYSPARK_DRIVER_PYTHON=/usr/bin/python3 \
     PYTHONPATH=/opt/v4/src
