@@ -12,6 +12,45 @@ from .contract_validator import (
 )
 
 
+def _get_bronze_schema() -> Any:
+    """Return the canonical 11-column Bronze Delta schema (lazy PySpark import)."""
+    from pyspark.sql.types import (
+        BooleanType,
+        DoubleType,
+        LongType,
+        StringType,
+        StructField,
+        StructType,
+    )
+
+    return StructType(
+        [
+            StructField("event_uuid", StringType(), True),
+            StructField("station_id", StringType(), True),
+            StructField("cell_id", StringType(), True),
+            StructField("raw_event_time", StringType(), True),
+            StructField("log_append_time", StringType(), True),
+            StructField("ec_w", DoubleType(), True),
+            StructField("vwc", DoubleType(), True),
+            StructField("rain_flag", BooleanType(), True),
+            StructField("source_partition", LongType(), True),
+            StructField("source_offset", LongType(), True),
+            StructField("raw_payload", StringType(), True),
+        ]
+    )
+
+
+def ensure_bronze_delta_table(spark: Any, bronze_path: str) -> None:
+    """Idempotently initialize the 11-column Bronze Delta table if absent."""
+    from delta.tables import DeltaTable
+
+    if DeltaTable.isDeltaTable(spark, bronze_path):
+        return
+    spark.createDataFrame([], schema=_get_bronze_schema()).write.format("delta").mode(
+        "ignore"
+    ).save(bronze_path)
+
+
 def _route_bronze_and_dlq(
     batch_df: Any,
     batch_id: int,
@@ -72,7 +111,9 @@ def _route_bronze_and_dlq(
             dlq_records.append(dlq_entry)
 
     if bronze_records:
-        bronze_df = spark.createDataFrame(bronze_records).coalesce(1)
+        bronze_df = spark.createDataFrame(
+            bronze_records, schema=_get_bronze_schema()
+        ).coalesce(1)
         bronze_df.write.format("delta").mode("append").save(bronze_path)
 
     if dlq_records:
@@ -150,6 +191,7 @@ def start_q2_bronze_dlq(
     from pyspark.sql import functions as F
 
     spark.sparkContext.setLocalProperty("spark.scheduler.pool", "ingest_silver")
+    ensure_bronze_delta_table(spark, bronze_path)
 
     kafka_df = (
         spark.readStream.format("kafka")

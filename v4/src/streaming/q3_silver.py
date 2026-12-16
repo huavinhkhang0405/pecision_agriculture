@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from .q2_bronze_dlq import ensure_bronze_delta_table
+
 
 def _write_silver_batch(
     batch_df: Any,
@@ -79,6 +81,7 @@ def start_q3_silver(
     )
 
     spark.sparkContext.setLocalProperty("spark.scheduler.pool", "ingest_silver")
+    ensure_bronze_delta_table(spark, bronze_path)
 
     bronze_stream = (
         spark.readStream.format("delta")
