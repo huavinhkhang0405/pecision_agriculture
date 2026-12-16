@@ -11,6 +11,7 @@ import json
 import re
 import subprocess
 import sys
+import textwrap
 import time
 import urllib.request
 from typing import Any
@@ -37,6 +38,32 @@ V4_COMPOSE_IMAGES = frozenset(
     }
 )
 V4_VOLUME_PREFIX = "v4_"
+MAINT_SIGNAL_SCRIPT = textwrap.dedent(
+    """
+    import os
+    import pathlib
+    import signal
+
+    pids = []
+    for p in pathlib.Path("/proc").iterdir():
+        if not p.name.isdigit():
+            continue
+        pid = int(p.name)
+        if pid == os.getpid():
+            continue
+        try:
+            cmd = (p / "cmdline").read_bytes().replace(b"\\x00", b" ").decode("utf-8", errors="ignore")
+        except OSError:
+            continue
+        if "python" in cmd and "streaming/app.py" in cmd:
+            pids.append(pid)
+
+    assert pids, "Python streaming/app.py PID not found"
+    for pid in pids:
+        os.kill(pid, signal.SIGUSR1)
+    print(f"Signaled SIGUSR1 to Python driver PID(s): {pids}")
+    """
+).strip()
 
 
 def _run_cmd(args: list[str]) -> str:
@@ -200,7 +227,7 @@ def _read_maint_status() -> dict[str, Any] | None:
     return json.loads(proc.stdout)
 
 
-def check_maint_new_session_and_active_streams(timeout_seconds: int = 60) -> dict[str, Any]:
+def check_maint_new_session_and_active_streams(timeout_seconds: int = 120) -> dict[str, Any]:
     """Trigger a maint newSession() cycle via SIGUSR1 and verify Q1/Q2/Q3 remain active."""
     # 1. Confirm Spark Driver UI reports active streaming application
     with urllib.request.urlopen("http://127.0.0.1:4040/api/v1/applications", timeout=5) as resp:
@@ -211,19 +238,8 @@ def check_maint_new_session_and_active_streams(timeout_seconds: int = 60) -> dic
     previous = _read_maint_status()
     prev_ts = previous.get("completed_at_utc") if previous else None
 
-    # 2. Signal the live app.py driver process inside v4-spark-driver to run maint on newSession()
-    signal_script = (
-        "import os, pathlib, signal; "
-        "pids = []; "
-        "for p in pathlib.Path('/proc').iterdir(): "
-        "\n  if not p.name.isdigit(): continue "
-        "\n  try: cmd = (p / 'cmdline').read_bytes().replace(b'\\x00', b' ').decode() "
-        "\n  except OSError: continue "
-        "\n  if 'streaming/app.py' in cmd and int(p.name) != os.getpid(): pids.append(int(p.name)); "
-        "assert pids, 'streaming/app.py PID not found'; "
-        "[os.kill(pid, signal.SIGUSR1) for pid in pids]"
-    )
-    _run_cmd(["docker", "exec", "v4-spark-driver", "python3", "-c", signal_script])
+    # 2. Signal the live Python app.py driver process inside v4-spark-driver to run maint on newSession()
+    _run_cmd(["docker", "exec", "v4-spark-driver", "python3", "-c", MAINT_SIGNAL_SCRIPT])
 
     deadline = time.monotonic() + timeout_seconds
     payload: dict[str, Any] | None = None

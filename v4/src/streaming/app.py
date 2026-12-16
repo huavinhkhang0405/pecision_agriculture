@@ -231,6 +231,8 @@ def run_maint_cycle(spark: SparkSession, config: AppConfig) -> dict[str, Any]:
     """Run one maintenance cycle on an isolated spark.newSession() without mutating streaming state."""
     maint_spark = spark.newSession()
     maint_spark.conf.set("spark.sql.shuffle.partitions", str(config.maint_shuffle_partitions))
+    maint_spark.conf.set("spark.sql.sources.parallelPartitionDiscovery.parallelism", "8")
+    maint_spark.conf.set("spark.databricks.delta.vacuum.parallelDelete.enabled", "false")
     maint_spark.sparkContext.setLocalProperty("spark.scheduler.pool", "maint")
     try:
         hook = _load_optional_hook("streaming.maint_worker", "run_maint_cycle")

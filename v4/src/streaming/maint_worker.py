@@ -28,6 +28,8 @@ def run_delta_maintenance(
 
     maint_spark = spark.newSession()
     maint_spark.conf.set("spark.sql.shuffle.partitions", "32")
+    maint_spark.conf.set("spark.sql.sources.parallelPartitionDiscovery.parallelism", "8")
+    maint_spark.conf.set("spark.databricks.delta.vacuum.parallelDelete.enabled", "false")
     maint_spark.sparkContext.setLocalProperty("spark.scheduler.pool", "maint")
 
     results: dict[str, str] = {}
