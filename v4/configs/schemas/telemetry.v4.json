@@ -1,0 +1,83 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "MekongTelemetryV4",
+  "description": "Strict V4.0 telemetry contract for An Giang - Dong Thap 500-station smart irrigation platform",
+  "type": "object",
+  "required": [
+    "cell_id",
+    "station_id",
+    "event_uuid",
+    "raw_event_time",
+    "EC_w",
+    "VWC",
+    "rain_flag"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "enum": ["telemetry.v4"]
+    },
+    "cell_id": {
+      "type": "string",
+      "pattern": "^CELL_[0-9]{3}$"
+    },
+    "station_id": {
+      "type": "string",
+      "pattern": "^STN_[0-9]{3}$"
+    },
+    "event_uuid": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+    },
+    "raw_event_time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "EC_w": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 50.0
+    },
+    "VWC": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0
+    },
+    "rain_flag": {
+      "type": "boolean"
+    },
+    "temperature_c": {
+      "type": "number",
+      "minimum": -10.0,
+      "maximum": 60.0
+    },
+    "humidity_pct": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 100.0
+    },
+    "solar_mj_m2": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 50.0
+    },
+    "rain_mm": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 500.0
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string",
+      "enum": ["WOKWI", "SENSOR", "SYNTHETIC_EDGE", "SIMULATOR_V4"]
+    }
+  },
+  "additionalProperties": false
+}

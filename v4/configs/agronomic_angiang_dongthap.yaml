@@ -1,0 +1,83 @@
+profile_version: "4.0"
+crop: rice
+variety: OM5451
+region: An Giang & Dong Thap
+calibrated: false
+source: >-
+  Inherited from V1-V3 rice_alluvial.yaml (FAO-56 & Mekong Delta Rice Extension)
+  and extended with FAO-29 / TCVN 6773:2000 salinity (EC_w) thresholds and leaching rules.
+
+root_depth:
+  value: 0.3
+  unit: m
+  description: Effective rooting depth of lowland wet rice
+
+theta_thresholds:
+  pwp:
+    value: 0.18
+    unit: m3/m3
+    description: Permanent Wilting Point
+  mad:
+    value: 0.28
+    unit: m3/m3
+    description: Management Allowed Depletion threshold (irrigation ON trigger)
+  fc:
+    value: 0.38
+    unit: m3/m3
+    description: Field Capacity (irrigation OFF trigger)
+  saturation:
+    value: 0.52
+    unit: m3/m3
+    description: Saturation moisture capacity
+
+irrigation_rules:
+  efficiency:
+    value: 0.75
+    unit: fraction
+    description: Surface field irrigation efficiency
+  max_application_mm:
+    value: 45.0
+    unit: mm
+    description: Maximum application depth per irrigation
+  awd_cycle_max_dry_days:
+    value: 5
+    unit: days
+    description: Safe threshold for Alternate Wetting and Drying cycle
+
+salinity_thresholds:
+  standard: FAO-29 / TCVN 6773:2000
+  ec_w_safe_max:
+    value: 1.5
+    unit: dS/m
+    description: Safe irrigation water salinity for OM5451 rice
+  ec_w_warning:
+    value: 2.0
+    unit: dS/m
+    description: Moderate salinity restriction warning threshold
+  ec_w_lockout:
+    value: 3.0
+    unit: dS/m
+    description: Extreme salinity threshold; immediately locks irrigation OFF
+  ec_e_72h_lockout:
+    value: 3.0
+    unit: dS/m
+    description: 72-hour rolling average/exposure EC threshold for salinity lockout
+
+salinity_leaching_rules:
+  enabled: true
+  require_rain_flag: true
+  max_ec_w_for_leaching: 1.5
+  target_vwc_max: 0.50
+  description: >-
+    When rain_flag is true and water salinity is within safe bounds (EC_w <= 1.5 dS/m)
+    while soil is below saturation, permit controlled leaching/flushing.
+
+soil_zones:
+  alluvial:
+    description: Sweet alluvial soil (An Giang - Dong Thap riverbanks)
+    leaching_factor: 1.0
+    ec_w_lockout_override: 3.0
+  acid_sulfate_heavy_clay:
+    description: Acid sulfate and heavy clay soil with slower drainage and higher salt retention
+    leaching_factor: 1.25
+    ec_w_lockout_override: 2.5

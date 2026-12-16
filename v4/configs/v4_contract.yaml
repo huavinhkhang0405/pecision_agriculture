@@ -1,0 +1,38 @@
+version: "4.0"
+canonical_timezone: UTC
+forecast_timezone: Asia/Ho_Chi_Minh
+
+ingestion:
+  time_basis: LogAppendTime
+  bounds_hours_past: 24
+  bounds_seconds_future: 5
+  dlq_owner: q2_bronze_dlq
+  dlq_topic: sensor-telemetry-dlq
+  source_topic: sensor_data
+  retention_days: 30
+
+deployment_region:
+  region: An Giang & Dong Thap
+  cell_id_pattern: "^CELL_[0-9]{3}$"
+  min_cell_index: 0
+  max_cell_index: 41
+  total_cells: 42
+
+state_machine:
+  k_on: 3
+  k_off: 6
+  ec_window_hours: 72
+  max_dt_seconds_per_event: 60
+  failsafe_timeout_seconds: 60
+  tie_break_order:
+    - raw_event_time
+    - kafka_offset
+  negative_cache_unknown_forecast: false
+
+error_codes:
+  MALFORMED_JSON: Payload could not be parsed as valid JSON
+  SCHEMA_VALIDATION_FAILED: Payload does not conform to telemetry.v4.json
+  INVALID_EVENT_UUID: event_uuid is not a valid UUID and must not use payload hash
+  OUT_OF_BOUNDS_TIMESTAMP: raw_event_time falls outside [-24h, +5s] relative to LogAppendTime
+  UNKNOWN_CELL_ID: cell_id is outside the 42 An Giang - Dong Thap deployment cells (CELL_000..CELL_041)
+  MISSING_REQUIRED_FIELDS: Critical field missing from telemetry payload
