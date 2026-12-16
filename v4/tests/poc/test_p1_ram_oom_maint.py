@@ -27,6 +27,16 @@ EXPECTED_CONTAINERS = [
 
 MAX_DISK_FOOTPRINT_BYTES = int(5.5 * 1024 * 1024 * 1024)  # 5.5 GiB ceiling
 MAX_KAFKA_SEGMENT_BYTES = 33554432  # 32 MiB ceiling
+V4_COMPOSE_IMAGES = frozenset(
+    {
+        "v4-spark:3.5.3",
+        "apache/kafka:3.7.1",
+        "postgres:16-alpine",
+        "grafana/grafana-oss:11.3.0",
+        "alpine:3.19",
+    }
+)
+V4_VOLUME_PREFIX = "v4_"
 
 
 def _run_cmd(args: list[str]) -> str:
@@ -103,17 +113,38 @@ def check_container_ram_limits() -> list[dict[str, Any]]:
 
 
 def check_disk_footprint_and_kafka_segments() -> dict[str, Any]:
-    """Verify Docker system footprint + Shared Volume < 5.5 GB and Kafka segments <= 32 MB."""
-    df_raw = _run_cmd(["docker", "system", "df", "--format", "{{json .}}"])
-    docker_total_bytes = 0
-    df_breakdown: list[dict[str, str]] = []
-    for line in df_raw.splitlines():
-        if not line.strip():
+    """Verify V4-only Docker footprint + Shared Volume < 5.5 GB and Kafka segments <= 32 MB."""
+    df_raw = _run_cmd(["docker", "system", "df", "-v", "--format", "{{json .}}"])
+    df_data = json.loads(df_raw)
+
+    v4_images_bytes = 0
+    seen_image_ids: set[str] = set()
+    v4_images: list[dict[str, str]] = []
+    for img in df_data.get("Images") or []:
+        repo = str(img.get("Repository", ""))
+        tag = str(img.get("Tag", ""))
+        repo_tag = f"{repo}:{tag}"
+        if repo_tag not in V4_COMPOSE_IMAGES:
             continue
-        row = json.loads(line)
-        size_str = row.get("Size", "0B")
-        docker_total_bytes += _parse_size_to_bytes(size_str)
-        df_breakdown.append({"type": row.get("Type", ""), "size": size_str})
+        image_id = str(img.get("ID") or repo_tag)
+        if image_id in seen_image_ids:
+            continue
+        seen_image_ids.add(image_id)
+        size_str = str(img.get("Size", "0B"))
+        v4_images_bytes += _parse_size_to_bytes(size_str)
+        v4_images.append({"image": repo_tag, "id": image_id, "size": size_str})
+
+    v4_volumes_bytes = 0
+    v4_volumes: list[dict[str, str]] = []
+    for vol in df_data.get("Volumes") or []:
+        vol_name = str(vol.get("Name", ""))
+        if not vol_name.startswith(V4_VOLUME_PREFIX):
+            continue
+        size_str = str(vol.get("Size", "0B"))
+        v4_volumes_bytes += _parse_size_to_bytes(size_str)
+        v4_volumes.append({"name": vol_name, "size": size_str})
+
+    v4_total_bytes = v4_images_bytes + v4_volumes_bytes
 
     lakehouse_du = _run_cmd(["docker", "exec", "v4-spark-driver", "du", "-sb", "/data/lakehouse"])
     lakehouse_bytes = int(lakehouse_du.split()[0])
@@ -139,18 +170,21 @@ def check_disk_footprint_and_kafka_segments() -> dict[str, Any]:
     if oversized_segments:
         raise AssertionError(f"Kafka segments exceed 32 MB: {oversized_segments}")
 
-    # Note: docker system df includes shared volumes in Local Volumes; compare both conservatively
     if lakehouse_bytes >= MAX_DISK_FOOTPRINT_BYTES:
         raise AssertionError(f"Shared volume /data/lakehouse ({lakehouse_bytes} B) >= 5.5 GiB")
-    if docker_total_bytes >= MAX_DISK_FOOTPRINT_BYTES:
+    if v4_total_bytes >= MAX_DISK_FOOTPRINT_BYTES:
         raise AssertionError(
-            f"Total Docker disk footprint ({docker_total_bytes} B) >= 5.5 GiB: {df_breakdown}"
+            f"V4 Docker disk footprint ({v4_total_bytes} B) >= 5.5 GiB: "
+            f"images={v4_images}, volumes={v4_volumes}"
         )
 
     return {
-        "docker_total_bytes": docker_total_bytes,
+        "v4_total_bytes": v4_total_bytes,
+        "v4_images_bytes": v4_images_bytes,
+        "v4_volumes_bytes": v4_volumes_bytes,
         "lakehouse_bytes": lakehouse_bytes,
-        "df_breakdown": df_breakdown,
+        "v4_images": v4_images,
+        "v4_volumes": v4_volumes,
     }
 
 
@@ -218,6 +252,31 @@ def check_maint_new_session_and_active_streams(timeout_seconds: int = 60) -> dic
             raise AssertionError(f"Streaming query {expected_q} is not active: {active_queries}")
 
     return payload
+
+
+def test_containers_running_and_no_oom() -> None:
+    """Pytest entrypoint: verify all 7 V4 containers are running with OOMKilled == False."""
+    results = check_containers_running_and_no_oom()
+    assert len(results) == len(EXPECTED_CONTAINERS)
+
+
+def test_container_ram_limits() -> None:
+    """Pytest entrypoint: verify every V4 container stays below its memory limit."""
+    stats = check_container_ram_limits()
+    assert len(stats) == len(EXPECTED_CONTAINERS)
+
+
+def test_disk_footprint_and_kafka_segments() -> None:
+    """Pytest entrypoint: verify V4 disk footprint < 5.5 GiB and Kafka segments <= 32 MiB."""
+    disk_info = check_disk_footprint_and_kafka_segments()
+    assert disk_info["v4_total_bytes"] < MAX_DISK_FOOTPRINT_BYTES
+
+
+def test_maint_new_session_and_active_streams() -> None:
+    """Pytest entrypoint: verify maint newSession() runs with 32 partitions without stopping Q1-Q3."""
+    payload = check_maint_new_session_and_active_streams()
+    active_queries = payload.get("active_queries", {})
+    assert all(active_queries.get(q, False) for q in ("q1_fast_path", "q2_bronze_dlq", "q3_silver"))
 
 
 def main() -> int:

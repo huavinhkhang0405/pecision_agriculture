@@ -236,7 +236,13 @@ def run_maint_cycle(spark: SparkSession, config: AppConfig) -> dict[str, Any]:
         hook = _load_optional_hook("streaming.maint_worker", "run_maint_cycle")
         if hook is not None:
             result = hook(maint_spark, config)
-            return result if isinstance(result, dict) else {"status": "ok", "delegated": True}
+            return {
+                "status": "ok",
+                "delegated": True,
+                "maint_shuffle_partitions": maint_spark.conf.get("spark.sql.shuffle.partitions"),
+                "main_shuffle_partitions": spark.conf.get("spark.sql.shuffle.partitions"),
+                "tables": result if isinstance(result, dict) else {},
+            }
 
         # Fallback skeleton: verify isolated session config & light Delta check
         probe_count = maint_spark.range(0, 64).repartition(config.maint_shuffle_partitions).count()
