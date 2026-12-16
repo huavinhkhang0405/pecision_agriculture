@@ -1,0 +1,245 @@
+#!/usr/bin/env python3
+"""PoC P1 Verification Script: Container health, OOMKilled, RAM/Disk caps, and maint newSession().
+
+Run on the TV1 Host after starting the V4 Lean Edition Docker Compose stack:
+    python3 v4/tests/poc/test_p1_ram_oom_maint.py
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+import sys
+import time
+import urllib.request
+from typing import Any
+
+EXPECTED_CONTAINERS = [
+    "v4-kafka",
+    "v4-spark-master",
+    "v4-spark-driver",
+    "v4-spark-worker-1",
+    "v4-spark-worker-2",
+    "v4-postgres",
+    "v4-grafana",
+]
+
+MAX_DISK_FOOTPRINT_BYTES = int(5.5 * 1024 * 1024 * 1024)  # 5.5 GiB ceiling
+MAX_KAFKA_SEGMENT_BYTES = 33554432  # 32 MiB ceiling
+
+
+def _run_cmd(args: list[str]) -> str:
+    proc = subprocess.run(args, capture_output=True, text=True, check=True)
+    return proc.stdout.strip()
+
+
+def _parse_size_to_bytes(raw: str) -> int:
+    """Convert Docker human-readable size strings (e.g. '512MiB', '1.24GB', '32kB') to bytes."""
+    text = raw.strip()
+    match = re.match(r"^([0-9]+(?:\.[0-9]+)?)\s*([A-Za-z]+)$", text)
+    if not match:
+        raise ValueError(f"Unrecognized size string: {raw!r}")
+    value = float(match.group(1))
+    unit = match.group(2).lower()
+    multipliers = {
+        "b": 1,
+        "kb": 1000,
+        "mb": 1000**2,
+        "gb": 1000**3,
+        "tb": 1000**4,
+        "kib": 1024,
+        "mib": 1024**2,
+        "gib": 1024**3,
+        "tib": 1024**4,
+    }
+    if unit not in multipliers:
+        raise ValueError(f"Unknown size unit {unit!r} in {raw!r}")
+    return int(value * multipliers[unit])
+
+
+def check_containers_running_and_no_oom() -> list[dict[str, Any]]:
+    """Verify every expected V4 container is running with OOMKilled == False."""
+    raw = _run_cmd(["docker", "inspect", *EXPECTED_CONTAINERS])
+    inspected = json.loads(raw)
+    results: list[dict[str, Any]] = []
+    for entry in inspected:
+        name = entry["Name"].lstrip("/")
+        state = entry["State"]
+        status = state["Status"]
+        oom_killed = bool(state["OOMKilled"])
+        if status != "running":
+            raise AssertionError(f"Container {name} status is {status!r}, expected 'running'")
+        if oom_killed:
+            raise AssertionError(f"Container {name} was OOMKilled!")
+        results.append({"name": name, "status": status, "oom_killed": oom_killed})
+    return results
+
+
+def check_container_ram_limits() -> list[dict[str, Any]]:
+    """Verify container memory usage via docker stats --no-stream stays within mem_limit."""
+    raw = _run_cmd(["docker", "stats", "--no-stream", "--format", "{{json .}}", *EXPECTED_CONTAINERS])
+    stats: list[dict[str, Any]] = []
+    for line in raw.splitlines():
+        if not line.strip():
+            continue
+        item = json.loads(line)
+        mem_usage_raw, mem_limit_raw = [part.strip() for part in item["MemUsage"].split("/", 1)]
+        usage_bytes = _parse_size_to_bytes(mem_usage_raw)
+        limit_bytes = _parse_size_to_bytes(mem_limit_raw)
+        if usage_bytes >= limit_bytes:
+            raise AssertionError(
+                f"{item['Name']} RAM usage {mem_usage_raw} >= limit {mem_limit_raw}"
+            )
+        stats.append(
+            {
+                "name": item["Name"],
+                "mem_usage": mem_usage_raw,
+                "mem_limit": mem_limit_raw,
+                "mem_perc": item["MemPerc"],
+            }
+        )
+    return stats
+
+
+def check_disk_footprint_and_kafka_segments() -> dict[str, Any]:
+    """Verify Docker system footprint + Shared Volume < 5.5 GB and Kafka segments <= 32 MB."""
+    df_raw = _run_cmd(["docker", "system", "df", "--format", "{{json .}}"])
+    docker_total_bytes = 0
+    df_breakdown: list[dict[str, str]] = []
+    for line in df_raw.splitlines():
+        if not line.strip():
+            continue
+        row = json.loads(line)
+        size_str = row.get("Size", "0B")
+        docker_total_bytes += _parse_size_to_bytes(size_str)
+        df_breakdown.append({"type": row.get("Type", ""), "size": size_str})
+
+    lakehouse_du = _run_cmd(["docker", "exec", "v4-spark-driver", "du", "-sb", "/data/lakehouse"])
+    lakehouse_bytes = int(lakehouse_du.split()[0])
+
+    # Check Kafka log segments inside v4-kafka
+    seg_out = _run_cmd(
+        [
+            "docker",
+            "exec",
+            "v4-kafka",
+            "sh",
+            "-c",
+            "find /var/lib/kafka/data -name '*.log' -exec stat -c '%s %n' {} + || true",
+        ]
+    )
+    oversized_segments: list[str] = []
+    for line in seg_out.splitlines():
+        if not line.strip():
+            continue
+        seg_bytes_str, seg_path = line.split(None, 1)
+        if int(seg_bytes_str) > MAX_KAFKA_SEGMENT_BYTES:
+            oversized_segments.append(f"{seg_path} ({seg_bytes_str} bytes)")
+    if oversized_segments:
+        raise AssertionError(f"Kafka segments exceed 32 MB: {oversized_segments}")
+
+    # Note: docker system df includes shared volumes in Local Volumes; compare both conservatively
+    if lakehouse_bytes >= MAX_DISK_FOOTPRINT_BYTES:
+        raise AssertionError(f"Shared volume /data/lakehouse ({lakehouse_bytes} B) >= 5.5 GiB")
+    if docker_total_bytes >= MAX_DISK_FOOTPRINT_BYTES:
+        raise AssertionError(
+            f"Total Docker disk footprint ({docker_total_bytes} B) >= 5.5 GiB: {df_breakdown}"
+        )
+
+    return {
+        "docker_total_bytes": docker_total_bytes,
+        "lakehouse_bytes": lakehouse_bytes,
+        "df_breakdown": df_breakdown,
+    }
+
+
+def _read_maint_status() -> dict[str, Any] | None:
+    proc = subprocess.run(
+        ["docker", "exec", "v4-spark-driver", "cat", "/data/lakehouse/tmp/maint_status.json"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if proc.returncode != 0 or not proc.stdout.strip():
+        return None
+    return json.loads(proc.stdout)
+
+
+def check_maint_new_session_and_active_streams(timeout_seconds: int = 60) -> dict[str, Any]:
+    """Trigger a maint newSession() cycle via SIGUSR1 and verify Q1/Q2/Q3 remain active."""
+    # 1. Confirm Spark Driver UI reports active streaming application
+    with urllib.request.urlopen("http://127.0.0.1:4040/api/v1/applications", timeout=5) as resp:
+        apps = json.loads(resp.read().decode("utf-8"))
+    if not apps:
+        raise AssertionError("No active Spark application found on Spark Driver UI (port 4040)")
+
+    previous = _read_maint_status()
+    prev_ts = previous.get("completed_at_utc") if previous else None
+
+    # 2. Signal the live app.py driver process inside v4-spark-driver to run maint on newSession()
+    signal_script = (
+        "import os, pathlib, signal; "
+        "pids = []; "
+        "for p in pathlib.Path('/proc').iterdir(): "
+        "\n  if not p.name.isdigit(): continue "
+        "\n  try: cmd = (p / 'cmdline').read_bytes().replace(b'\\x00', b' ').decode() "
+        "\n  except OSError: continue "
+        "\n  if 'streaming/app.py' in cmd and int(p.name) != os.getpid(): pids.append(int(p.name)); "
+        "assert pids, 'streaming/app.py PID not found'; "
+        "[os.kill(pid, signal.SIGUSR1) for pid in pids]"
+    )
+    _run_cmd(["docker", "exec", "v4-spark-driver", "python3", "-c", signal_script])
+
+    deadline = time.monotonic() + timeout_seconds
+    payload: dict[str, Any] | None = None
+    while time.monotonic() < deadline:
+        current = _read_maint_status()
+        if current and current.get("completed_at_utc") != prev_ts:
+            payload = current
+            break
+        time.sleep(1.0)
+
+    if payload is None:
+        raise AssertionError(
+            f"Timed out after {timeout_seconds}s waiting for maint_status.json update"
+        )
+
+    maint_res = payload.get("maint", {})
+    if str(maint_res.get("maint_shuffle_partitions")) != "32":
+        raise AssertionError(f"Expected maint shuffle.partitions=32, got {maint_res}")
+    if str(maint_res.get("main_shuffle_partitions")) != "4":
+        raise AssertionError(f"Main session shuffle.partitions mutated: {maint_res}")
+
+    # 3. Verify Q1/Q2/Q3 streaming queries remain active
+    active_queries = payload.get("active_queries", {})
+    for expected_q in ("q1_fast_path", "q2_bronze_dlq", "q3_silver"):
+        if not active_queries.get(expected_q, False):
+            raise AssertionError(f"Streaming query {expected_q} is not active: {active_queries}")
+
+    return payload
+
+
+def main() -> int:
+    print("[1/4] Checking container status and OOMKilled == False...")
+    containers = check_containers_running_and_no_oom()
+    print(json.dumps(containers, indent=2))
+
+    print("[2/4] Checking container RAM usage vs limits...")
+    ram_stats = check_container_ram_limits()
+    print(json.dumps(ram_stats, indent=2))
+
+    print("[3/4] Checking disk footprint (< 5.5 GB) and Kafka 32 MB segments...")
+    disk_info = check_disk_footprint_and_kafka_segments()
+    print(json.dumps(disk_info, indent=2))
+
+    print("[4/4] Verifying maint newSession() cycle and active streaming queries...")
+    maint_info = check_maint_new_session_and_active_streams()
+    print(json.dumps(maint_info, indent=2))
+
+    print("POC P1 PASSED: 0 OOMKilled, RAM & Disk within limits, maint newSession() verified.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
