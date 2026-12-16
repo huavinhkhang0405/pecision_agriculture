@@ -51,10 +51,10 @@
    - Hàm thuần Python validate JSON payload theo `telemetry.v4.json`, kiểm tra `event_uuid` hợp lệ, kiểm tra biên `raw_event_time` trong `[-24h, +5s]` so với `log_append_time`.
    - Trả về kết quả phân loại `(is_valid, error_code, parsed_record)` để Q2 định tuyến vào DLQ hoặc Bronze.
 6. **`v4/src/streaming/state_machine_core.py`** *(Mô-đun thuần Python — không import `pyspark`)*:
-   - Cài đặt lõi thuật toán: sắp xếp tất định theo `(raw_event_time, kafka_offset)` (tie-break khi `dt == 0`), bỏ qua cập nhật state nếu bản tin trễ (`dt <= 0`, không reset oan `k_off`), Debouncing (`k_on=3`, `k_off=6`), Hysteresis, mảng vòng **72 ô giờ** (xóa các ô `last_hour+1 .. min(curr_hour, last_hour+72)` **trước** khi cộng `min(dt, 60s)`), và đọc dự báo `forecasts/date=YYYY-MM-DD.json` (UTC+7, **không** cache âm `UNKNOWN`).
+   - Order events deterministically by `(raw_event_time, kafka_partition, kafka_offset)`; offsets are only comparable within a partition. Ignore late events without incorrectly resetting `k_off`; retain `k_on=3` / `k_off=6` debouncing, hysteresis, the 72-hour ring buffer (clear `last_hour+1 .. min(curr_hour, last_hour+72)` before adding `min(dt, 60s)`), and UTC+7 forecast loading without negative-caching `UNKNOWN`.
 7. **`v4/src/streaming/q1_fast_path.py`**:
    - Skeleton `Q1` đọc từ Kafka (không đặt `.withWatermark`, dùng `GroupStateTimeout.NoTimeout`), gọi `state_machine_core.py` trong `applyInPandasWithState`.
-   - Trong `foreachBatch`: thực hiện **pre-dedup theo `station_id`** (giữ bản có `(raw_event_time, kafka_offset)` lớn nhất) trước khi upsert `station_current_status` để chặn lỗi `CardinalityViolation`; ghi `realtime_decisions` bằng `ON CONFLICT (event_uuid, raw_event_time) DO NOTHING`.
+   - In `foreachBatch`, discard late events and pre-deduplicate `station_current_status` to one latest row per station by `(raw_event_time, kafka_partition, kafka_offset)` before `execute_values`, preventing PostgreSQL `CardinalityViolation`. Insert `realtime_decisions` with `ON CONFLICT (event_uuid, event_time) DO NOTHING`.
 8. **`v4/src/streaming/q2_bronze_dlq.py`**:
    - Skeleton `Q2`: ghi Delta Bronze + là **đầu mối duy nhất** ghi các bản ghi vi phạm schema hoặc vượt biên `[-24h, +5s]` sang DLQ, sử dụng `.coalesce(1)` khi ghi batch.
 9. **`v4/src/streaming/q3_silver.py`**:
@@ -63,7 +63,7 @@
     - Hàm bảo trì dùng **`spark.newSession()`** với `spark.sql.shuffle.partitions=32` để chạy Delta `OPTIMIZE` / `VACUUM` và bảo trì phân vùng PostgreSQL lệch pha mà không khóa `Q1`.
 11. **Unit tests độc lập**:
     - `v4/tests/unit/test_contract_validator.py`: test trên `v4/tests/fixtures/sample_telemetry.jsonl` (bản tin chuẩn, trễ `10–90s`, vượt biên `[-24h, +5s]`, sai schema).
-    - `v4/tests/unit/test_state_machine_core.py`: test debouncing `k_on=3`/`k_off=6`, tie-break `(raw_event_time, kafka_offset)`, bản tin trễ không reset `k_off`, mất tín hiệu `96h` xóa sạch mảng 72h, đọc forecast UTC+7 (không negative-cache `UNKNOWN`).
+    - `v4/tests/unit/test_state_machine_core.py`: cover `k_on=3` / `k_off=6` debouncing, `(raw_event_time, kafka_partition, kafka_offset)` ordering, late events not resetting `k_off`, clearing the 72-hour ring buffer after 96 hours without signal, and UTC+7 forecast loading without negative-caching `UNKNOWN`.
 
 ---
 
@@ -76,7 +76,7 @@
 
 ### Lớp 2 — Checklist Review Logic của TV1 (chỉ chạy sau khi CI XANH)
 1. **Không import `pyspark` trong `state_machine_core.py`**: Đảm bảo lõi trạng thái test được thuần Python.
-2. **Pre-dedup & Lũy đẳng Q1**: Trong `q1_fast_path.py`, dữ liệu vào `station_current_status` được lọc còn đúng 1 dòng/trạm (`max(raw_event_time, kafka_offset)`) trước `execute_values`; `realtime_decisions` có `ON CONFLICT (event_uuid, raw_event_time) DO NOTHING`; Q1 **không** gắn `.withWatermark(...)`.
+2. **Q1 pre-deduplication and idempotency**: `q1_fast_path.py` excludes late events from status updates and keeps one latest row per station (`max(raw_event_time, kafka_partition, kafka_offset)`) before `execute_values`; `realtime_decisions` uses `ON CONFLICT (event_uuid, event_time) DO NOTHING`; Q1 does **not** use `.withWatermark(...)`.
 3. **Một đầu mối DLQ & `[-24h, +5s]`**: Chỉ `q2_bronze_dlq.py` ghi DLQ; `contract_validator.py` kẹp `raw_event_time` đúng `[-24h, +5s]` so với `LogAppendTime` và `event_uuid` không phụ thuộc `payload_hash`.
 4. **Mảng 72h & Forecast UTC+7**: Dọn vòng `last_hour+1..min(curr_hour, last_hour+72)` chạy **trước** bước cộng `min(dt, 60s)`; đọc forecast JSON theo ngày UTC+7 không cache âm `UNKNOWN`.
 5. **Cô lập `maint_worker.py`**: Sử dụng `spark.newSession()` và cấu hình `shuffle.partitions=32`.

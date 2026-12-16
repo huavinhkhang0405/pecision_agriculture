@@ -1,9 +1,10 @@
 """Pure-Python irrigation state machine core (no PySpark dependency).
 
-Implements deterministic event ordering by (raw_event_time, kafka_offset),
-late-event protection (dt <= 0), k_on/k_off debouncing with hysteresis,
-72-hour sliding-window EC_w accumulation via a 72-slot ring buffer, and
-UTC+7 forecast loading without negative caching of UNKNOWN results.
+Implements deterministic event ordering by
+(raw_event_time, kafka_partition, kafka_offset), late-event protection,
+k_on/k_off debouncing with hysteresis, 72-hour sliding-window EC_w
+accumulation via a 72-slot ring buffer, and UTC+7 forecast loading without
+negative caching of UNKNOWN results.
 """
 
 from __future__ import annotations
@@ -74,6 +75,7 @@ class StationState:
     k_off_count: int = 0
     last_event_time_epoch: Optional[float] = None
     last_kafka_offset: int = -1
+    last_kafka_partition: Optional[int] = None
     ring_ec_sec: list[float] = field(default_factory=lambda: [0.0] * RING_SIZE_HOURS)
     ring_dt_sec: list[float] = field(default_factory=lambda: [0.0] * RING_SIZE_HOURS)
     ec_e_72h: float = 0.0
@@ -87,6 +89,7 @@ class StationState:
             "k_off_count": self.k_off_count,
             "last_event_time_epoch": self.last_event_time_epoch,
             "last_kafka_offset": self.last_kafka_offset,
+            "last_kafka_partition": self.last_kafka_partition,
             "ring_ec_sec": list(self.ring_ec_sec),
             "ring_dt_sec": list(self.ring_dt_sec),
             "ec_e_72h": self.ec_e_72h,
@@ -102,6 +105,11 @@ class StationState:
             k_off_count=int(data.get("k_off_count", 0)),
             last_event_time_epoch=data.get("last_event_time_epoch"),
             last_kafka_offset=int(data.get("last_kafka_offset", -1)),
+            last_kafka_partition=(
+                int(data["last_kafka_partition"])
+                if data.get("last_kafka_partition") is not None
+                else None
+            ),
             ring_ec_sec=list(data.get("ring_ec_sec", [0.0] * RING_SIZE_HOURS)),
             ring_dt_sec=list(data.get("ring_dt_sec", [0.0] * RING_SIZE_HOURS)),
             ec_e_72h=float(data.get("ec_e_72h", 0.0)),
@@ -116,6 +124,7 @@ class DecisionOutput:
     station_id: str
     cell_id: str
     raw_event_time: str
+    kafka_partition: int
     kafka_offset: int
     raw_command: str
     decision_reason: str
@@ -162,6 +171,7 @@ def process_station_event(
     ec_w = float(event["EC_w"])
     vwc = float(event["VWC"])
     rain_flag = bool(event["rain_flag"])
+    kafka_partition = int(event.get("kafka_partition", 0))
     kafka_offset = int(event.get("kafka_offset", 0))
 
     dt_utc = parse_utc_timestamp(event["raw_event_time"])
@@ -177,15 +187,25 @@ def process_station_event(
                 theta_hat = float(cell_forecast["theta_hat"])
                 forecast_status = "OK"
 
-    # Late or duplicate event: compare (curr_epoch, kafka_offset) so same-timestamp
-    # events with strictly increasing kafka_offset are processed deterministically.
+    # Kafka offsets are partition-scoped; include the partition for a stable
+    # ordering when station_id is recovered from a keyless Kafka message.
     if state.last_event_time_epoch is not None:
-        if (curr_epoch, kafka_offset) <= (state.last_event_time_epoch, state.last_kafka_offset):
+        last_partition = (
+            state.last_kafka_partition
+            if state.last_kafka_partition is not None
+            else kafka_partition
+        )
+        if (curr_epoch, kafka_partition, kafka_offset) <= (
+            state.last_event_time_epoch,
+            last_partition,
+            state.last_kafka_offset,
+        ):
             return DecisionOutput(
                 event_uuid=event_uuid,
                 station_id=station_id,
                 cell_id=cell_id,
                 raw_event_time=dt_utc.isoformat(),
+                kafka_partition=kafka_partition,
                 kafka_offset=kafka_offset,
                 raw_command=state.current_command,
                 decision_reason="IGNORED_LATE_EVENT",
@@ -219,6 +239,7 @@ def process_station_event(
 
     state.last_event_time_epoch = curr_epoch
     state.last_kafka_offset = kafka_offset
+    state.last_kafka_partition = kafka_partition
 
     # Evaluate irrigation decision with salinity lockout, leaching, and debouncing.
     if ec_w >= ec_w_lockout or state.ec_e_72h >= ec_e_72h_lockout:
@@ -300,6 +321,7 @@ def process_station_event(
         station_id=station_id,
         cell_id=cell_id,
         raw_event_time=dt_utc.isoformat(),
+        kafka_partition=kafka_partition,
         kafka_offset=kafka_offset,
         raw_command=state.current_command,
         decision_reason=reason,
@@ -318,11 +340,12 @@ def process_station_batch(
     events: Sequence[dict[str, Any]],
     **kwargs: Any,
 ) -> list[DecisionOutput]:
-    """Sort a micro-batch deterministically by (raw_event_time, kafka_offset) and process."""
+    """Sort by event time, Kafka partition, and partition-scoped offset before processing."""
     sorted_events = sorted(
         events,
         key=lambda ev: (
             parse_utc_timestamp(ev["raw_event_time"]).timestamp(),
+            int(ev.get("kafka_partition", 0)),
             int(ev.get("kafka_offset", 0)),
         ),
     )

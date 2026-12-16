@@ -22,6 +22,7 @@ def _ev(
     vwc: float,
     ec_w: float = 1.0,
     rain_flag: bool = False,
+    kafka_partition: int = 0,
     kafka_offset: int = 1,
     station_id: str = "STN_001",
     cell_id: str = "CELL_000",
@@ -34,6 +35,7 @@ def _ev(
         "EC_w": ec_w,
         "VWC": vwc,
         "rain_flag": rain_flag,
+        "kafka_partition": kafka_partition,
         "kafka_offset": kafka_offset,
     }
 
@@ -69,7 +71,7 @@ def test_debouncing_k_on_3_and_k_off_6() -> None:
     assert out_off.decision_reason == "DEBOUNCE_OFF"
 
 
-def test_tie_break_deterministic_by_raw_event_time_and_kafka_offset() -> None:
+def test_tie_break_deterministic_by_event_time_partition_and_offset() -> None:
     t0 = "2026-12-16T01:00:00+00:00"
     state_a = StationState(station_id="STN_001")
     state_b = StationState(station_id="STN_001")
@@ -92,6 +94,33 @@ def test_tie_break_deterministic_by_raw_event_time_and_kafka_offset() -> None:
     # Same timestamp with smaller/equal offset must be ignored
     dup_out = process_station_event(state_a, _ev(t0, vwc=0.25, ec_w=1.0, kafka_offset=15))
     assert dup_out.ignored_late is True
+    assert state_a.last_kafka_offset == 20
+
+
+def test_same_timestamp_ordering_uses_partition_then_partition_offset() -> None:
+    t0 = "2026-12-16T01:00:00+00:00"
+    state = StationState(station_id="STN_001")
+
+    outputs = process_station_batch(
+        state,
+        [
+            _ev(t0, vwc=0.25, kafka_partition=1, kafka_offset=2),
+            _ev(t0, vwc=0.25, kafka_partition=0, kafka_offset=100),
+        ],
+    )
+
+    assert [(out.kafka_partition, out.kafka_offset) for out in outputs] == [(0, 100), (1, 2)]
+    assert not any(out.ignored_late for out in outputs)
+    assert state.last_kafka_partition == 1
+    assert state.last_kafka_offset == 2
+
+    state = StationState.from_dict(state.to_dict())
+    older_partition_event = process_station_event(
+        state, _ev(t0, vwc=0.25, kafka_partition=0, kafka_offset=101)
+    )
+    assert older_partition_event.ignored_late is True
+    assert state.last_kafka_partition == 1
+    assert state.last_kafka_offset == 2
 
 
 def test_late_event_does_not_reset_k_off() -> None:
@@ -199,15 +228,23 @@ def test_forecast_utc7_no_negative_caching(tmp_path: Path) -> None:
     assert "2026-12-16" in cache
 
 
-def test_pre_dedup_station_latest_keeps_max_event_time_and_offset() -> None:
+def test_pre_dedup_station_latest_ignores_late_rows_and_uses_partition_order() -> None:
     rows = [
         {"station_id": "STN_001", "raw_event_time": "2026-12-16T00:00:00Z", "kafka_offset": 1},
-        {"station_id": "STN_001", "raw_event_time": "2026-12-16T00:00:10Z", "kafka_offset": 2},
-        {"station_id": "STN_001", "raw_event_time": "2026-12-16T00:00:10Z", "kafka_offset": 5},
+        {"station_id": "STN_001", "raw_event_time": "2026-12-16T00:00:10Z", "kafka_partition": 0, "kafka_offset": 5},
+        {"station_id": "STN_001", "raw_event_time": "2026-12-16T00:00:10Z", "kafka_partition": 1, "kafka_offset": 2},
+        {
+            "station_id": "STN_001",
+            "raw_event_time": "2026-12-16T00:00:10Z",
+            "kafka_partition": 1,
+            "kafka_offset": 99,
+            "ignored_late": True,
+        },
         {"station_id": "STN_002", "raw_event_time": "2026-12-16T00:00:05Z", "kafka_offset": 3},
     ]
     deduped = pre_dedup_station_latest(rows)
     by_station = {r["station_id"]: r for r in deduped}
     assert len(deduped) == 2
-    assert by_station["STN_001"]["kafka_offset"] == 5
+    assert by_station["STN_001"]["kafka_partition"] == 1
+    assert by_station["STN_001"]["kafka_offset"] == 2
     assert by_station["STN_002"]["kafka_offset"] == 3

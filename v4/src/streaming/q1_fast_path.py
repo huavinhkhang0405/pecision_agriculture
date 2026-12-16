@@ -6,9 +6,10 @@ Design invariants (Sprint 1 / Gate 1B):
   all state transitions to pure-Python `state_machine_core.py`.
 - Never writes to DLQ (Q2 is the sole DLQ owner).
 - Pre-deduplicates `station_current_status` rows by `station_id` keeping
-  `max((raw_event_time, kafka_offset))` before `execute_values` to prevent
-  PostgreSQL `CardinalityViolation`.
-- Inserts into `realtime_decisions` using `ON CONFLICT (event_uuid, raw_event_time) DO NOTHING`.
+  the latest non-late `(raw_event_time, kafka_partition, kafka_offset)` row
+  before `execute_values` to prevent PostgreSQL `CardinalityViolation`.
+- Inserts into `realtime_decisions` using
+  `ON CONFLICT (event_uuid, event_time) DO NOTHING`.
 """
 
 from __future__ import annotations
@@ -26,17 +27,20 @@ from v4.src.streaming.state_machine_core import (
 
 
 def pre_dedup_station_latest(rows: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Keep exactly one row per station_id with max(raw_event_time, kafka_offset)."""
-    latest_by_station: dict[str, tuple[float, int, dict[str, Any]]] = {}
+    """Keep the latest non-late row per station using partition-scoped Kafka offsets."""
+    latest_by_station: dict[str, tuple[float, int, int, dict[str, Any]]] = {}
     for row in rows:
+        if row.get("ignored_late", False):
+            continue
         station_id = str(row["station_id"])
         ts_epoch = parse_utc_timestamp(row["raw_event_time"]).timestamp()
+        partition = int(row.get("kafka_partition", 0))
         offset = int(row.get("kafka_offset", 0))
-        candidate_key = (ts_epoch, offset)
+        candidate_key = (ts_epoch, partition, offset)
         existing = latest_by_station.get(station_id)
-        if existing is None or candidate_key > (existing[0], existing[1]):
-            latest_by_station[station_id] = (ts_epoch, offset, row)
-    return [entry[2] for entry in latest_by_station.values()]
+        if existing is None or candidate_key > (existing[0], existing[1], existing[2]):
+            latest_by_station[station_id] = (ts_epoch, partition, offset, row)
+    return [entry[3] for entry in latest_by_station.values()]
 
 
 def _write_batch_to_postgres(
@@ -162,6 +166,7 @@ def _stateful_station_eval(
             )
             if is_valid and parsed is not None:
                 parsed["kafka_offset"] = int(rec["kafka_offset"])
+                parsed["kafka_partition"] = int(rec["kafka_partition"])
                 events.append(parsed)
 
     if not events:
@@ -182,6 +187,7 @@ def _stateful_station_eval(
             "station_id": d.station_id,
             "cell_id": d.cell_id,
             "raw_event_time": d.raw_event_time,
+            "kafka_partition": d.kafka_partition,
             "kafka_offset": d.kafka_offset,
             "raw_command": d.raw_command,
             "decision_reason": d.decision_reason,
@@ -238,6 +244,7 @@ def start_q1_fast_path(
             ).alias("station_id"),
             F.col("value").cast("string").alias("raw_payload"),
             F.col("timestamp").cast("string").alias("log_append_time"),
+            F.col("partition").cast("int").alias("kafka_partition"),
             F.col("offset").cast("long").alias("kafka_offset"),
         )
         .filter(F.col("station_id").isNotNull())
@@ -249,6 +256,7 @@ def start_q1_fast_path(
             StructField("station_id", StringType(), False),
             StructField("cell_id", StringType(), False),
             StructField("raw_event_time", StringType(), False),
+            StructField("kafka_partition", LongType(), False),
             StructField("kafka_offset", LongType(), False),
             StructField("raw_command", StringType(), False),
             StructField("decision_reason", StringType(), False),

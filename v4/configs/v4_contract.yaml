@@ -26,6 +26,7 @@ state_machine:
   failsafe_timeout_seconds: 60
   tie_break_order:
     - raw_event_time
+    - kafka_partition
     - kafka_offset
   negative_cache_unknown_forecast: false
 
