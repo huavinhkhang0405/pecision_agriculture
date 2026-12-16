@@ -1,0 +1,3506 @@
+version: v4.0
+region: An Giang - Dong Thap
+reference_grid: configs/deployment_cells.yaml
+total_cells: 42
+total_stations: 500
+stations:
+- station_id: STN_001
+  cell_id: CELL_000
+  research_cell_id: 0
+  province: An Giang
+  latitude: 11.00976
+  longitude: 104.66675
+  salinity_risk_tier: LOW
+- station_id: STN_002
+  cell_id: CELL_000
+  research_cell_id: 0
+  province: An Giang
+  latitude: 10.98425
+  longitude: 104.68062
+  salinity_risk_tier: LOW
+- station_id: STN_003
+  cell_id: CELL_000
+  research_cell_id: 0
+  province: An Giang
+  latitude: 11.01655
+  longitude: 104.71237
+  salinity_risk_tier: LOW
+- station_id: STN_004
+  cell_id: CELL_000
+  research_cell_id: 0
+  province: An Giang
+  latitude: 11.02745
+  longitude: 104.67109
+  salinity_risk_tier: LOW
+- station_id: STN_005
+  cell_id: CELL_000
+  research_cell_id: 0
+  province: An Giang
+  latitude: 10.99453
+  longitude: 104.66709
+  salinity_risk_tier: LOW
+- station_id: STN_006
+  cell_id: CELL_000
+  research_cell_id: 0
+  province: An Giang
+  latitude: 10.9803
+  longitude: 104.70037
+  salinity_risk_tier: LOW
+- station_id: STN_007
+  cell_id: CELL_000
+  research_cell_id: 0
+  province: An Giang
+  latitude: 10.96686
+  longitude: 104.67892
+  salinity_risk_tier: LOW
+- station_id: STN_008
+  cell_id: CELL_000
+  research_cell_id: 0
+  province: An Giang
+  latitude: 11.01049
+  longitude: 104.70315
+  salinity_risk_tier: LOW
+- station_id: STN_009
+  cell_id: CELL_000
+  research_cell_id: 0
+  province: An Giang
+  latitude: 10.98043
+  longitude: 104.70625
+  salinity_risk_tier: LOW
+- station_id: STN_010
+  cell_id: CELL_000
+  research_cell_id: 0
+  province: An Giang
+  latitude: 11.02166
+  longitude: 104.66545
+  salinity_risk_tier: LOW
+- station_id: STN_011
+  cell_id: CELL_000
+  research_cell_id: 0
+  province: An Giang
+  latitude: 11.02141
+  longitude: 104.71387
+  salinity_risk_tier: LOW
+- station_id: STN_012
+  cell_id: CELL_000
+  research_cell_id: 0
+  province: An Giang
+  latitude: 10.98882
+  longitude: 104.67588
+  salinity_risk_tier: LOW
+- station_id: STN_013
+  cell_id: CELL_001
+  research_cell_id: 1
+  province: An Giang
+  latitude: 11.032
+  longitude: 104.78856
+  salinity_risk_tier: LOW
+- station_id: STN_014
+  cell_id: CELL_001
+  research_cell_id: 1
+  province: An Giang
+  latitude: 10.97149
+  longitude: 104.77177
+  salinity_risk_tier: LOW
+- station_id: STN_015
+  cell_id: CELL_001
+  research_cell_id: 1
+  province: An Giang
+  latitude: 11.02432
+  longitude: 104.80726
+  salinity_risk_tier: LOW
+- station_id: STN_016
+  cell_id: CELL_001
+  research_cell_id: 1
+  province: An Giang
+  latitude: 11.0215
+  longitude: 104.81608
+  salinity_risk_tier: LOW
+- station_id: STN_017
+  cell_id: CELL_001
+  research_cell_id: 1
+  province: An Giang
+  latitude: 11.00254
+  longitude: 104.83312
+  salinity_risk_tier: LOW
+- station_id: STN_018
+  cell_id: CELL_001
+  research_cell_id: 1
+  province: An Giang
+  latitude: 10.9915
+  longitude: 104.80364
+  salinity_risk_tier: LOW
+- station_id: STN_019
+  cell_id: CELL_001
+  research_cell_id: 1
+  province: An Giang
+  latitude: 11.02306
+  longitude: 104.8083
+  salinity_risk_tier: LOW
+- station_id: STN_020
+  cell_id: CELL_001
+  research_cell_id: 1
+  province: An Giang
+  latitude: 11.02532
+  longitude: 104.80541
+  salinity_risk_tier: LOW
+- station_id: STN_021
+  cell_id: CELL_001
+  research_cell_id: 1
+  province: An Giang
+  latitude: 11.01432
+  longitude: 104.76821
+  salinity_risk_tier: LOW
+- station_id: STN_022
+  cell_id: CELL_001
+  research_cell_id: 1
+  province: An Giang
+  latitude: 10.98095
+  longitude: 104.78526
+  salinity_risk_tier: LOW
+- station_id: STN_023
+  cell_id: CELL_001
+  research_cell_id: 1
+  province: An Giang
+  latitude: 10.97059
+  longitude: 104.7813
+  salinity_risk_tier: LOW
+- station_id: STN_024
+  cell_id: CELL_001
+  research_cell_id: 1
+  province: An Giang
+  latitude: 10.97207
+  longitude: 104.78446
+  salinity_risk_tier: LOW
+- station_id: STN_025
+  cell_id: CELL_002
+  research_cell_id: 2
+  province: An Giang
+  latitude: 11.0095
+  longitude: 104.89054
+  salinity_risk_tier: LOW
+- station_id: STN_026
+  cell_id: CELL_002
+  research_cell_id: 2
+  province: An Giang
+  latitude: 10.99091
+  longitude: 104.87967
+  salinity_risk_tier: LOW
+- station_id: STN_027
+  cell_id: CELL_002
+  research_cell_id: 2
+  province: An Giang
+  latitude: 10.98369
+  longitude: 104.93057
+  salinity_risk_tier: LOW
+- station_id: STN_028
+  cell_id: CELL_002
+  research_cell_id: 2
+  province: An Giang
+  latitude: 11.01036
+  longitude: 104.90764
+  salinity_risk_tier: LOW
+- station_id: STN_029
+  cell_id: CELL_002
+  research_cell_id: 2
+  province: An Giang
+  latitude: 10.97698
+  longitude: 104.91604
+  salinity_risk_tier: LOW
+- station_id: STN_030
+  cell_id: CELL_002
+  research_cell_id: 2
+  province: An Giang
+  latitude: 10.97644
+  longitude: 104.89156
+  salinity_risk_tier: LOW
+- station_id: STN_031
+  cell_id: CELL_002
+  research_cell_id: 2
+  province: An Giang
+  latitude: 11.03427
+  longitude: 104.9098
+  salinity_risk_tier: LOW
+- station_id: STN_032
+  cell_id: CELL_002
+  research_cell_id: 2
+  province: An Giang
+  latitude: 11.00399
+  longitude: 104.91292
+  salinity_risk_tier: LOW
+- station_id: STN_033
+  cell_id: CELL_002
+  research_cell_id: 2
+  province: An Giang
+  latitude: 11.024
+  longitude: 104.91932
+  salinity_risk_tier: LOW
+- station_id: STN_034
+  cell_id: CELL_002
+  research_cell_id: 2
+  province: An Giang
+  latitude: 10.98103
+  longitude: 104.86725
+  salinity_risk_tier: LOW
+- station_id: STN_035
+  cell_id: CELL_002
+  research_cell_id: 2
+  province: An Giang
+  latitude: 10.98708
+  longitude: 104.88374
+  salinity_risk_tier: LOW
+- station_id: STN_036
+  cell_id: CELL_002
+  research_cell_id: 2
+  province: An Giang
+  latitude: 10.97977
+  longitude: 104.931
+  salinity_risk_tier: LOW
+- station_id: STN_037
+  cell_id: CELL_003
+  research_cell_id: 3
+  province: An Giang
+  latitude: 11.02635
+  longitude: 104.98703
+  salinity_risk_tier: LOW
+- station_id: STN_038
+  cell_id: CELL_003
+  research_cell_id: 3
+  province: An Giang
+  latitude: 11.01088
+  longitude: 104.99269
+  salinity_risk_tier: LOW
+- station_id: STN_039
+  cell_id: CELL_003
+  research_cell_id: 3
+  province: An Giang
+  latitude: 11.02902
+  longitude: 104.99712
+  salinity_risk_tier: LOW
+- station_id: STN_040
+  cell_id: CELL_003
+  research_cell_id: 3
+  province: An Giang
+  latitude: 10.98354
+  longitude: 104.98226
+  salinity_risk_tier: LOW
+- station_id: STN_041
+  cell_id: CELL_003
+  research_cell_id: 3
+  province: An Giang
+  latitude: 11.0043
+  longitude: 104.98339
+  salinity_risk_tier: LOW
+- station_id: STN_042
+  cell_id: CELL_003
+  research_cell_id: 3
+  province: An Giang
+  latitude: 11.00592
+  longitude: 105.02785
+  salinity_risk_tier: LOW
+- station_id: STN_043
+  cell_id: CELL_003
+  research_cell_id: 3
+  province: An Giang
+  latitude: 10.99296
+  longitude: 104.98035
+  salinity_risk_tier: LOW
+- station_id: STN_044
+  cell_id: CELL_003
+  research_cell_id: 3
+  province: An Giang
+  latitude: 11.03483
+  longitude: 105.00067
+  salinity_risk_tier: LOW
+- station_id: STN_045
+  cell_id: CELL_003
+  research_cell_id: 3
+  province: An Giang
+  latitude: 10.97136
+  longitude: 104.9683
+  salinity_risk_tier: LOW
+- station_id: STN_046
+  cell_id: CELL_003
+  research_cell_id: 3
+  province: An Giang
+  latitude: 10.97268
+  longitude: 105.00892
+  salinity_risk_tier: LOW
+- station_id: STN_047
+  cell_id: CELL_003
+  research_cell_id: 3
+  province: An Giang
+  latitude: 11.02045
+  longitude: 104.99455
+  salinity_risk_tier: LOW
+- station_id: STN_048
+  cell_id: CELL_003
+  research_cell_id: 3
+  province: An Giang
+  latitude: 10.96945
+  longitude: 104.99171
+  salinity_risk_tier: LOW
+- station_id: STN_049
+  cell_id: CELL_004
+  research_cell_id: 4
+  province: An Giang
+  latitude: 11.03473
+  longitude: 105.10204
+  salinity_risk_tier: LOW
+- station_id: STN_050
+  cell_id: CELL_004
+  research_cell_id: 4
+  province: An Giang
+  latitude: 11.03298
+  longitude: 105.12525
+  salinity_risk_tier: LOW
+- station_id: STN_051
+  cell_id: CELL_004
+  research_cell_id: 4
+  province: An Giang
+  latitude: 10.9658
+  longitude: 105.11545
+  salinity_risk_tier: LOW
+- station_id: STN_052
+  cell_id: CELL_004
+  research_cell_id: 4
+  province: An Giang
+  latitude: 11.01272
+  longitude: 105.10259
+  salinity_risk_tier: LOW
+- station_id: STN_053
+  cell_id: CELL_004
+  research_cell_id: 4
+  province: An Giang
+  latitude: 10.98368
+  longitude: 105.10987
+  salinity_risk_tier: LOW
+- station_id: STN_054
+  cell_id: CELL_004
+  research_cell_id: 4
+  province: An Giang
+  latitude: 10.97281
+  longitude: 105.09543
+  salinity_risk_tier: LOW
+- station_id: STN_055
+  cell_id: CELL_004
+  research_cell_id: 4
+  province: An Giang
+  latitude: 10.99676
+  longitude: 105.13177
+  salinity_risk_tier: LOW
+- station_id: STN_056
+  cell_id: CELL_004
+  research_cell_id: 4
+  province: An Giang
+  latitude: 11.02631
+  longitude: 105.08344
+  salinity_risk_tier: LOW
+- station_id: STN_057
+  cell_id: CELL_004
+  research_cell_id: 4
+  province: An Giang
+  latitude: 11.00004
+  longitude: 105.07751
+  salinity_risk_tier: LOW
+- station_id: STN_058
+  cell_id: CELL_004
+  research_cell_id: 4
+  province: An Giang
+  latitude: 11.02888
+  longitude: 105.12594
+  salinity_risk_tier: LOW
+- station_id: STN_059
+  cell_id: CELL_004
+  research_cell_id: 4
+  province: An Giang
+  latitude: 10.98589
+  longitude: 105.10973
+  salinity_risk_tier: LOW
+- station_id: STN_060
+  cell_id: CELL_004
+  research_cell_id: 4
+  province: An Giang
+  latitude: 11.00763
+  longitude: 105.0757
+  salinity_risk_tier: LOW
+- station_id: STN_061
+  cell_id: CELL_005
+  research_cell_id: 5
+  province: An Giang
+  latitude: 11.01838
+  longitude: 105.20276
+  salinity_risk_tier: LOW
+- station_id: STN_062
+  cell_id: CELL_005
+  research_cell_id: 5
+  province: An Giang
+  latitude: 11.0195
+  longitude: 105.20212
+  salinity_risk_tier: LOW
+- station_id: STN_063
+  cell_id: CELL_005
+  research_cell_id: 5
+  province: An Giang
+  latitude: 10.96504
+  longitude: 105.18769
+  salinity_risk_tier: LOW
+- station_id: STN_064
+  cell_id: CELL_005
+  research_cell_id: 5
+  province: An Giang
+  latitude: 10.96636
+  longitude: 105.23004
+  salinity_risk_tier: LOW
+- station_id: STN_065
+  cell_id: CELL_005
+  research_cell_id: 5
+  province: An Giang
+  latitude: 11.02651
+  longitude: 105.22322
+  salinity_risk_tier: LOW
+- station_id: STN_066
+  cell_id: CELL_005
+  research_cell_id: 5
+  province: An Giang
+  latitude: 10.98653
+  longitude: 105.16905
+  salinity_risk_tier: LOW
+- station_id: STN_067
+  cell_id: CELL_005
+  research_cell_id: 5
+  province: An Giang
+  latitude: 11.02646
+  longitude: 105.23129
+  salinity_risk_tier: LOW
+- station_id: STN_068
+  cell_id: CELL_005
+  research_cell_id: 5
+  province: An Giang
+  latitude: 10.971
+  longitude: 105.19902
+  salinity_risk_tier: LOW
+- station_id: STN_069
+  cell_id: CELL_005
+  research_cell_id: 5
+  province: An Giang
+  latitude: 10.96984
+  longitude: 105.21824
+  salinity_risk_tier: LOW
+- station_id: STN_070
+  cell_id: CELL_005
+  research_cell_id: 5
+  province: An Giang
+  latitude: 11.01861
+  longitude: 105.17399
+  salinity_risk_tier: LOW
+- station_id: STN_071
+  cell_id: CELL_005
+  research_cell_id: 5
+  province: An Giang
+  latitude: 10.99827
+  longitude: 105.20349
+  salinity_risk_tier: LOW
+- station_id: STN_072
+  cell_id: CELL_005
+  research_cell_id: 5
+  province: An Giang
+  latitude: 10.98355
+  longitude: 105.22607
+  salinity_risk_tier: LOW
+- station_id: STN_073
+  cell_id: CELL_006
+  research_cell_id: 6
+  province: An Giang
+  latitude: 10.99462
+  longitude: 105.27983
+  salinity_risk_tier: LOW
+- station_id: STN_074
+  cell_id: CELL_006
+  research_cell_id: 6
+  province: An Giang
+  latitude: 11.00275
+  longitude: 105.3161
+  salinity_risk_tier: LOW
+- station_id: STN_075
+  cell_id: CELL_006
+  research_cell_id: 6
+  province: An Giang
+  latitude: 10.97908
+  longitude: 105.28682
+  salinity_risk_tier: LOW
+- station_id: STN_076
+  cell_id: CELL_006
+  research_cell_id: 6
+  province: An Giang
+  latitude: 11.03466
+  longitude: 105.31049
+  salinity_risk_tier: LOW
+- station_id: STN_077
+  cell_id: CELL_006
+  research_cell_id: 6
+  province: An Giang
+  latitude: 10.99567
+  longitude: 105.30123
+  salinity_risk_tier: LOW
+- station_id: STN_078
+  cell_id: CELL_006
+  research_cell_id: 6
+  province: An Giang
+  latitude: 10.97347
+  longitude: 105.28073
+  salinity_risk_tier: LOW
+- station_id: STN_079
+  cell_id: CELL_006
+  research_cell_id: 6
+  province: An Giang
+  latitude: 10.98867
+  longitude: 105.30618
+  salinity_risk_tier: LOW
+- station_id: STN_080
+  cell_id: CELL_006
+  research_cell_id: 6
+  province: An Giang
+  latitude: 10.98111
+  longitude: 105.28042
+  salinity_risk_tier: LOW
+- station_id: STN_081
+  cell_id: CELL_006
+  research_cell_id: 6
+  province: An Giang
+  latitude: 10.96997
+  longitude: 105.30918
+  salinity_risk_tier: LOW
+- station_id: STN_082
+  cell_id: CELL_006
+  research_cell_id: 6
+  province: An Giang
+  latitude: 10.98103
+  longitude: 105.32838
+  salinity_risk_tier: LOW
+- station_id: STN_083
+  cell_id: CELL_006
+  research_cell_id: 6
+  province: An Giang
+  latitude: 11.02517
+  longitude: 105.26996
+  salinity_risk_tier: LOW
+- station_id: STN_084
+  cell_id: CELL_006
+  research_cell_id: 6
+  province: An Giang
+  latitude: 10.98166
+  longitude: 105.31183
+  salinity_risk_tier: LOW
+- station_id: STN_085
+  cell_id: CELL_007
+  research_cell_id: 7
+  province: Dong Thap
+  latitude: 10.98
+  longitude: 105.37426
+  salinity_risk_tier: LOW
+- station_id: STN_086
+  cell_id: CELL_007
+  research_cell_id: 7
+  province: Dong Thap
+  latitude: 11.03049
+  longitude: 105.40497
+  salinity_risk_tier: LOW
+- station_id: STN_087
+  cell_id: CELL_007
+  research_cell_id: 7
+  province: Dong Thap
+  latitude: 10.99809
+  longitude: 105.41992
+  salinity_risk_tier: LOW
+- station_id: STN_088
+  cell_id: CELL_007
+  research_cell_id: 7
+  province: Dong Thap
+  latitude: 11.02152
+  longitude: 105.37833
+  salinity_risk_tier: LOW
+- station_id: STN_089
+  cell_id: CELL_007
+  research_cell_id: 7
+  province: Dong Thap
+  latitude: 10.97179
+  longitude: 105.39517
+  salinity_risk_tier: LOW
+- station_id: STN_090
+  cell_id: CELL_007
+  research_cell_id: 7
+  province: Dong Thap
+  latitude: 10.99465
+  longitude: 105.39769
+  salinity_risk_tier: LOW
+- station_id: STN_091
+  cell_id: CELL_007
+  research_cell_id: 7
+  province: Dong Thap
+  latitude: 11.01604
+  longitude: 105.41214
+  salinity_risk_tier: LOW
+- station_id: STN_092
+  cell_id: CELL_007
+  research_cell_id: 7
+  province: Dong Thap
+  latitude: 11.03389
+  longitude: 105.37189
+  salinity_risk_tier: LOW
+- station_id: STN_093
+  cell_id: CELL_007
+  research_cell_id: 7
+  province: Dong Thap
+  latitude: 10.99318
+  longitude: 105.38875
+  salinity_risk_tier: LOW
+- station_id: STN_094
+  cell_id: CELL_007
+  research_cell_id: 7
+  province: Dong Thap
+  latitude: 11.02532
+  longitude: 105.38241
+  salinity_risk_tier: LOW
+- station_id: STN_095
+  cell_id: CELL_007
+  research_cell_id: 7
+  province: Dong Thap
+  latitude: 10.97831
+  longitude: 105.3964
+  salinity_risk_tier: LOW
+- station_id: STN_096
+  cell_id: CELL_007
+  research_cell_id: 7
+  province: Dong Thap
+  latitude: 10.99453
+  longitude: 105.3845
+  salinity_risk_tier: LOW
+- station_id: STN_097
+  cell_id: CELL_008
+  research_cell_id: 8
+  province: Dong Thap
+  latitude: 10.98249
+  longitude: 105.52963
+  salinity_risk_tier: LOW
+- station_id: STN_098
+  cell_id: CELL_008
+  research_cell_id: 8
+  province: Dong Thap
+  latitude: 10.99602
+  longitude: 105.52529
+  salinity_risk_tier: LOW
+- station_id: STN_099
+  cell_id: CELL_008
+  research_cell_id: 8
+  province: Dong Thap
+  latitude: 11.00352
+  longitude: 105.46854
+  salinity_risk_tier: LOW
+- station_id: STN_100
+  cell_id: CELL_008
+  research_cell_id: 8
+  province: Dong Thap
+  latitude: 11.03495
+  longitude: 105.52352
+  salinity_risk_tier: LOW
+- station_id: STN_101
+  cell_id: CELL_008
+  research_cell_id: 8
+  province: Dong Thap
+  latitude: 11.03283
+  longitude: 105.52985
+  salinity_risk_tier: LOW
+- station_id: STN_102
+  cell_id: CELL_008
+  research_cell_id: 8
+  province: Dong Thap
+  latitude: 11.02441
+  longitude: 105.47664
+  salinity_risk_tier: LOW
+- station_id: STN_103
+  cell_id: CELL_008
+  research_cell_id: 8
+  province: Dong Thap
+  latitude: 10.99899
+  longitude: 105.47996
+  salinity_risk_tier: LOW
+- station_id: STN_104
+  cell_id: CELL_008
+  research_cell_id: 8
+  province: Dong Thap
+  latitude: 10.99307
+  longitude: 105.4691
+  salinity_risk_tier: LOW
+- station_id: STN_105
+  cell_id: CELL_008
+  research_cell_id: 8
+  province: Dong Thap
+  latitude: 10.99153
+  longitude: 105.53397
+  salinity_risk_tier: LOW
+- station_id: STN_106
+  cell_id: CELL_008
+  research_cell_id: 8
+  province: Dong Thap
+  latitude: 10.98356
+  longitude: 105.51988
+  salinity_risk_tier: LOW
+- station_id: STN_107
+  cell_id: CELL_008
+  research_cell_id: 8
+  province: Dong Thap
+  latitude: 10.99685
+  longitude: 105.49461
+  salinity_risk_tier: LOW
+- station_id: STN_108
+  cell_id: CELL_008
+  research_cell_id: 8
+  province: Dong Thap
+  latitude: 11.03201
+  longitude: 105.53468
+  salinity_risk_tier: LOW
+- station_id: STN_109
+  cell_id: CELL_009
+  research_cell_id: 9
+  province: Dong Thap
+  latitude: 11.0039
+  longitude: 105.61529
+  salinity_risk_tier: LOW
+- station_id: STN_110
+  cell_id: CELL_009
+  research_cell_id: 9
+  province: Dong Thap
+  latitude: 10.97584
+  longitude: 105.58577
+  salinity_risk_tier: LOW
+- station_id: STN_111
+  cell_id: CELL_009
+  research_cell_id: 9
+  province: Dong Thap
+  latitude: 11.03281
+  longitude: 105.60554
+  salinity_risk_tier: LOW
+- station_id: STN_112
+  cell_id: CELL_009
+  research_cell_id: 9
+  province: Dong Thap
+  latitude: 11.00295
+  longitude: 105.61736
+  salinity_risk_tier: LOW
+- station_id: STN_113
+  cell_id: CELL_009
+  research_cell_id: 9
+  province: Dong Thap
+  latitude: 10.969
+  longitude: 105.60589
+  salinity_risk_tier: LOW
+- station_id: STN_114
+  cell_id: CELL_009
+  research_cell_id: 9
+  province: Dong Thap
+  latitude: 11.0002
+  longitude: 105.62469
+  salinity_risk_tier: LOW
+- station_id: STN_115
+  cell_id: CELL_009
+  research_cell_id: 9
+  province: Dong Thap
+  latitude: 10.97602
+  longitude: 105.63225
+  salinity_risk_tier: LOW
+- station_id: STN_116
+  cell_id: CELL_009
+  research_cell_id: 9
+  province: Dong Thap
+  latitude: 10.97061
+  longitude: 105.57801
+  salinity_risk_tier: LOW
+- station_id: STN_117
+  cell_id: CELL_009
+  research_cell_id: 9
+  province: Dong Thap
+  latitude: 11.00665
+  longitude: 105.61226
+  salinity_risk_tier: LOW
+- station_id: STN_118
+  cell_id: CELL_009
+  research_cell_id: 9
+  province: Dong Thap
+  latitude: 10.98146
+  longitude: 105.57339
+  salinity_risk_tier: LOW
+- station_id: STN_119
+  cell_id: CELL_009
+  research_cell_id: 9
+  province: Dong Thap
+  latitude: 11.02732
+  longitude: 105.58224
+  salinity_risk_tier: LOW
+- station_id: STN_120
+  cell_id: CELL_009
+  research_cell_id: 9
+  province: Dong Thap
+  latitude: 11.00662
+  longitude: 105.60836
+  salinity_risk_tier: LOW
+- station_id: STN_121
+  cell_id: CELL_010
+  research_cell_id: 10
+  province: Dong Thap
+  latitude: 10.99435
+  longitude: 105.70586
+  salinity_risk_tier: LOW
+- station_id: STN_122
+  cell_id: CELL_010
+  research_cell_id: 10
+  province: Dong Thap
+  latitude: 11.00159
+  longitude: 105.73043
+  salinity_risk_tier: LOW
+- station_id: STN_123
+  cell_id: CELL_010
+  research_cell_id: 10
+  province: Dong Thap
+  latitude: 10.9793
+  longitude: 105.71513
+  salinity_risk_tier: LOW
+- station_id: STN_124
+  cell_id: CELL_010
+  research_cell_id: 10
+  province: Dong Thap
+  latitude: 10.98171
+  longitude: 105.69271
+  salinity_risk_tier: LOW
+- station_id: STN_125
+  cell_id: CELL_010
+  research_cell_id: 10
+  province: Dong Thap
+  latitude: 11.01202
+  longitude: 105.686
+  salinity_risk_tier: LOW
+- station_id: STN_126
+  cell_id: CELL_010
+  research_cell_id: 10
+  province: Dong Thap
+  latitude: 10.98713
+  longitude: 105.71763
+  salinity_risk_tier: LOW
+- station_id: STN_127
+  cell_id: CELL_010
+  research_cell_id: 10
+  province: Dong Thap
+  latitude: 10.97008
+  longitude: 105.69708
+  salinity_risk_tier: LOW
+- station_id: STN_128
+  cell_id: CELL_010
+  research_cell_id: 10
+  province: Dong Thap
+  latitude: 11.03489
+  longitude: 105.73473
+  salinity_risk_tier: LOW
+- station_id: STN_129
+  cell_id: CELL_010
+  research_cell_id: 10
+  province: Dong Thap
+  latitude: 10.97013
+  longitude: 105.67992
+  salinity_risk_tier: LOW
+- station_id: STN_130
+  cell_id: CELL_010
+  research_cell_id: 10
+  province: Dong Thap
+  latitude: 10.98356
+  longitude: 105.73033
+  salinity_risk_tier: LOW
+- station_id: STN_131
+  cell_id: CELL_010
+  research_cell_id: 10
+  province: Dong Thap
+  latitude: 11.02666
+  longitude: 105.72655
+  salinity_risk_tier: LOW
+- station_id: STN_132
+  cell_id: CELL_010
+  research_cell_id: 10
+  province: Dong Thap
+  latitude: 10.99087
+  longitude: 105.67604
+  salinity_risk_tier: LOW
+- station_id: STN_133
+  cell_id: CELL_011
+  research_cell_id: 11
+  province: Dong Thap
+  latitude: 11.02336
+  longitude: 105.81425
+  salinity_risk_tier: LOW
+- station_id: STN_134
+  cell_id: CELL_011
+  research_cell_id: 11
+  province: Dong Thap
+  latitude: 11.00782
+  longitude: 105.83411
+  salinity_risk_tier: LOW
+- station_id: STN_135
+  cell_id: CELL_011
+  research_cell_id: 11
+  province: Dong Thap
+  latitude: 11.01078
+  longitude: 105.76555
+  salinity_risk_tier: LOW
+- station_id: STN_136
+  cell_id: CELL_011
+  research_cell_id: 11
+  province: Dong Thap
+  latitude: 11.0222
+  longitude: 105.78596
+  salinity_risk_tier: LOW
+- station_id: STN_137
+  cell_id: CELL_011
+  research_cell_id: 11
+  province: Dong Thap
+  latitude: 11.01144
+  longitude: 105.83073
+  salinity_risk_tier: LOW
+- station_id: STN_138
+  cell_id: CELL_011
+  research_cell_id: 11
+  province: Dong Thap
+  latitude: 10.9744
+  longitude: 105.77308
+  salinity_risk_tier: LOW
+- station_id: STN_139
+  cell_id: CELL_011
+  research_cell_id: 11
+  province: Dong Thap
+  latitude: 10.97249
+  longitude: 105.80373
+  salinity_risk_tier: LOW
+- station_id: STN_140
+  cell_id: CELL_011
+  research_cell_id: 11
+  province: Dong Thap
+  latitude: 10.98406
+  longitude: 105.80734
+  salinity_risk_tier: LOW
+- station_id: STN_141
+  cell_id: CELL_011
+  research_cell_id: 11
+  province: Dong Thap
+  latitude: 11.01523
+  longitude: 105.77925
+  salinity_risk_tier: LOW
+- station_id: STN_142
+  cell_id: CELL_011
+  research_cell_id: 11
+  province: Dong Thap
+  latitude: 11.0094
+  longitude: 105.78348
+  salinity_risk_tier: LOW
+- station_id: STN_143
+  cell_id: CELL_011
+  research_cell_id: 11
+  province: Dong Thap
+  latitude: 10.9992
+  longitude: 105.82837
+  salinity_risk_tier: LOW
+- station_id: STN_144
+  cell_id: CELL_011
+  research_cell_id: 11
+  province: Dong Thap
+  latitude: 11.02423
+  longitude: 105.77146
+  salinity_risk_tier: LOW
+- station_id: STN_145
+  cell_id: CELL_012
+  research_cell_id: 12
+  province: An Giang
+  latitude: 10.89465
+  longitude: 104.68437
+  salinity_risk_tier: LOW
+- station_id: STN_146
+  cell_id: CELL_012
+  research_cell_id: 12
+  province: An Giang
+  latitude: 10.86525
+  longitude: 104.71898
+  salinity_risk_tier: LOW
+- station_id: STN_147
+  cell_id: CELL_012
+  research_cell_id: 12
+  province: An Giang
+  latitude: 10.9096
+  longitude: 104.68334
+  salinity_risk_tier: LOW
+- station_id: STN_148
+  cell_id: CELL_012
+  research_cell_id: 12
+  province: An Giang
+  latitude: 10.91689
+  longitude: 104.70362
+  salinity_risk_tier: LOW
+- station_id: STN_149
+  cell_id: CELL_012
+  research_cell_id: 12
+  province: An Giang
+  latitude: 10.89494
+  longitude: 104.66568
+  salinity_risk_tier: LOW
+- station_id: STN_150
+  cell_id: CELL_012
+  research_cell_id: 12
+  province: An Giang
+  latitude: 10.87027
+  longitude: 104.72682
+  salinity_risk_tier: LOW
+- station_id: STN_151
+  cell_id: CELL_012
+  research_cell_id: 12
+  province: An Giang
+  latitude: 10.92828
+  longitude: 104.70319
+  salinity_risk_tier: LOW
+- station_id: STN_152
+  cell_id: CELL_012
+  research_cell_id: 12
+  province: An Giang
+  latitude: 10.92342
+  longitude: 104.70578
+  salinity_risk_tier: LOW
+- station_id: STN_153
+  cell_id: CELL_012
+  research_cell_id: 12
+  province: An Giang
+  latitude: 10.87537
+  longitude: 104.67392
+  salinity_risk_tier: LOW
+- station_id: STN_154
+  cell_id: CELL_012
+  research_cell_id: 12
+  province: An Giang
+  latitude: 10.88658
+  longitude: 104.72793
+  salinity_risk_tier: LOW
+- station_id: STN_155
+  cell_id: CELL_012
+  research_cell_id: 12
+  province: An Giang
+  latitude: 10.92073
+  longitude: 104.72525
+  salinity_risk_tier: LOW
+- station_id: STN_156
+  cell_id: CELL_012
+  research_cell_id: 12
+  province: An Giang
+  latitude: 10.92792
+  longitude: 104.67971
+  salinity_risk_tier: LOW
+- station_id: STN_157
+  cell_id: CELL_013
+  research_cell_id: 13
+  province: An Giang
+  latitude: 10.88247
+  longitude: 104.7722
+  salinity_risk_tier: LOW
+- station_id: STN_158
+  cell_id: CELL_013
+  research_cell_id: 13
+  province: An Giang
+  latitude: 10.91961
+  longitude: 104.82689
+  salinity_risk_tier: LOW
+- station_id: STN_159
+  cell_id: CELL_013
+  research_cell_id: 13
+  province: An Giang
+  latitude: 10.89345
+  longitude: 104.80845
+  salinity_risk_tier: LOW
+- station_id: STN_160
+  cell_id: CELL_013
+  research_cell_id: 13
+  province: An Giang
+  latitude: 10.87582
+  longitude: 104.83009
+  salinity_risk_tier: LOW
+- station_id: STN_161
+  cell_id: CELL_013
+  research_cell_id: 13
+  province: An Giang
+  latitude: 10.92552
+  longitude: 104.83333
+  salinity_risk_tier: LOW
+- station_id: STN_162
+  cell_id: CELL_013
+  research_cell_id: 13
+  province: An Giang
+  latitude: 10.92175
+  longitude: 104.8267
+  salinity_risk_tier: LOW
+- station_id: STN_163
+  cell_id: CELL_013
+  research_cell_id: 13
+  province: An Giang
+  latitude: 10.86674
+  longitude: 104.81656
+  salinity_risk_tier: LOW
+- station_id: STN_164
+  cell_id: CELL_013
+  research_cell_id: 13
+  province: An Giang
+  latitude: 10.88825
+  longitude: 104.83016
+  salinity_risk_tier: LOW
+- station_id: STN_165
+  cell_id: CELL_013
+  research_cell_id: 13
+  province: An Giang
+  latitude: 10.92116
+  longitude: 104.82548
+  salinity_risk_tier: LOW
+- station_id: STN_166
+  cell_id: CELL_013
+  research_cell_id: 13
+  province: An Giang
+  latitude: 10.92175
+  longitude: 104.78368
+  salinity_risk_tier: LOW
+- station_id: STN_167
+  cell_id: CELL_013
+  research_cell_id: 13
+  province: An Giang
+  latitude: 10.92012
+  longitude: 104.77257
+  salinity_risk_tier: LOW
+- station_id: STN_168
+  cell_id: CELL_013
+  research_cell_id: 13
+  province: An Giang
+  latitude: 10.92605
+  longitude: 104.8251
+  salinity_risk_tier: LOW
+- station_id: STN_169
+  cell_id: CELL_014
+  research_cell_id: 14
+  province: An Giang
+  latitude: 10.88057
+  longitude: 104.92216
+  salinity_risk_tier: LOW
+- station_id: STN_170
+  cell_id: CELL_014
+  research_cell_id: 14
+  province: An Giang
+  latitude: 10.89722
+  longitude: 104.88636
+  salinity_risk_tier: LOW
+- station_id: STN_171
+  cell_id: CELL_014
+  research_cell_id: 14
+  province: An Giang
+  latitude: 10.92067
+  longitude: 104.88093
+  salinity_risk_tier: LOW
+- station_id: STN_172
+  cell_id: CELL_014
+  research_cell_id: 14
+  province: An Giang
+  latitude: 10.86666
+  longitude: 104.87852
+  salinity_risk_tier: LOW
+- station_id: STN_173
+  cell_id: CELL_014
+  research_cell_id: 14
+  province: An Giang
+  latitude: 10.88798
+  longitude: 104.9255
+  salinity_risk_tier: LOW
+- station_id: STN_174
+  cell_id: CELL_014
+  research_cell_id: 14
+  province: An Giang
+  latitude: 10.93268
+  longitude: 104.88454
+  salinity_risk_tier: LOW
+- station_id: STN_175
+  cell_id: CELL_014
+  research_cell_id: 14
+  province: An Giang
+  latitude: 10.9099
+  longitude: 104.89298
+  salinity_risk_tier: LOW
+- station_id: STN_176
+  cell_id: CELL_014
+  research_cell_id: 14
+  province: An Giang
+  latitude: 10.93368
+  longitude: 104.90254
+  salinity_risk_tier: LOW
+- station_id: STN_177
+  cell_id: CELL_014
+  research_cell_id: 14
+  province: An Giang
+  latitude: 10.93075
+  longitude: 104.87307
+  salinity_risk_tier: LOW
+- station_id: STN_178
+  cell_id: CELL_014
+  research_cell_id: 14
+  province: An Giang
+  latitude: 10.93293
+  longitude: 104.8775
+  salinity_risk_tier: LOW
+- station_id: STN_179
+  cell_id: CELL_014
+  research_cell_id: 14
+  province: An Giang
+  latitude: 10.93238
+  longitude: 104.88358
+  salinity_risk_tier: LOW
+- station_id: STN_180
+  cell_id: CELL_014
+  research_cell_id: 14
+  province: An Giang
+  latitude: 10.87259
+  longitude: 104.89542
+  salinity_risk_tier: LOW
+- station_id: STN_181
+  cell_id: CELL_015
+  research_cell_id: 15
+  province: An Giang
+  latitude: 10.916
+  longitude: 104.98696
+  salinity_risk_tier: LOW
+- station_id: STN_182
+  cell_id: CELL_015
+  research_cell_id: 15
+  province: An Giang
+  latitude: 10.90743
+  longitude: 105.0008
+  salinity_risk_tier: LOW
+- station_id: STN_183
+  cell_id: CELL_015
+  research_cell_id: 15
+  province: An Giang
+  latitude: 10.89196
+  longitude: 105.00536
+  salinity_risk_tier: LOW
+- station_id: STN_184
+  cell_id: CELL_015
+  research_cell_id: 15
+  province: An Giang
+  latitude: 10.88283
+  longitude: 105.01461
+  salinity_risk_tier: LOW
+- station_id: STN_185
+  cell_id: CELL_015
+  research_cell_id: 15
+  province: An Giang
+  latitude: 10.86512
+  longitude: 105.02979
+  salinity_risk_tier: LOW
+- station_id: STN_186
+  cell_id: CELL_015
+  research_cell_id: 15
+  province: An Giang
+  latitude: 10.90269
+  longitude: 105.01536
+  salinity_risk_tier: LOW
+- station_id: STN_187
+  cell_id: CELL_015
+  research_cell_id: 15
+  province: An Giang
+  latitude: 10.91694
+  longitude: 105.01194
+  salinity_risk_tier: LOW
+- station_id: STN_188
+  cell_id: CELL_015
+  research_cell_id: 15
+  province: An Giang
+  latitude: 10.8905
+  longitude: 104.9699
+  salinity_risk_tier: LOW
+- station_id: STN_189
+  cell_id: CELL_015
+  research_cell_id: 15
+  province: An Giang
+  latitude: 10.9115
+  longitude: 104.98811
+  salinity_risk_tier: LOW
+- station_id: STN_190
+  cell_id: CELL_015
+  research_cell_id: 15
+  province: An Giang
+  latitude: 10.88697
+  longitude: 105.02436
+  salinity_risk_tier: LOW
+- station_id: STN_191
+  cell_id: CELL_015
+  research_cell_id: 15
+  province: An Giang
+  latitude: 10.91538
+  longitude: 104.98602
+  salinity_risk_tier: LOW
+- station_id: STN_192
+  cell_id: CELL_015
+  research_cell_id: 15
+  province: An Giang
+  latitude: 10.88665
+  longitude: 104.99359
+  salinity_risk_tier: LOW
+- station_id: STN_193
+  cell_id: CELL_016
+  research_cell_id: 16
+  province: An Giang
+  latitude: 10.89317
+  longitude: 105.0857
+  salinity_risk_tier: LOW
+- station_id: STN_194
+  cell_id: CELL_016
+  research_cell_id: 16
+  province: An Giang
+  latitude: 10.87391
+  longitude: 105.09443
+  salinity_risk_tier: LOW
+- station_id: STN_195
+  cell_id: CELL_016
+  research_cell_id: 16
+  province: An Giang
+  latitude: 10.93083
+  longitude: 105.11241
+  salinity_risk_tier: LOW
+- station_id: STN_196
+  cell_id: CELL_016
+  research_cell_id: 16
+  province: An Giang
+  latitude: 10.9282
+  longitude: 105.10809
+  salinity_risk_tier: LOW
+- station_id: STN_197
+  cell_id: CELL_016
+  research_cell_id: 16
+  province: An Giang
+  latitude: 10.88607
+  longitude: 105.10336
+  salinity_risk_tier: LOW
+- station_id: STN_198
+  cell_id: CELL_016
+  research_cell_id: 16
+  province: An Giang
+  latitude: 10.86503
+  longitude: 105.08508
+  salinity_risk_tier: LOW
+- station_id: STN_199
+  cell_id: CELL_016
+  research_cell_id: 16
+  province: An Giang
+  latitude: 10.89509
+  longitude: 105.1056
+  salinity_risk_tier: LOW
+- station_id: STN_200
+  cell_id: CELL_016
+  research_cell_id: 16
+  province: An Giang
+  latitude: 10.91083
+  longitude: 105.09755
+  salinity_risk_tier: LOW
+- station_id: STN_201
+  cell_id: CELL_016
+  research_cell_id: 16
+  province: An Giang
+  latitude: 10.89595
+  longitude: 105.07996
+  salinity_risk_tier: LOW
+- station_id: STN_202
+  cell_id: CELL_016
+  research_cell_id: 16
+  province: An Giang
+  latitude: 10.89812
+  longitude: 105.12808
+  salinity_risk_tier: LOW
+- station_id: STN_203
+  cell_id: CELL_016
+  research_cell_id: 16
+  province: An Giang
+  latitude: 10.92072
+  longitude: 105.07688
+  salinity_risk_tier: LOW
+- station_id: STN_204
+  cell_id: CELL_016
+  research_cell_id: 16
+  province: An Giang
+  latitude: 10.87094
+  longitude: 105.10108
+  salinity_risk_tier: LOW
+- station_id: STN_205
+  cell_id: CELL_017
+  research_cell_id: 17
+  province: An Giang
+  latitude: 10.90931
+  longitude: 105.18846
+  salinity_risk_tier: LOW
+- station_id: STN_206
+  cell_id: CELL_017
+  research_cell_id: 17
+  province: An Giang
+  latitude: 10.92229
+  longitude: 105.21758
+  salinity_risk_tier: LOW
+- station_id: STN_207
+  cell_id: CELL_017
+  research_cell_id: 17
+  province: An Giang
+  latitude: 10.9121
+  longitude: 105.18072
+  salinity_risk_tier: LOW
+- station_id: STN_208
+  cell_id: CELL_017
+  research_cell_id: 17
+  province: An Giang
+  latitude: 10.87894
+  longitude: 105.16671
+  salinity_risk_tier: LOW
+- station_id: STN_209
+  cell_id: CELL_017
+  research_cell_id: 17
+  province: An Giang
+  latitude: 10.88214
+  longitude: 105.19826
+  salinity_risk_tier: LOW
+- station_id: STN_210
+  cell_id: CELL_017
+  research_cell_id: 17
+  province: An Giang
+  latitude: 10.92448
+  longitude: 105.1701
+  salinity_risk_tier: LOW
+- station_id: STN_211
+  cell_id: CELL_017
+  research_cell_id: 17
+  province: An Giang
+  latitude: 10.89401
+  longitude: 105.20908
+  salinity_risk_tier: LOW
+- station_id: STN_212
+  cell_id: CELL_017
+  research_cell_id: 17
+  province: An Giang
+  latitude: 10.87861
+  longitude: 105.21374
+  salinity_risk_tier: LOW
+- station_id: STN_213
+  cell_id: CELL_017
+  research_cell_id: 17
+  province: An Giang
+  latitude: 10.89961
+  longitude: 105.18208
+  salinity_risk_tier: LOW
+- station_id: STN_214
+  cell_id: CELL_017
+  research_cell_id: 17
+  province: An Giang
+  latitude: 10.91092
+  longitude: 105.16539
+  salinity_risk_tier: LOW
+- station_id: STN_215
+  cell_id: CELL_017
+  research_cell_id: 17
+  province: An Giang
+  latitude: 10.91757
+  longitude: 105.2189
+  salinity_risk_tier: LOW
+- station_id: STN_216
+  cell_id: CELL_017
+  research_cell_id: 17
+  province: An Giang
+  latitude: 10.87246
+  longitude: 105.19476
+  salinity_risk_tier: LOW
+- station_id: STN_217
+  cell_id: CELL_018
+  research_cell_id: 18
+  province: An Giang
+  latitude: 10.87731
+  longitude: 105.33206
+  salinity_risk_tier: LOW
+- station_id: STN_218
+  cell_id: CELL_018
+  research_cell_id: 18
+  province: An Giang
+  latitude: 10.90126
+  longitude: 105.26852
+  salinity_risk_tier: LOW
+- station_id: STN_219
+  cell_id: CELL_018
+  research_cell_id: 18
+  province: An Giang
+  latitude: 10.88244
+  longitude: 105.32438
+  salinity_risk_tier: LOW
+- station_id: STN_220
+  cell_id: CELL_018
+  research_cell_id: 18
+  province: An Giang
+  latitude: 10.89695
+  longitude: 105.3211
+  salinity_risk_tier: LOW
+- station_id: STN_221
+  cell_id: CELL_018
+  research_cell_id: 18
+  province: An Giang
+  latitude: 10.91173
+  longitude: 105.33415
+  salinity_risk_tier: LOW
+- station_id: STN_222
+  cell_id: CELL_018
+  research_cell_id: 18
+  province: An Giang
+  latitude: 10.90668
+  longitude: 105.3315
+  salinity_risk_tier: LOW
+- station_id: STN_223
+  cell_id: CELL_018
+  research_cell_id: 18
+  province: An Giang
+  latitude: 10.9274
+  longitude: 105.30789
+  salinity_risk_tier: LOW
+- station_id: STN_224
+  cell_id: CELL_018
+  research_cell_id: 18
+  province: An Giang
+  latitude: 10.91535
+  longitude: 105.30033
+  salinity_risk_tier: LOW
+- station_id: STN_225
+  cell_id: CELL_018
+  research_cell_id: 18
+  province: An Giang
+  latitude: 10.92314
+  longitude: 105.30335
+  salinity_risk_tier: LOW
+- station_id: STN_226
+  cell_id: CELL_018
+  research_cell_id: 18
+  province: An Giang
+  latitude: 10.9278
+  longitude: 105.31706
+  salinity_risk_tier: LOW
+- station_id: STN_227
+  cell_id: CELL_018
+  research_cell_id: 18
+  province: An Giang
+  latitude: 10.89823
+  longitude: 105.28314
+  salinity_risk_tier: LOW
+- station_id: STN_228
+  cell_id: CELL_018
+  research_cell_id: 18
+  province: An Giang
+  latitude: 10.88231
+  longitude: 105.30964
+  salinity_risk_tier: LOW
+- station_id: STN_229
+  cell_id: CELL_019
+  research_cell_id: 19
+  province: Dong Thap
+  latitude: 10.91861
+  longitude: 105.40149
+  salinity_risk_tier: LOW
+- station_id: STN_230
+  cell_id: CELL_019
+  research_cell_id: 19
+  province: Dong Thap
+  latitude: 10.90887
+  longitude: 105.38422
+  salinity_risk_tier: LOW
+- station_id: STN_231
+  cell_id: CELL_019
+  research_cell_id: 19
+  province: Dong Thap
+  latitude: 10.87042
+  longitude: 105.385
+  salinity_risk_tier: LOW
+- station_id: STN_232
+  cell_id: CELL_019
+  research_cell_id: 19
+  province: Dong Thap
+  latitude: 10.88402
+  longitude: 105.38738
+  salinity_risk_tier: LOW
+- station_id: STN_233
+  cell_id: CELL_019
+  research_cell_id: 19
+  province: Dong Thap
+  latitude: 10.90281
+  longitude: 105.37469
+  salinity_risk_tier: LOW
+- station_id: STN_234
+  cell_id: CELL_019
+  research_cell_id: 19
+  province: Dong Thap
+  latitude: 10.88119
+  longitude: 105.41358
+  salinity_risk_tier: LOW
+- station_id: STN_235
+  cell_id: CELL_019
+  research_cell_id: 19
+  province: Dong Thap
+  latitude: 10.91445
+  longitude: 105.3695
+  salinity_risk_tier: LOW
+- station_id: STN_236
+  cell_id: CELL_019
+  research_cell_id: 19
+  province: Dong Thap
+  latitude: 10.89353
+  longitude: 105.40298
+  salinity_risk_tier: LOW
+- station_id: STN_237
+  cell_id: CELL_019
+  research_cell_id: 19
+  province: Dong Thap
+  latitude: 10.8941
+  longitude: 105.37948
+  salinity_risk_tier: LOW
+- station_id: STN_238
+  cell_id: CELL_019
+  research_cell_id: 19
+  province: Dong Thap
+  latitude: 10.89441
+  longitude: 105.42834
+  salinity_risk_tier: LOW
+- station_id: STN_239
+  cell_id: CELL_019
+  research_cell_id: 19
+  province: Dong Thap
+  latitude: 10.90589
+  longitude: 105.41369
+  salinity_risk_tier: LOW
+- station_id: STN_240
+  cell_id: CELL_019
+  research_cell_id: 19
+  province: Dong Thap
+  latitude: 10.92497
+  longitude: 105.41859
+  salinity_risk_tier: LOW
+- station_id: STN_241
+  cell_id: CELL_020
+  research_cell_id: 20
+  province: Dong Thap
+  latitude: 10.89163
+  longitude: 105.46541
+  salinity_risk_tier: LOW
+- station_id: STN_242
+  cell_id: CELL_020
+  research_cell_id: 20
+  province: Dong Thap
+  latitude: 10.88962
+  longitude: 105.51774
+  salinity_risk_tier: LOW
+- station_id: STN_243
+  cell_id: CELL_020
+  research_cell_id: 20
+  province: Dong Thap
+  latitude: 10.92474
+  longitude: 105.53174
+  salinity_risk_tier: LOW
+- station_id: STN_244
+  cell_id: CELL_020
+  research_cell_id: 20
+  province: Dong Thap
+  latitude: 10.89433
+  longitude: 105.51733
+  salinity_risk_tier: LOW
+- station_id: STN_245
+  cell_id: CELL_020
+  research_cell_id: 20
+  province: Dong Thap
+  latitude: 10.90323
+  longitude: 105.50723
+  salinity_risk_tier: LOW
+- station_id: STN_246
+  cell_id: CELL_020
+  research_cell_id: 20
+  province: Dong Thap
+  latitude: 10.88044
+  longitude: 105.48036
+  salinity_risk_tier: LOW
+- station_id: STN_247
+  cell_id: CELL_020
+  research_cell_id: 20
+  province: Dong Thap
+  latitude: 10.89551
+  longitude: 105.46703
+  salinity_risk_tier: LOW
+- station_id: STN_248
+  cell_id: CELL_020
+  research_cell_id: 20
+  province: Dong Thap
+  latitude: 10.88853
+  longitude: 105.51254
+  salinity_risk_tier: LOW
+- station_id: STN_249
+  cell_id: CELL_020
+  research_cell_id: 20
+  province: Dong Thap
+  latitude: 10.8933
+  longitude: 105.47655
+  salinity_risk_tier: LOW
+- station_id: STN_250
+  cell_id: CELL_020
+  research_cell_id: 20
+  province: Dong Thap
+  latitude: 10.89772
+  longitude: 105.47393
+  salinity_risk_tier: LOW
+- station_id: STN_251
+  cell_id: CELL_020
+  research_cell_id: 20
+  province: Dong Thap
+  latitude: 10.90856
+  longitude: 105.46689
+  salinity_risk_tier: LOW
+- station_id: STN_252
+  cell_id: CELL_020
+  research_cell_id: 20
+  province: Dong Thap
+  latitude: 10.89258
+  longitude: 105.50451
+  salinity_risk_tier: LOW
+- station_id: STN_253
+  cell_id: CELL_021
+  research_cell_id: 21
+  province: Dong Thap
+  latitude: 10.8669
+  longitude: 105.60999
+  salinity_risk_tier: LOW
+- station_id: STN_254
+  cell_id: CELL_021
+  research_cell_id: 21
+  province: Dong Thap
+  latitude: 10.8745
+  longitude: 105.59732
+  salinity_risk_tier: LOW
+- station_id: STN_255
+  cell_id: CELL_021
+  research_cell_id: 21
+  province: Dong Thap
+  latitude: 10.86852
+  longitude: 105.59154
+  salinity_risk_tier: LOW
+- station_id: STN_256
+  cell_id: CELL_021
+  research_cell_id: 21
+  province: Dong Thap
+  latitude: 10.87982
+  longitude: 105.58788
+  salinity_risk_tier: LOW
+- station_id: STN_257
+  cell_id: CELL_021
+  research_cell_id: 21
+  province: Dong Thap
+  latitude: 10.91829
+  longitude: 105.59154
+  salinity_risk_tier: LOW
+- station_id: STN_258
+  cell_id: CELL_021
+  research_cell_id: 21
+  province: Dong Thap
+  latitude: 10.91764
+  longitude: 105.62323
+  salinity_risk_tier: LOW
+- station_id: STN_259
+  cell_id: CELL_021
+  research_cell_id: 21
+  province: Dong Thap
+  latitude: 10.88266
+  longitude: 105.57073
+  salinity_risk_tier: LOW
+- station_id: STN_260
+  cell_id: CELL_021
+  research_cell_id: 21
+  province: Dong Thap
+  latitude: 10.86636
+  longitude: 105.60276
+  salinity_risk_tier: LOW
+- station_id: STN_261
+  cell_id: CELL_021
+  research_cell_id: 21
+  province: Dong Thap
+  latitude: 10.93499
+  longitude: 105.5895
+  salinity_risk_tier: LOW
+- station_id: STN_262
+  cell_id: CELL_021
+  research_cell_id: 21
+  province: Dong Thap
+  latitude: 10.91051
+  longitude: 105.61969
+  salinity_risk_tier: LOW
+- station_id: STN_263
+  cell_id: CELL_021
+  research_cell_id: 21
+  province: Dong Thap
+  latitude: 10.91062
+  longitude: 105.6178
+  salinity_risk_tier: LOW
+- station_id: STN_264
+  cell_id: CELL_021
+  research_cell_id: 21
+  province: Dong Thap
+  latitude: 10.93147
+  longitude: 105.57896
+  salinity_risk_tier: LOW
+- station_id: STN_265
+  cell_id: CELL_022
+  research_cell_id: 22
+  province: Dong Thap
+  latitude: 10.86643
+  longitude: 105.67567
+  salinity_risk_tier: LOW
+- station_id: STN_266
+  cell_id: CELL_022
+  research_cell_id: 22
+  province: Dong Thap
+  latitude: 10.87384
+  longitude: 105.71186
+  salinity_risk_tier: LOW
+- station_id: STN_267
+  cell_id: CELL_022
+  research_cell_id: 22
+  province: Dong Thap
+  latitude: 10.90448
+  longitude: 105.68026
+  salinity_risk_tier: LOW
+- station_id: STN_268
+  cell_id: CELL_022
+  research_cell_id: 22
+  province: Dong Thap
+  latitude: 10.91396
+  longitude: 105.71868
+  salinity_risk_tier: LOW
+- station_id: STN_269
+  cell_id: CELL_022
+  research_cell_id: 22
+  province: Dong Thap
+  latitude: 10.87675
+  longitude: 105.70751
+  salinity_risk_tier: LOW
+- station_id: STN_270
+  cell_id: CELL_022
+  research_cell_id: 22
+  province: Dong Thap
+  latitude: 10.91735
+  longitude: 105.67302
+  salinity_risk_tier: LOW
+- station_id: STN_271
+  cell_id: CELL_022
+  research_cell_id: 22
+  province: Dong Thap
+  latitude: 10.92235
+  longitude: 105.73253
+  salinity_risk_tier: LOW
+- station_id: STN_272
+  cell_id: CELL_022
+  research_cell_id: 22
+  province: Dong Thap
+  latitude: 10.87257
+  longitude: 105.6668
+  salinity_risk_tier: LOW
+- station_id: STN_273
+  cell_id: CELL_022
+  research_cell_id: 22
+  province: Dong Thap
+  latitude: 10.88684
+  longitude: 105.71241
+  salinity_risk_tier: LOW
+- station_id: STN_274
+  cell_id: CELL_022
+  research_cell_id: 22
+  province: Dong Thap
+  latitude: 10.93207
+  longitude: 105.69277
+  salinity_risk_tier: LOW
+- station_id: STN_275
+  cell_id: CELL_022
+  research_cell_id: 22
+  province: Dong Thap
+  latitude: 10.91505
+  longitude: 105.67032
+  salinity_risk_tier: LOW
+- station_id: STN_276
+  cell_id: CELL_022
+  research_cell_id: 22
+  province: Dong Thap
+  latitude: 10.91334
+  longitude: 105.70891
+  salinity_risk_tier: LOW
+- station_id: STN_277
+  cell_id: CELL_023
+  research_cell_id: 23
+  province: Dong Thap
+  latitude: 10.87213
+  longitude: 105.81907
+  salinity_risk_tier: LOW
+- station_id: STN_278
+  cell_id: CELL_023
+  research_cell_id: 23
+  province: Dong Thap
+  latitude: 10.92452
+  longitude: 105.80703
+  salinity_risk_tier: LOW
+- station_id: STN_279
+  cell_id: CELL_023
+  research_cell_id: 23
+  province: Dong Thap
+  latitude: 10.87347
+  longitude: 105.83387
+  salinity_risk_tier: LOW
+- station_id: STN_280
+  cell_id: CELL_023
+  research_cell_id: 23
+  province: Dong Thap
+  latitude: 10.91978
+  longitude: 105.7893
+  salinity_risk_tier: LOW
+- station_id: STN_281
+  cell_id: CELL_023
+  research_cell_id: 23
+  province: Dong Thap
+  latitude: 10.89499
+  longitude: 105.79094
+  salinity_risk_tier: LOW
+- station_id: STN_282
+  cell_id: CELL_023
+  research_cell_id: 23
+  province: Dong Thap
+  latitude: 10.90042
+  longitude: 105.78889
+  salinity_risk_tier: LOW
+- station_id: STN_283
+  cell_id: CELL_023
+  research_cell_id: 23
+  province: Dong Thap
+  latitude: 10.92447
+  longitude: 105.82256
+  salinity_risk_tier: LOW
+- station_id: STN_284
+  cell_id: CELL_023
+  research_cell_id: 23
+  province: Dong Thap
+  latitude: 10.87239
+  longitude: 105.83226
+  salinity_risk_tier: LOW
+- station_id: STN_285
+  cell_id: CELL_023
+  research_cell_id: 23
+  province: Dong Thap
+  latitude: 10.90949
+  longitude: 105.82301
+  salinity_risk_tier: LOW
+- station_id: STN_286
+  cell_id: CELL_023
+  research_cell_id: 23
+  province: Dong Thap
+  latitude: 10.91451
+  longitude: 105.79548
+  salinity_risk_tier: LOW
+- station_id: STN_287
+  cell_id: CELL_023
+  research_cell_id: 23
+  province: Dong Thap
+  latitude: 10.91637
+  longitude: 105.83258
+  salinity_risk_tier: LOW
+- station_id: STN_288
+  cell_id: CELL_023
+  research_cell_id: 23
+  province: Dong Thap
+  latitude: 10.88391
+  longitude: 105.82157
+  salinity_risk_tier: LOW
+- station_id: STN_289
+  cell_id: CELL_024
+  research_cell_id: 24
+  province: An Giang
+  latitude: 10.80267
+  longitude: 104.69884
+  salinity_risk_tier: MODERATE
+- station_id: STN_290
+  cell_id: CELL_024
+  research_cell_id: 24
+  province: An Giang
+  latitude: 10.79549
+  longitude: 104.71617
+  salinity_risk_tier: MODERATE
+- station_id: STN_291
+  cell_id: CELL_024
+  research_cell_id: 24
+  province: An Giang
+  latitude: 10.78379
+  longitude: 104.72462
+  salinity_risk_tier: MODERATE
+- station_id: STN_292
+  cell_id: CELL_024
+  research_cell_id: 24
+  province: An Giang
+  latitude: 10.82315
+  longitude: 104.67107
+  salinity_risk_tier: MODERATE
+- station_id: STN_293
+  cell_id: CELL_024
+  research_cell_id: 24
+  province: An Giang
+  latitude: 10.82671
+  longitude: 104.68207
+  salinity_risk_tier: MODERATE
+- station_id: STN_294
+  cell_id: CELL_024
+  research_cell_id: 24
+  province: An Giang
+  latitude: 10.79753
+  longitude: 104.70772
+  salinity_risk_tier: MODERATE
+- station_id: STN_295
+  cell_id: CELL_024
+  research_cell_id: 24
+  province: An Giang
+  latitude: 10.79153
+  longitude: 104.66701
+  salinity_risk_tier: MODERATE
+- station_id: STN_296
+  cell_id: CELL_024
+  research_cell_id: 24
+  province: An Giang
+  latitude: 10.82457
+  longitude: 104.67773
+  salinity_risk_tier: MODERATE
+- station_id: STN_297
+  cell_id: CELL_024
+  research_cell_id: 24
+  province: An Giang
+  latitude: 10.77985
+  longitude: 104.72085
+  salinity_risk_tier: MODERATE
+- station_id: STN_298
+  cell_id: CELL_024
+  research_cell_id: 24
+  province: An Giang
+  latitude: 10.78882
+  longitude: 104.72662
+  salinity_risk_tier: MODERATE
+- station_id: STN_299
+  cell_id: CELL_024
+  research_cell_id: 24
+  province: An Giang
+  latitude: 10.81408
+  longitude: 104.68434
+  salinity_risk_tier: MODERATE
+- station_id: STN_300
+  cell_id: CELL_024
+  research_cell_id: 24
+  province: An Giang
+  latitude: 10.76571
+  longitude: 104.73136
+  salinity_risk_tier: MODERATE
+- station_id: STN_301
+  cell_id: CELL_025
+  research_cell_id: 25
+  province: An Giang
+  latitude: 10.77099
+  longitude: 104.81541
+  salinity_risk_tier: MODERATE
+- station_id: STN_302
+  cell_id: CELL_025
+  research_cell_id: 25
+  province: An Giang
+  latitude: 10.7992
+  longitude: 104.81807
+  salinity_risk_tier: MODERATE
+- station_id: STN_303
+  cell_id: CELL_025
+  research_cell_id: 25
+  province: An Giang
+  latitude: 10.81334
+  longitude: 104.81021
+  salinity_risk_tier: MODERATE
+- station_id: STN_304
+  cell_id: CELL_025
+  research_cell_id: 25
+  province: An Giang
+  latitude: 10.79936
+  longitude: 104.82051
+  salinity_risk_tier: MODERATE
+- station_id: STN_305
+  cell_id: CELL_025
+  research_cell_id: 25
+  province: An Giang
+  latitude: 10.77151
+  longitude: 104.78051
+  salinity_risk_tier: MODERATE
+- station_id: STN_306
+  cell_id: CELL_025
+  research_cell_id: 25
+  province: An Giang
+  latitude: 10.81343
+  longitude: 104.78643
+  salinity_risk_tier: MODERATE
+- station_id: STN_307
+  cell_id: CELL_025
+  research_cell_id: 25
+  province: An Giang
+  latitude: 10.80571
+  longitude: 104.79813
+  salinity_risk_tier: MODERATE
+- station_id: STN_308
+  cell_id: CELL_025
+  research_cell_id: 25
+  province: An Giang
+  latitude: 10.80216
+  longitude: 104.79479
+  salinity_risk_tier: MODERATE
+- station_id: STN_309
+  cell_id: CELL_025
+  research_cell_id: 25
+  province: An Giang
+  latitude: 10.81722
+  longitude: 104.78816
+  salinity_risk_tier: MODERATE
+- station_id: STN_310
+  cell_id: CELL_025
+  research_cell_id: 25
+  province: An Giang
+  latitude: 10.8142
+  longitude: 104.78396
+  salinity_risk_tier: MODERATE
+- station_id: STN_311
+  cell_id: CELL_025
+  research_cell_id: 25
+  province: An Giang
+  latitude: 10.7826
+  longitude: 104.77345
+  salinity_risk_tier: MODERATE
+- station_id: STN_312
+  cell_id: CELL_025
+  research_cell_id: 25
+  province: An Giang
+  latitude: 10.77848
+  longitude: 104.77337
+  salinity_risk_tier: MODERATE
+- station_id: STN_313
+  cell_id: CELL_026
+  research_cell_id: 26
+  province: An Giang
+  latitude: 10.80251
+  longitude: 104.91835
+  salinity_risk_tier: MODERATE
+- station_id: STN_314
+  cell_id: CELL_026
+  research_cell_id: 26
+  province: An Giang
+  latitude: 10.77796
+  longitude: 104.88015
+  salinity_risk_tier: MODERATE
+- station_id: STN_315
+  cell_id: CELL_026
+  research_cell_id: 26
+  province: An Giang
+  latitude: 10.79889
+  longitude: 104.91572
+  salinity_risk_tier: MODERATE
+- station_id: STN_316
+  cell_id: CELL_026
+  research_cell_id: 26
+  province: An Giang
+  latitude: 10.83336
+  longitude: 104.90172
+  salinity_risk_tier: MODERATE
+- station_id: STN_317
+  cell_id: CELL_026
+  research_cell_id: 26
+  province: An Giang
+  latitude: 10.78481
+  longitude: 104.87204
+  salinity_risk_tier: MODERATE
+- station_id: STN_318
+  cell_id: CELL_026
+  research_cell_id: 26
+  province: An Giang
+  latitude: 10.77859
+  longitude: 104.88092
+  salinity_risk_tier: MODERATE
+- station_id: STN_319
+  cell_id: CELL_026
+  research_cell_id: 26
+  province: An Giang
+  latitude: 10.77756
+  longitude: 104.86599
+  salinity_risk_tier: MODERATE
+- station_id: STN_320
+  cell_id: CELL_026
+  research_cell_id: 26
+  province: An Giang
+  latitude: 10.80239
+  longitude: 104.8842
+  salinity_risk_tier: MODERATE
+- station_id: STN_321
+  cell_id: CELL_026
+  research_cell_id: 26
+  province: An Giang
+  latitude: 10.8332
+  longitude: 104.90374
+  salinity_risk_tier: MODERATE
+- station_id: STN_322
+  cell_id: CELL_026
+  research_cell_id: 26
+  province: An Giang
+  latitude: 10.81382
+  longitude: 104.87384
+  salinity_risk_tier: MODERATE
+- station_id: STN_323
+  cell_id: CELL_026
+  research_cell_id: 26
+  province: An Giang
+  latitude: 10.82579
+  longitude: 104.89936
+  salinity_risk_tier: MODERATE
+- station_id: STN_324
+  cell_id: CELL_026
+  research_cell_id: 26
+  province: An Giang
+  latitude: 10.82609
+  longitude: 104.90518
+  salinity_risk_tier: MODERATE
+- station_id: STN_325
+  cell_id: CELL_027
+  research_cell_id: 27
+  province: An Giang
+  latitude: 10.79786
+  longitude: 104.99583
+  salinity_risk_tier: MODERATE
+- station_id: STN_326
+  cell_id: CELL_027
+  research_cell_id: 27
+  province: An Giang
+  latitude: 10.77791
+  longitude: 104.9686
+  salinity_risk_tier: MODERATE
+- station_id: STN_327
+  cell_id: CELL_027
+  research_cell_id: 27
+  province: An Giang
+  latitude: 10.83087
+  longitude: 104.99844
+  salinity_risk_tier: MODERATE
+- station_id: STN_328
+  cell_id: CELL_027
+  research_cell_id: 27
+  province: An Giang
+  latitude: 10.82255
+  longitude: 104.99305
+  salinity_risk_tier: MODERATE
+- station_id: STN_329
+  cell_id: CELL_027
+  research_cell_id: 27
+  province: An Giang
+  latitude: 10.77019
+  longitude: 105.00906
+  salinity_risk_tier: MODERATE
+- station_id: STN_330
+  cell_id: CELL_027
+  research_cell_id: 27
+  province: An Giang
+  latitude: 10.76875
+  longitude: 104.97544
+  salinity_risk_tier: MODERATE
+- station_id: STN_331
+  cell_id: CELL_027
+  research_cell_id: 27
+  province: An Giang
+  latitude: 10.8044
+  longitude: 104.98627
+  salinity_risk_tier: MODERATE
+- station_id: STN_332
+  cell_id: CELL_027
+  research_cell_id: 27
+  province: An Giang
+  latitude: 10.83457
+  longitude: 104.97329
+  salinity_risk_tier: MODERATE
+- station_id: STN_333
+  cell_id: CELL_027
+  research_cell_id: 27
+  province: An Giang
+  latitude: 10.81851
+  longitude: 105.00744
+  salinity_risk_tier: MODERATE
+- station_id: STN_334
+  cell_id: CELL_027
+  research_cell_id: 27
+  province: An Giang
+  latitude: 10.82035
+  longitude: 104.9808
+  salinity_risk_tier: MODERATE
+- station_id: STN_335
+  cell_id: CELL_027
+  research_cell_id: 27
+  province: An Giang
+  latitude: 10.80158
+  longitude: 104.99654
+  salinity_risk_tier: MODERATE
+- station_id: STN_336
+  cell_id: CELL_027
+  research_cell_id: 27
+  province: An Giang
+  latitude: 10.79599
+  longitude: 105.02521
+  salinity_risk_tier: MODERATE
+- station_id: STN_337
+  cell_id: CELL_028
+  research_cell_id: 28
+  province: An Giang
+  latitude: 10.8343
+  longitude: 105.08638
+  salinity_risk_tier: MODERATE
+- station_id: STN_338
+  cell_id: CELL_028
+  research_cell_id: 28
+  province: An Giang
+  latitude: 10.80847
+  longitude: 105.10767
+  salinity_risk_tier: MODERATE
+- station_id: STN_339
+  cell_id: CELL_028
+  research_cell_id: 28
+  province: An Giang
+  latitude: 10.81681
+  longitude: 105.13133
+  salinity_risk_tier: MODERATE
+- station_id: STN_340
+  cell_id: CELL_028
+  research_cell_id: 28
+  province: An Giang
+  latitude: 10.77955
+  longitude: 105.07977
+  salinity_risk_tier: MODERATE
+- station_id: STN_341
+  cell_id: CELL_028
+  research_cell_id: 28
+  province: An Giang
+  latitude: 10.81123
+  longitude: 105.07599
+  salinity_risk_tier: MODERATE
+- station_id: STN_342
+  cell_id: CELL_028
+  research_cell_id: 28
+  province: An Giang
+  latitude: 10.77717
+  longitude: 105.07025
+  salinity_risk_tier: MODERATE
+- station_id: STN_343
+  cell_id: CELL_028
+  research_cell_id: 28
+  province: An Giang
+  latitude: 10.76519
+  longitude: 105.09654
+  salinity_risk_tier: MODERATE
+- station_id: STN_344
+  cell_id: CELL_028
+  research_cell_id: 28
+  province: An Giang
+  latitude: 10.80657
+  longitude: 105.08539
+  salinity_risk_tier: MODERATE
+- station_id: STN_345
+  cell_id: CELL_028
+  research_cell_id: 28
+  province: An Giang
+  latitude: 10.7812
+  longitude: 105.11449
+  salinity_risk_tier: MODERATE
+- station_id: STN_346
+  cell_id: CELL_028
+  research_cell_id: 28
+  province: An Giang
+  latitude: 10.81421
+  longitude: 105.09678
+  salinity_risk_tier: MODERATE
+- station_id: STN_347
+  cell_id: CELL_028
+  research_cell_id: 28
+  province: An Giang
+  latitude: 10.81312
+  longitude: 105.12967
+  salinity_risk_tier: MODERATE
+- station_id: STN_348
+  cell_id: CELL_028
+  research_cell_id: 28
+  province: An Giang
+  latitude: 10.82015
+  longitude: 105.10875
+  salinity_risk_tier: MODERATE
+- station_id: STN_349
+  cell_id: CELL_029
+  research_cell_id: 29
+  province: An Giang
+  latitude: 10.81128
+  longitude: 105.23036
+  salinity_risk_tier: MODERATE
+- station_id: STN_350
+  cell_id: CELL_029
+  research_cell_id: 29
+  province: An Giang
+  latitude: 10.79476
+  longitude: 105.20312
+  salinity_risk_tier: MODERATE
+- station_id: STN_351
+  cell_id: CELL_029
+  research_cell_id: 29
+  province: An Giang
+  latitude: 10.81033
+  longitude: 105.22859
+  salinity_risk_tier: MODERATE
+- station_id: STN_352
+  cell_id: CELL_029
+  research_cell_id: 29
+  province: An Giang
+  latitude: 10.82286
+  longitude: 105.17
+  salinity_risk_tier: MODERATE
+- station_id: STN_353
+  cell_id: CELL_029
+  research_cell_id: 29
+  province: An Giang
+  latitude: 10.77661
+  longitude: 105.18653
+  salinity_risk_tier: MODERATE
+- station_id: STN_354
+  cell_id: CELL_029
+  research_cell_id: 29
+  province: An Giang
+  latitude: 10.81743
+  longitude: 105.20484
+  salinity_risk_tier: MODERATE
+- station_id: STN_355
+  cell_id: CELL_029
+  research_cell_id: 29
+  province: An Giang
+  latitude: 10.7852
+  longitude: 105.1737
+  salinity_risk_tier: MODERATE
+- station_id: STN_356
+  cell_id: CELL_029
+  research_cell_id: 29
+  province: An Giang
+  latitude: 10.81321
+  longitude: 105.21398
+  salinity_risk_tier: MODERATE
+- station_id: STN_357
+  cell_id: CELL_029
+  research_cell_id: 29
+  province: An Giang
+  latitude: 10.83099
+  longitude: 105.20003
+  salinity_risk_tier: MODERATE
+- station_id: STN_358
+  cell_id: CELL_029
+  research_cell_id: 29
+  province: An Giang
+  latitude: 10.79957
+  longitude: 105.17063
+  salinity_risk_tier: MODERATE
+- station_id: STN_359
+  cell_id: CELL_029
+  research_cell_id: 29
+  province: An Giang
+  latitude: 10.76779
+  longitude: 105.19524
+  salinity_risk_tier: MODERATE
+- station_id: STN_360
+  cell_id: CELL_029
+  research_cell_id: 29
+  province: An Giang
+  latitude: 10.78756
+  longitude: 105.18253
+  salinity_risk_tier: MODERATE
+- station_id: STN_361
+  cell_id: CELL_030
+  research_cell_id: 30
+  province: An Giang
+  latitude: 10.77139
+  longitude: 105.33233
+  salinity_risk_tier: MODERATE
+- station_id: STN_362
+  cell_id: CELL_030
+  research_cell_id: 30
+  province: An Giang
+  latitude: 10.82352
+  longitude: 105.30526
+  salinity_risk_tier: MODERATE
+- station_id: STN_363
+  cell_id: CELL_030
+  research_cell_id: 30
+  province: An Giang
+  latitude: 10.83156
+  longitude: 105.33497
+  salinity_risk_tier: MODERATE
+- station_id: STN_364
+  cell_id: CELL_030
+  research_cell_id: 30
+  province: An Giang
+  latitude: 10.81206
+  longitude: 105.28387
+  salinity_risk_tier: MODERATE
+- station_id: STN_365
+  cell_id: CELL_030
+  research_cell_id: 30
+  province: An Giang
+  latitude: 10.76782
+  longitude: 105.31794
+  salinity_risk_tier: MODERATE
+- station_id: STN_366
+  cell_id: CELL_030
+  research_cell_id: 30
+  province: An Giang
+  latitude: 10.79794
+  longitude: 105.31061
+  salinity_risk_tier: MODERATE
+- station_id: STN_367
+  cell_id: CELL_030
+  research_cell_id: 30
+  province: An Giang
+  latitude: 10.82913
+  longitude: 105.2777
+  salinity_risk_tier: MODERATE
+- station_id: STN_368
+  cell_id: CELL_030
+  research_cell_id: 30
+  province: An Giang
+  latitude: 10.80597
+  longitude: 105.30943
+  salinity_risk_tier: MODERATE
+- station_id: STN_369
+  cell_id: CELL_030
+  research_cell_id: 30
+  province: An Giang
+  latitude: 10.79942
+  longitude: 105.27139
+  salinity_risk_tier: MODERATE
+- station_id: STN_370
+  cell_id: CELL_030
+  research_cell_id: 30
+  province: An Giang
+  latitude: 10.78936
+  longitude: 105.28833
+  salinity_risk_tier: MODERATE
+- station_id: STN_371
+  cell_id: CELL_030
+  research_cell_id: 30
+  province: An Giang
+  latitude: 10.81191
+  longitude: 105.32504
+  salinity_risk_tier: MODERATE
+- station_id: STN_372
+  cell_id: CELL_030
+  research_cell_id: 30
+  province: An Giang
+  latitude: 10.78809
+  longitude: 105.31356
+  salinity_risk_tier: MODERATE
+- station_id: STN_373
+  cell_id: CELL_031
+  research_cell_id: 31
+  province: Dong Thap
+  latitude: 10.78518
+  longitude: 105.43116
+  salinity_risk_tier: MODERATE
+- station_id: STN_374
+  cell_id: CELL_031
+  research_cell_id: 31
+  province: Dong Thap
+  latitude: 10.82195
+  longitude: 105.40351
+  salinity_risk_tier: MODERATE
+- station_id: STN_375
+  cell_id: CELL_031
+  research_cell_id: 31
+  province: Dong Thap
+  latitude: 10.79684
+  longitude: 105.38702
+  salinity_risk_tier: MODERATE
+- station_id: STN_376
+  cell_id: CELL_031
+  research_cell_id: 31
+  province: Dong Thap
+  latitude: 10.78763
+  longitude: 105.43291
+  salinity_risk_tier: MODERATE
+- station_id: STN_377
+  cell_id: CELL_031
+  research_cell_id: 31
+  province: Dong Thap
+  latitude: 10.79329
+  longitude: 105.40102
+  salinity_risk_tier: MODERATE
+- station_id: STN_378
+  cell_id: CELL_031
+  research_cell_id: 31
+  province: Dong Thap
+  latitude: 10.83417
+  longitude: 105.41104
+  salinity_risk_tier: MODERATE
+- station_id: STN_379
+  cell_id: CELL_031
+  research_cell_id: 31
+  province: Dong Thap
+  latitude: 10.80298
+  longitude: 105.39393
+  salinity_risk_tier: MODERATE
+- station_id: STN_380
+  cell_id: CELL_031
+  research_cell_id: 31
+  province: Dong Thap
+  latitude: 10.77813
+  longitude: 105.39032
+  salinity_risk_tier: MODERATE
+- station_id: STN_381
+  cell_id: CELL_031
+  research_cell_id: 31
+  province: Dong Thap
+  latitude: 10.81795
+  longitude: 105.40878
+  salinity_risk_tier: MODERATE
+- station_id: STN_382
+  cell_id: CELL_031
+  research_cell_id: 31
+  province: Dong Thap
+  latitude: 10.8182
+  longitude: 105.37925
+  salinity_risk_tier: MODERATE
+- station_id: STN_383
+  cell_id: CELL_031
+  research_cell_id: 31
+  province: Dong Thap
+  latitude: 10.80345
+  longitude: 105.42994
+  salinity_risk_tier: MODERATE
+- station_id: STN_384
+  cell_id: CELL_031
+  research_cell_id: 31
+  province: Dong Thap
+  latitude: 10.79567
+  longitude: 105.41388
+  salinity_risk_tier: MODERATE
+- station_id: STN_385
+  cell_id: CELL_032
+  research_cell_id: 32
+  province: Dong Thap
+  latitude: 10.7735
+  longitude: 105.53312
+  salinity_risk_tier: MODERATE
+- station_id: STN_386
+  cell_id: CELL_032
+  research_cell_id: 32
+  province: Dong Thap
+  latitude: 10.80762
+  longitude: 105.48175
+  salinity_risk_tier: MODERATE
+- station_id: STN_387
+  cell_id: CELL_032
+  research_cell_id: 32
+  province: Dong Thap
+  latitude: 10.77609
+  longitude: 105.50356
+  salinity_risk_tier: MODERATE
+- station_id: STN_388
+  cell_id: CELL_032
+  research_cell_id: 32
+  province: Dong Thap
+  latitude: 10.80366
+  longitude: 105.47152
+  salinity_risk_tier: MODERATE
+- station_id: STN_389
+  cell_id: CELL_032
+  research_cell_id: 32
+  province: Dong Thap
+  latitude: 10.83446
+  longitude: 105.52891
+  salinity_risk_tier: MODERATE
+- station_id: STN_390
+  cell_id: CELL_032
+  research_cell_id: 32
+  province: Dong Thap
+  latitude: 10.7973
+  longitude: 105.47322
+  salinity_risk_tier: MODERATE
+- station_id: STN_391
+  cell_id: CELL_032
+  research_cell_id: 32
+  province: Dong Thap
+  latitude: 10.82325
+  longitude: 105.49989
+  salinity_risk_tier: MODERATE
+- station_id: STN_392
+  cell_id: CELL_032
+  research_cell_id: 32
+  province: Dong Thap
+  latitude: 10.81516
+  longitude: 105.50062
+  salinity_risk_tier: MODERATE
+- station_id: STN_393
+  cell_id: CELL_032
+  research_cell_id: 32
+  province: Dong Thap
+  latitude: 10.78414
+  longitude: 105.52343
+  salinity_risk_tier: MODERATE
+- station_id: STN_394
+  cell_id: CELL_032
+  research_cell_id: 32
+  province: Dong Thap
+  latitude: 10.83362
+  longitude: 105.48206
+  salinity_risk_tier: MODERATE
+- station_id: STN_395
+  cell_id: CELL_032
+  research_cell_id: 32
+  province: Dong Thap
+  latitude: 10.80359
+  longitude: 105.49185
+  salinity_risk_tier: MODERATE
+- station_id: STN_396
+  cell_id: CELL_032
+  research_cell_id: 32
+  province: Dong Thap
+  latitude: 10.82953
+  longitude: 105.50058
+  salinity_risk_tier: MODERATE
+- station_id: STN_397
+  cell_id: CELL_033
+  research_cell_id: 33
+  province: Dong Thap
+  latitude: 10.82655
+  longitude: 105.62548
+  salinity_risk_tier: MODERATE
+- station_id: STN_398
+  cell_id: CELL_033
+  research_cell_id: 33
+  province: Dong Thap
+  latitude: 10.78434
+  longitude: 105.6203
+  salinity_risk_tier: MODERATE
+- station_id: STN_399
+  cell_id: CELL_033
+  research_cell_id: 33
+  province: Dong Thap
+  latitude: 10.79405
+  longitude: 105.6304
+  salinity_risk_tier: MODERATE
+- station_id: STN_400
+  cell_id: CELL_033
+  research_cell_id: 33
+  province: Dong Thap
+  latitude: 10.80054
+  longitude: 105.62244
+  salinity_risk_tier: MODERATE
+- station_id: STN_401
+  cell_id: CELL_033
+  research_cell_id: 33
+  province: Dong Thap
+  latitude: 10.7848
+  longitude: 105.5859
+  salinity_risk_tier: MODERATE
+- station_id: STN_402
+  cell_id: CELL_033
+  research_cell_id: 33
+  province: Dong Thap
+  latitude: 10.80609
+  longitude: 105.63492
+  salinity_risk_tier: MODERATE
+- station_id: STN_403
+  cell_id: CELL_033
+  research_cell_id: 33
+  province: Dong Thap
+  latitude: 10.79927
+  longitude: 105.5754
+  salinity_risk_tier: MODERATE
+- station_id: STN_404
+  cell_id: CELL_033
+  research_cell_id: 33
+  province: Dong Thap
+  latitude: 10.8027
+  longitude: 105.58916
+  salinity_risk_tier: MODERATE
+- station_id: STN_405
+  cell_id: CELL_033
+  research_cell_id: 33
+  province: Dong Thap
+  latitude: 10.80363
+  longitude: 105.60304
+  salinity_risk_tier: MODERATE
+- station_id: STN_406
+  cell_id: CELL_033
+  research_cell_id: 33
+  province: Dong Thap
+  latitude: 10.79687
+  longitude: 105.58752
+  salinity_risk_tier: MODERATE
+- station_id: STN_407
+  cell_id: CELL_033
+  research_cell_id: 33
+  province: Dong Thap
+  latitude: 10.77821
+  longitude: 105.61382
+  salinity_risk_tier: MODERATE
+- station_id: STN_408
+  cell_id: CELL_033
+  research_cell_id: 33
+  province: Dong Thap
+  latitude: 10.80503
+  longitude: 105.58135
+  salinity_risk_tier: MODERATE
+- station_id: STN_409
+  cell_id: CELL_034
+  research_cell_id: 34
+  province: Dong Thap
+  latitude: 10.81929
+  longitude: 105.66806
+  salinity_risk_tier: MODERATE
+- station_id: STN_410
+  cell_id: CELL_034
+  research_cell_id: 34
+  province: Dong Thap
+  latitude: 10.81713
+  longitude: 105.71437
+  salinity_risk_tier: MODERATE
+- station_id: STN_411
+  cell_id: CELL_034
+  research_cell_id: 34
+  province: Dong Thap
+  latitude: 10.8218
+  longitude: 105.69203
+  salinity_risk_tier: MODERATE
+- station_id: STN_412
+  cell_id: CELL_034
+  research_cell_id: 34
+  province: Dong Thap
+  latitude: 10.81146
+  longitude: 105.72245
+  salinity_risk_tier: MODERATE
+- station_id: STN_413
+  cell_id: CELL_034
+  research_cell_id: 34
+  province: Dong Thap
+  latitude: 10.83366
+  longitude: 105.69967
+  salinity_risk_tier: MODERATE
+- station_id: STN_414
+  cell_id: CELL_034
+  research_cell_id: 34
+  province: Dong Thap
+  latitude: 10.76759
+  longitude: 105.70016
+  salinity_risk_tier: MODERATE
+- station_id: STN_415
+  cell_id: CELL_034
+  research_cell_id: 34
+  province: Dong Thap
+  latitude: 10.80631
+  longitude: 105.72588
+  salinity_risk_tier: MODERATE
+- station_id: STN_416
+  cell_id: CELL_034
+  research_cell_id: 34
+  province: Dong Thap
+  latitude: 10.82619
+  longitude: 105.69582
+  salinity_risk_tier: MODERATE
+- station_id: STN_417
+  cell_id: CELL_034
+  research_cell_id: 34
+  province: Dong Thap
+  latitude: 10.80182
+  longitude: 105.69698
+  salinity_risk_tier: MODERATE
+- station_id: STN_418
+  cell_id: CELL_034
+  research_cell_id: 34
+  province: Dong Thap
+  latitude: 10.81557
+  longitude: 105.6937
+  salinity_risk_tier: MODERATE
+- station_id: STN_419
+  cell_id: CELL_034
+  research_cell_id: 34
+  province: Dong Thap
+  latitude: 10.81083
+  longitude: 105.67581
+  salinity_risk_tier: MODERATE
+- station_id: STN_420
+  cell_id: CELL_034
+  research_cell_id: 34
+  province: Dong Thap
+  latitude: 10.79786
+  longitude: 105.73284
+  salinity_risk_tier: MODERATE
+- station_id: STN_421
+  cell_id: CELL_035
+  research_cell_id: 35
+  province: Dong Thap
+  latitude: 10.7887
+  longitude: 105.81349
+  salinity_risk_tier: MODERATE
+- station_id: STN_422
+  cell_id: CELL_035
+  research_cell_id: 35
+  province: Dong Thap
+  latitude: 10.81049
+  longitude: 105.82462
+  salinity_risk_tier: MODERATE
+- station_id: STN_423
+  cell_id: CELL_035
+  research_cell_id: 35
+  province: Dong Thap
+  latitude: 10.82466
+  longitude: 105.82515
+  salinity_risk_tier: MODERATE
+- station_id: STN_424
+  cell_id: CELL_035
+  research_cell_id: 35
+  province: Dong Thap
+  latitude: 10.7916
+  longitude: 105.78717
+  salinity_risk_tier: MODERATE
+- station_id: STN_425
+  cell_id: CELL_035
+  research_cell_id: 35
+  province: Dong Thap
+  latitude: 10.81531
+  longitude: 105.81816
+  salinity_risk_tier: MODERATE
+- station_id: STN_426
+  cell_id: CELL_035
+  research_cell_id: 35
+  province: Dong Thap
+  latitude: 10.82607
+  longitude: 105.76751
+  salinity_risk_tier: MODERATE
+- station_id: STN_427
+  cell_id: CELL_035
+  research_cell_id: 35
+  province: Dong Thap
+  latitude: 10.76979
+  longitude: 105.80918
+  salinity_risk_tier: MODERATE
+- station_id: STN_428
+  cell_id: CELL_035
+  research_cell_id: 35
+  province: Dong Thap
+  latitude: 10.82947
+  longitude: 105.83482
+  salinity_risk_tier: MODERATE
+- station_id: STN_429
+  cell_id: CELL_035
+  research_cell_id: 35
+  province: Dong Thap
+  latitude: 10.81727
+  longitude: 105.79538
+  salinity_risk_tier: MODERATE
+- station_id: STN_430
+  cell_id: CELL_035
+  research_cell_id: 35
+  province: Dong Thap
+  latitude: 10.77189
+  longitude: 105.80936
+  salinity_risk_tier: MODERATE
+- station_id: STN_431
+  cell_id: CELL_035
+  research_cell_id: 35
+  province: Dong Thap
+  latitude: 10.82608
+  longitude: 105.79606
+  salinity_risk_tier: MODERATE
+- station_id: STN_432
+  cell_id: CELL_035
+  research_cell_id: 35
+  province: Dong Thap
+  latitude: 10.81358
+  longitude: 105.82824
+  salinity_risk_tier: MODERATE
+- station_id: STN_433
+  cell_id: CELL_036
+  research_cell_id: 36
+  province: An Giang
+  latitude: 10.66822
+  longitude: 104.72073
+  salinity_risk_tier: HIGH
+- station_id: STN_434
+  cell_id: CELL_036
+  research_cell_id: 36
+  province: An Giang
+  latitude: 10.68554
+  longitude: 104.69124
+  salinity_risk_tier: HIGH
+- station_id: STN_435
+  cell_id: CELL_036
+  research_cell_id: 36
+  province: An Giang
+  latitude: 10.67519
+  longitude: 104.70218
+  salinity_risk_tier: HIGH
+- station_id: STN_436
+  cell_id: CELL_036
+  research_cell_id: 36
+  province: An Giang
+  latitude: 10.70461
+  longitude: 104.72048
+  salinity_risk_tier: HIGH
+- station_id: STN_437
+  cell_id: CELL_036
+  research_cell_id: 36
+  province: An Giang
+  latitude: 10.6769
+  longitude: 104.67053
+  salinity_risk_tier: HIGH
+- station_id: STN_438
+  cell_id: CELL_036
+  research_cell_id: 36
+  province: An Giang
+  latitude: 10.72596
+  longitude: 104.70838
+  salinity_risk_tier: HIGH
+- station_id: STN_439
+  cell_id: CELL_036
+  research_cell_id: 36
+  province: An Giang
+  latitude: 10.68186
+  longitude: 104.7289
+  salinity_risk_tier: HIGH
+- station_id: STN_440
+  cell_id: CELL_036
+  research_cell_id: 36
+  province: An Giang
+  latitude: 10.67502
+  longitude: 104.69728
+  salinity_risk_tier: HIGH
+- station_id: STN_441
+  cell_id: CELL_036
+  research_cell_id: 36
+  province: An Giang
+  latitude: 10.68278
+  longitude: 104.68287
+  salinity_risk_tier: HIGH
+- station_id: STN_442
+  cell_id: CELL_036
+  research_cell_id: 36
+  province: An Giang
+  latitude: 10.66566
+  longitude: 104.72132
+  salinity_risk_tier: HIGH
+- station_id: STN_443
+  cell_id: CELL_036
+  research_cell_id: 36
+  province: An Giang
+  latitude: 10.72808
+  longitude: 104.71243
+  salinity_risk_tier: HIGH
+- station_id: STN_444
+  cell_id: CELL_036
+  research_cell_id: 36
+  province: An Giang
+  latitude: 10.67606
+  longitude: 104.69592
+  salinity_risk_tier: HIGH
+- station_id: STN_445
+  cell_id: CELL_037
+  research_cell_id: 37
+  province: An Giang
+  latitude: 10.68919
+  longitude: 104.80613
+  salinity_risk_tier: HIGH
+- station_id: STN_446
+  cell_id: CELL_037
+  research_cell_id: 37
+  province: An Giang
+  latitude: 10.70973
+  longitude: 104.7947
+  salinity_risk_tier: HIGH
+- station_id: STN_447
+  cell_id: CELL_037
+  research_cell_id: 37
+  province: An Giang
+  latitude: 10.68251
+  longitude: 104.82417
+  salinity_risk_tier: HIGH
+- station_id: STN_448
+  cell_id: CELL_037
+  research_cell_id: 37
+  province: An Giang
+  latitude: 10.67895
+  longitude: 104.79193
+  salinity_risk_tier: HIGH
+- station_id: STN_449
+  cell_id: CELL_037
+  research_cell_id: 37
+  province: An Giang
+  latitude: 10.69882
+  longitude: 104.7816
+  salinity_risk_tier: HIGH
+- station_id: STN_450
+  cell_id: CELL_037
+  research_cell_id: 37
+  province: An Giang
+  latitude: 10.70503
+  longitude: 104.80524
+  salinity_risk_tier: HIGH
+- station_id: STN_451
+  cell_id: CELL_037
+  research_cell_id: 37
+  province: An Giang
+  latitude: 10.73449
+  longitude: 104.78567
+  salinity_risk_tier: HIGH
+- station_id: STN_452
+  cell_id: CELL_037
+  research_cell_id: 37
+  province: An Giang
+  latitude: 10.73346
+  longitude: 104.81108
+  salinity_risk_tier: HIGH
+- station_id: STN_453
+  cell_id: CELL_037
+  research_cell_id: 37
+  province: An Giang
+  latitude: 10.68421
+  longitude: 104.80462
+  salinity_risk_tier: HIGH
+- station_id: STN_454
+  cell_id: CELL_037
+  research_cell_id: 37
+  province: An Giang
+  latitude: 10.71301
+  longitude: 104.81713
+  salinity_risk_tier: HIGH
+- station_id: STN_455
+  cell_id: CELL_037
+  research_cell_id: 37
+  province: An Giang
+  latitude: 10.66843
+  longitude: 104.80745
+  salinity_risk_tier: HIGH
+- station_id: STN_456
+  cell_id: CELL_037
+  research_cell_id: 37
+  province: An Giang
+  latitude: 10.69977
+  longitude: 104.82829
+  salinity_risk_tier: HIGH
+- station_id: STN_457
+  cell_id: CELL_038
+  research_cell_id: 38
+  province: An Giang
+  latitude: 10.68503
+  longitude: 104.92092
+  salinity_risk_tier: HIGH
+- station_id: STN_458
+  cell_id: CELL_038
+  research_cell_id: 38
+  province: An Giang
+  latitude: 10.70749
+  longitude: 104.88966
+  salinity_risk_tier: HIGH
+- station_id: STN_459
+  cell_id: CELL_038
+  research_cell_id: 38
+  province: An Giang
+  latitude: 10.70956
+  longitude: 104.90846
+  salinity_risk_tier: HIGH
+- station_id: STN_460
+  cell_id: CELL_038
+  research_cell_id: 38
+  province: An Giang
+  latitude: 10.71244
+  longitude: 104.91546
+  salinity_risk_tier: HIGH
+- station_id: STN_461
+  cell_id: CELL_038
+  research_cell_id: 38
+  province: An Giang
+  latitude: 10.71114
+  longitude: 104.92368
+  salinity_risk_tier: HIGH
+- station_id: STN_462
+  cell_id: CELL_038
+  research_cell_id: 38
+  province: An Giang
+  latitude: 10.70898
+  longitude: 104.92824
+  salinity_risk_tier: HIGH
+- station_id: STN_463
+  cell_id: CELL_038
+  research_cell_id: 38
+  province: An Giang
+  latitude: 10.71024
+  longitude: 104.88663
+  salinity_risk_tier: HIGH
+- station_id: STN_464
+  cell_id: CELL_038
+  research_cell_id: 38
+  province: An Giang
+  latitude: 10.69586
+  longitude: 104.90557
+  salinity_risk_tier: HIGH
+- station_id: STN_465
+  cell_id: CELL_038
+  research_cell_id: 38
+  province: An Giang
+  latitude: 10.71627
+  longitude: 104.87131
+  salinity_risk_tier: HIGH
+- station_id: STN_466
+  cell_id: CELL_038
+  research_cell_id: 38
+  province: An Giang
+  latitude: 10.68566
+  longitude: 104.91732
+  salinity_risk_tier: HIGH
+- station_id: STN_467
+  cell_id: CELL_038
+  research_cell_id: 38
+  province: An Giang
+  latitude: 10.67729
+  longitude: 104.87425
+  salinity_risk_tier: HIGH
+- station_id: STN_468
+  cell_id: CELL_039
+  research_cell_id: 39
+  province: An Giang
+  latitude: 10.70276
+  longitude: 105.033
+  salinity_risk_tier: HIGH
+- station_id: STN_469
+  cell_id: CELL_039
+  research_cell_id: 39
+  province: An Giang
+  latitude: 10.70216
+  longitude: 105.02894
+  salinity_risk_tier: HIGH
+- station_id: STN_470
+  cell_id: CELL_039
+  research_cell_id: 39
+  province: An Giang
+  latitude: 10.72313
+  longitude: 104.98299
+  salinity_risk_tier: HIGH
+- station_id: STN_471
+  cell_id: CELL_039
+  research_cell_id: 39
+  province: An Giang
+  latitude: 10.72273
+  longitude: 104.99873
+  salinity_risk_tier: HIGH
+- station_id: STN_472
+  cell_id: CELL_039
+  research_cell_id: 39
+  province: An Giang
+  latitude: 10.72145
+  longitude: 105.01726
+  salinity_risk_tier: HIGH
+- station_id: STN_473
+  cell_id: CELL_039
+  research_cell_id: 39
+  province: An Giang
+  latitude: 10.68871
+  longitude: 104.97306
+  salinity_risk_tier: HIGH
+- station_id: STN_474
+  cell_id: CELL_039
+  research_cell_id: 39
+  province: An Giang
+  latitude: 10.7324
+  longitude: 104.97485
+  salinity_risk_tier: HIGH
+- station_id: STN_475
+  cell_id: CELL_039
+  research_cell_id: 39
+  province: An Giang
+  latitude: 10.73266
+  longitude: 105.02521
+  salinity_risk_tier: HIGH
+- station_id: STN_476
+  cell_id: CELL_039
+  research_cell_id: 39
+  province: An Giang
+  latitude: 10.7157
+  longitude: 105.0336
+  salinity_risk_tier: HIGH
+- station_id: STN_477
+  cell_id: CELL_039
+  research_cell_id: 39
+  province: An Giang
+  latitude: 10.73271
+  longitude: 105.02132
+  salinity_risk_tier: HIGH
+- station_id: STN_478
+  cell_id: CELL_039
+  research_cell_id: 39
+  province: An Giang
+  latitude: 10.6906
+  longitude: 105.02035
+  salinity_risk_tier: HIGH
+- station_id: STN_479
+  cell_id: CELL_040
+  research_cell_id: 40
+  province: An Giang
+  latitude: 10.66597
+  longitude: 105.10256
+  salinity_risk_tier: HIGH
+- station_id: STN_480
+  cell_id: CELL_040
+  research_cell_id: 40
+  province: An Giang
+  latitude: 10.69684
+  longitude: 105.1121
+  salinity_risk_tier: HIGH
+- station_id: STN_481
+  cell_id: CELL_040
+  research_cell_id: 40
+  province: An Giang
+  latitude: 10.71206
+  longitude: 105.10592
+  salinity_risk_tier: HIGH
+- station_id: STN_482
+  cell_id: CELL_040
+  research_cell_id: 40
+  province: An Giang
+  latitude: 10.72257
+  longitude: 105.13082
+  salinity_risk_tier: HIGH
+- station_id: STN_483
+  cell_id: CELL_040
+  research_cell_id: 40
+  province: An Giang
+  latitude: 10.67258
+  longitude: 105.08137
+  salinity_risk_tier: HIGH
+- station_id: STN_484
+  cell_id: CELL_040
+  research_cell_id: 40
+  province: An Giang
+  latitude: 10.66675
+  longitude: 105.1269
+  salinity_risk_tier: HIGH
+- station_id: STN_485
+  cell_id: CELL_040
+  research_cell_id: 40
+  province: An Giang
+  latitude: 10.7043
+  longitude: 105.12907
+  salinity_risk_tier: HIGH
+- station_id: STN_486
+  cell_id: CELL_040
+  research_cell_id: 40
+  province: An Giang
+  latitude: 10.6805
+  longitude: 105.06943
+  salinity_risk_tier: HIGH
+- station_id: STN_487
+  cell_id: CELL_040
+  research_cell_id: 40
+  province: An Giang
+  latitude: 10.72267
+  longitude: 105.12866
+  salinity_risk_tier: HIGH
+- station_id: STN_488
+  cell_id: CELL_040
+  research_cell_id: 40
+  province: An Giang
+  latitude: 10.68615
+  longitude: 105.09358
+  salinity_risk_tier: HIGH
+- station_id: STN_489
+  cell_id: CELL_040
+  research_cell_id: 40
+  province: An Giang
+  latitude: 10.67478
+  longitude: 105.13124
+  salinity_risk_tier: HIGH
+- station_id: STN_490
+  cell_id: CELL_041
+  research_cell_id: 41
+  province: An Giang
+  latitude: 10.68631
+  longitude: 105.19948
+  salinity_risk_tier: HIGH
+- station_id: STN_491
+  cell_id: CELL_041
+  research_cell_id: 41
+  province: An Giang
+  latitude: 10.6718
+  longitude: 105.22711
+  salinity_risk_tier: HIGH
+- station_id: STN_492
+  cell_id: CELL_041
+  research_cell_id: 41
+  province: An Giang
+  latitude: 10.6745
+  longitude: 105.19676
+  salinity_risk_tier: HIGH
+- station_id: STN_493
+  cell_id: CELL_041
+  research_cell_id: 41
+  province: An Giang
+  latitude: 10.71193
+  longitude: 105.21702
+  salinity_risk_tier: HIGH
+- station_id: STN_494
+  cell_id: CELL_041
+  research_cell_id: 41
+  province: An Giang
+  latitude: 10.73122
+  longitude: 105.19434
+  salinity_risk_tier: HIGH
+- station_id: STN_495
+  cell_id: CELL_041
+  research_cell_id: 41
+  province: An Giang
+  latitude: 10.71696
+  longitude: 105.17582
+  salinity_risk_tier: HIGH
+- station_id: STN_496
+  cell_id: CELL_041
+  research_cell_id: 41
+  province: An Giang
+  latitude: 10.69404
+  longitude: 105.17193
+  salinity_risk_tier: HIGH
+- station_id: STN_497
+  cell_id: CELL_041
+  research_cell_id: 41
+  province: An Giang
+  latitude: 10.69925
+  longitude: 105.19357
+  salinity_risk_tier: HIGH
+- station_id: STN_498
+  cell_id: CELL_041
+  research_cell_id: 41
+  province: An Giang
+  latitude: 10.73161
+  longitude: 105.16729
+  salinity_risk_tier: HIGH
+- station_id: STN_499
+  cell_id: CELL_041
+  research_cell_id: 41
+  province: An Giang
+  latitude: 10.69094
+  longitude: 105.19604
+  salinity_risk_tier: HIGH
+- station_id: STN_500
+  cell_id: CELL_041
+  research_cell_id: 41
+  province: An Giang
+  latitude: 10.73154
+  longitude: 105.22488
+  salinity_risk_tier: HIGH
