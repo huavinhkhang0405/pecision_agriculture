@@ -152,3 +152,49 @@ def test_postgres_writes_match_serving_schema_and_exclude_late_status(
     assert status_values[0][0] == "STN_001"
     assert status_values[0][2:4] == ("ON", "ON")
     assert template == "(%s, %s, %s, %s, %s, %s, %s, NOW())"
+
+
+def test_postgres_skips_empty_status_upsert_for_late_only_batch(monkeypatch: Any) -> None:
+    calls: list[str] = []
+    connection = _Connection()
+    psycopg2 = ModuleType("psycopg2")
+    psycopg2.connect = lambda dsn: connection  # type: ignore[attr-defined]
+    extras = ModuleType("psycopg2.extras")
+
+    def execute_values(
+        cursor: _Cursor,
+        query: str,
+        values: list[tuple[Any, ...]],
+        template: str | None = None,
+    ) -> None:
+        calls.append(query)
+
+    extras.execute_values = execute_values  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "psycopg2", psycopg2)
+    monkeypatch.setitem(sys.modules, "psycopg2.extras", extras)
+
+    _write_batch_to_postgres(
+        _Batch(
+            [
+                {
+                    "event_uuid": "49e3bb84-aec7-48f6-8ca1-6f7a39508b4e",
+                    "station_id": "STN_001",
+                    "raw_event_time": "2026-12-16T00:00:09Z",
+                    "kafka_partition": 1,
+                    "kafka_offset": 99,
+                    "raw_command": "OFF",
+                    "decision_reason": "IGNORED_LATE_EVENT",
+                    "ec_w": 3.2,
+                    "ec_e_72h": 1.2,
+                    "vwc": 0.45,
+                    "ignored_late": True,
+                }
+            ]
+        ),
+        batch_id=8,
+        pg_dsn="postgresql://test",
+    )
+
+    assert connection.closed
+    assert len(calls) == 1
+    assert "INSERT INTO realtime_decisions" in calls[0]

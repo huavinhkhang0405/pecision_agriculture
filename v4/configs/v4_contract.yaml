@@ -7,7 +7,7 @@ ingestion:
   bounds_hours_past: 24
   bounds_seconds_future: 5
   dlq_owner: q2_bronze_dlq
-  dlq_topic: sensor-telemetry-dlq
+  dlq_topic: sensor_dlq
   source_topic: sensor_data
   retention_days: 30
 

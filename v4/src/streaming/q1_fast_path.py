@@ -16,14 +16,18 @@ from __future__ import annotations
 
 import json
 import os
-from typing import Any, Iterable, Iterator, Optional
+from collections.abc import Iterable, Iterator
+from typing import Any
+from urllib.parse import quote
 
-from v4.src.streaming.contract_validator import validate_telemetry_record
-from v4.src.streaming.state_machine_core import (
+from .contract_validator import validate_telemetry_record
+from .state_machine_core import (
     StationState,
     parse_utc_timestamp,
     process_station_batch,
 )
+
+_FORECAST_CACHE: dict[str, dict[str, Any]] = {}
 
 
 def pre_dedup_station_latest(rows: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -111,33 +115,34 @@ def _write_batch_to_postgres(
                     """,
                     decision_tuples,
                 )
-                execute_values(
-                    cur,
-                    """
-                    INSERT INTO station_current_status (
-                        station_id,
-                        last_event_time,
-                        decision,
-                        valve_status,
-                        ec_w,
-                        ec_e_72h,
-                        vwc,
-                        updated_at
-                    ) VALUES %s
-                    ON CONFLICT (station_id) DO UPDATE SET
-                        last_event_time = EXCLUDED.last_event_time,
-                        decision = EXCLUDED.decision,
-                        valve_status = EXCLUDED.valve_status,
-                        ec_w = EXCLUDED.ec_w,
-                        ec_e_72h = EXCLUDED.ec_e_72h,
-                        vwc = EXCLUDED.vwc,
-                        updated_at = NOW()
-                    WHERE station_current_status.last_event_time IS NULL
-                       OR EXCLUDED.last_event_time >= station_current_status.last_event_time
-                    """,
-                    status_tuples,
-                    template="(%s, %s, %s, %s, %s, %s, %s, NOW())",
-                )
+                if status_tuples:
+                    execute_values(
+                        cur,
+                        """
+                        INSERT INTO station_current_status (
+                            station_id,
+                            last_event_time,
+                            decision,
+                            valve_status,
+                            ec_w,
+                            ec_e_72h,
+                            vwc,
+                            updated_at
+                        ) VALUES %s
+                        ON CONFLICT (station_id) DO UPDATE SET
+                            last_event_time = EXCLUDED.last_event_time,
+                            decision = EXCLUDED.decision,
+                            valve_status = EXCLUDED.valve_status,
+                            ec_w = EXCLUDED.ec_w,
+                            ec_e_72h = EXCLUDED.ec_e_72h,
+                            vwc = EXCLUDED.vwc,
+                            updated_at = NOW()
+                        WHERE station_current_status.last_event_time IS NULL
+                           OR EXCLUDED.last_event_time >= station_current_status.last_event_time
+                        """,
+                        status_tuples,
+                        template="(%s, %s, %s, %s, %s, %s, %s, NOW())",
+                    )
     finally:
         conn.close()
 
@@ -172,12 +177,11 @@ def _stateful_station_eval(
     if not events:
         return
 
-    forecast_cache: dict[str, dict[str, Any]] = {}
     decisions = process_station_batch(
         station_state,
         events,
         forecast_dir=forecast_dir,
-        forecast_cache=forecast_cache,
+        forecast_cache=_FORECAST_CACHE,
     )
     state.update((json.dumps(station_state.to_dict()),))
 
@@ -204,13 +208,45 @@ def _stateful_station_eval(
 
 def start_q1_fast_path(
     spark: Any,
-    kafka_bootstrap: str = "kafka:29092",
-    topic: str = "sensor_data",
-    checkpoint_dir: str = "/data/lakehouse/checkpoints/q1_fast_path",
-    pg_dsn: Optional[str] = None,
-    forecast_dir: str = "/data/lakehouse/forecasts",
+    config: Any = None,
+    topic: str | None = None,
+    checkpoint_dir: str | None = None,
+    pg_dsn: str | None = None,
+    forecast_dir: str | None = None,
+    kafka_bootstrap: str | None = None,
+    trigger_interval: str | None = None,
 ) -> Any:
     """Start the Q1 Fast Path Spark Structured Streaming query."""
+    app_config = config if config is not None and not isinstance(config, str) else None
+    kafka_bootstrap = (
+        kafka_bootstrap
+        or (config if isinstance(config, str) else None)
+        or getattr(app_config, "kafka_bootstrap_servers", None)
+        or "kafka:9092"
+    )
+    topic = topic or getattr(app_config, "kafka_telemetry_topic", "sensor_data")
+    checkpoints_root = getattr(app_config, "checkpoints_root", "/data/lakehouse/checkpoints")
+    checkpoint_dir = checkpoint_dir or f"{checkpoints_root}/q1_fast"
+    forecast_dir = forecast_dir or getattr(
+        app_config,
+        "forecasts_dir",
+        "/data/lakehouse/forecasts",
+    )
+    trigger_interval = trigger_interval or getattr(
+        app_config,
+        "q1_trigger_interval",
+        "1.5 seconds",
+    )
+
+    config_dsn = None
+    if app_config is not None:
+        user = quote(str(app_config.postgres_user), safe="")
+        password = quote(str(app_config.postgres_password), safe="")
+        database = quote(str(app_config.postgres_db), safe="")
+        config_dsn = (
+            f"postgresql://{user}:{password}@{app_config.postgres_host}:"
+            f"{app_config.postgres_port}/{database}"
+        )
     from pyspark.sql import functions as F
     from pyspark.sql.streaming.state import GroupStateTimeout
     from pyspark.sql.types import (
@@ -222,9 +258,11 @@ def start_q1_fast_path(
         StructType,
     )
 
-    resolved_dsn = pg_dsn or os.environ.get(
-        "PG_DSN",
-        "postgresql://postgres:postgres@postgres:5432/precision_ag",
+    resolved_dsn = (
+        pg_dsn
+        or os.environ.get("PG_DSN")
+        or config_dsn
+        or "postgresql://agri_user:agri_pass@postgres:5432/v4_agri"
     )
 
     spark.sparkContext.setLocalProperty("spark.scheduler.pool", "fast")
@@ -280,7 +318,7 @@ def start_q1_fast_path(
     return (
         decisions_df.writeStream.queryName("q1_fast_path")
         .option("checkpointLocation", checkpoint_dir)
-        .trigger(processingTime="1.5 seconds")
+        .trigger(processingTime=trigger_interval)
         .foreachBatch(lambda df, bid: _write_batch_to_postgres(df, bid, resolved_dsn))
         .start()
     )

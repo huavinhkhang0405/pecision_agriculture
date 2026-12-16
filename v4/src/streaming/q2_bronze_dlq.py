@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import json
+import posixpath
 from typing import Any
 
-from v4.src.streaming.contract_validator import (
+from .contract_validator import (
     build_dlq_record,
     validate_telemetry_record,
 )
@@ -16,6 +17,8 @@ def _route_bronze_and_dlq(
     batch_id: int,
     bronze_path: str,
     dlq_path: str,
+    kafka_bootstrap: str | None = None,
+    kafka_dlq_topic: str | None = None,
 ) -> None:
     """Validate micro-batch records and write valid rows to Bronze, invalid rows to DLQ."""
     if batch_df.rdd.isEmpty():
@@ -73,19 +76,77 @@ def _route_bronze_and_dlq(
         bronze_df.write.format("delta").mode("append").save(bronze_path)
 
     if dlq_records:
+        from pyspark.sql import functions as F
+
         dlq_df = spark.createDataFrame(dlq_records).coalesce(1)
         dlq_df.write.format("delta").mode("append").save(dlq_path)
+        if kafka_bootstrap and kafka_dlq_topic:
+            kafka_dlq_df = dlq_df.select(
+                F.concat_ws(
+                    ":",
+                    F.col("source_topic"),
+                    F.col("source_partition"),
+                    F.col("source_offset"),
+                ).alias("key"),
+                F.to_json(F.struct(*[F.col(column) for column in dlq_df.columns])).alias("value"),
+            )
+            (
+                kafka_dlq_df.write.format("kafka")
+                .option("kafka.bootstrap.servers", kafka_bootstrap)
+                .option("topic", kafka_dlq_topic)
+                .save()
+            )
 
 
 def start_q2_bronze_dlq(
     spark: Any,
-    kafka_bootstrap: str = "kafka:29092",
-    topic: str = "sensor_data",
-    bronze_path: str = "/data/lakehouse/delta/bronze_telemetry",
-    dlq_path: str = "/data/lakehouse/delta/dlq_telemetry",
-    checkpoint_dir: str = "/data/lakehouse/checkpoints/q2_bronze_dlq",
+    config: Any = None,
+    kafka_bootstrap: str | None = None,
+    topic: str | None = None,
+    bronze_path: str | None = None,
+    dlq_path: str | None = None,
+    checkpoint_dir: str | None = None,
+    trigger_interval: str | None = None,
 ) -> Any:
     """Start the Q2 Bronze & DLQ Spark Structured Streaming query."""
+    app_config = config if config is not None and not isinstance(config, str) else None
+    if isinstance(config, str):
+        legacy_kafka_bootstrap = config
+        legacy_topic = kafka_bootstrap
+        legacy_bronze_path = topic
+        legacy_dlq_path = bronze_path
+        legacy_checkpoint_dir = dlq_path
+        kafka_bootstrap = legacy_kafka_bootstrap
+        topic = legacy_topic
+        bronze_path = legacy_bronze_path
+        dlq_path = legacy_dlq_path
+        checkpoint_dir = checkpoint_dir or legacy_checkpoint_dir
+
+    kafka_bootstrap = (
+        kafka_bootstrap
+        or getattr(app_config, "kafka_bootstrap_servers", None)
+        or "kafka:9092"
+    )
+    topic = topic or getattr(app_config, "kafka_telemetry_topic", "sensor_data")
+    bronze_path = bronze_path or getattr(
+        app_config,
+        "bronze_path",
+        "/data/lakehouse/bronze/telemetry_raw",
+    )
+    dlq_path = dlq_path or getattr(
+        app_config,
+        "dlq_path",
+        posixpath.join(posixpath.dirname(bronze_path), "telemetry_dlq"),
+    )
+    checkpoints_root = getattr(app_config, "checkpoints_root", "/data/lakehouse/checkpoints")
+    checkpoint_dir = checkpoint_dir or f"{checkpoints_root}/q2_bronze"
+    trigger_interval = trigger_interval or getattr(
+        app_config,
+        "q2_trigger_interval",
+        "30 seconds",
+    )
+    kafka_dlq_topic = getattr(app_config, "kafka_dlq_topic", "sensor_dlq")
+
     from pyspark.sql import functions as F
 
     spark.sparkContext.setLocalProperty("spark.scheduler.pool", "ingest_silver")
@@ -109,7 +170,16 @@ def start_q2_bronze_dlq(
     return (
         kafka_df.writeStream.queryName("q2_bronze_dlq")
         .option("checkpointLocation", checkpoint_dir)
-        .trigger(processingTime="10 seconds")
-        .foreachBatch(lambda df, bid: _route_bronze_and_dlq(df, bid, bronze_path, dlq_path))
+        .trigger(processingTime=trigger_interval)
+        .foreachBatch(
+            lambda df, bid: _route_bronze_and_dlq(
+                df,
+                bid,
+                bronze_path,
+                dlq_path,
+                kafka_bootstrap,
+                kafka_dlq_topic,
+            )
+        )
         .start()
     )

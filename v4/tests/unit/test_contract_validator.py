@@ -130,7 +130,7 @@ def test_dlq_record_conforms_to_dlq_v4_schema() -> None:
 def test_optional_sample_telemetry_fixture_if_present() -> None:
     if not SAMPLE_FIXTURE_PATH.is_file():
         return
-    append_time = datetime.now(timezone.utc)
+    append_time = datetime(2026, 12, 16, 7, 0, 0, tzinfo=timezone.utc)
     valid_count = 0
     invalid_count = 0
     with open(SAMPLE_FIXTURE_PATH, "r", encoding="utf-8") as f:
