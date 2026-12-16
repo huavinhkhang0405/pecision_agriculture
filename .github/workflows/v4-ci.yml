@@ -1,0 +1,254 @@
+name: V4 Lean Edition CI
+
+on:
+  pull_request:
+    branches:
+      - feat/v4-lean-lakehouse
+  push:
+    branches:
+      - feat/v4-lean-lakehouse
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-unit:
+    name: Boundary, Syntax, Config & Unit Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Boundary and binary junk guard
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE_SHA: ${{ github.event.before }}
+          ACTOR: ${{ github.actor }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          set -euo pipefail
+
+          FORBIDDEN_EXT_REGEX='(^|/)\.env$|\.(jar|nc|parquet|joblib)$'
+
+          echo "Checking tracked files for forbidden binary/secret artifacts..."
+          tracked_forbidden=$(git ls-files | grep -E "$FORBIDDEN_EXT_REGEX" || true)
+          if [ -n "$tracked_forbidden" ]; then
+            echo "ERROR: Forbidden artifacts are tracked in Git:"
+            echo "$tracked_forbidden"
+            exit 1
+          fi
+
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            git fetch --no-tags --depth=1 origin "$BASE_REF"
+            changed_files=$(git diff --name-only "origin/${BASE_REF}...HEAD")
+            author="${PR_AUTHOR:-$ACTOR}"
+          else
+            if [ -z "$BEFORE_SHA" ] || [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
+              changed_files=$(git diff-tree --no-commit-id --name-only -r "$GITHUB_SHA")
+            else
+              changed_files=$(git diff --name-only "$BEFORE_SHA" "$GITHUB_SHA")
+            fi
+            author="$ACTOR"
+          fi
+
+          echo "Changed files:"
+          echo "$changed_files"
+
+          while IFS= read -r file; do
+            [ -z "$file" ] && continue
+
+            if echo "$file" | grep -qE "$FORBIDDEN_EXT_REGEX"; then
+              echo "ERROR: Forbidden file modified/added: $file"
+              exit 1
+            fi
+
+            case "$file" in
+              v4/*)
+                ;;
+              .github/*)
+                if [ "$author" != "huavinhkhang0405" ]; then
+                  echo "ERROR: Changes under .github/ require TV1 (@huavinhkhang0405), got '$author' on $file"
+                  exit 1
+                fi
+                ;;
+              *)
+                echo "ERROR: Modification outside v4/ is forbidden in V4 CI: $file"
+                exit 1
+                ;;
+            esac
+          done <<< "$changed_files"
+
+          echo "Boundary and junk guard passed."
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install lightweight CI dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install --no-cache-dir ruff pyyaml pytest jsonschema
+
+      - name: Ruff syntax and undefined-name check
+        run: |
+          ruff check --select E9,F63,F7,F82 v4/src v4/tests
+
+      - name: Validate JSON and YAML configs
+        run: |
+          python - <<'EOF'
+          import json
+          import pathlib
+          import sys
+          import yaml
+
+          roots = [pathlib.Path("v4/configs"), pathlib.Path("v4/tests/fixtures")]
+          checked = 0
+          errors = []
+
+          for root in roots:
+              if not root.exists():
+                  continue
+              for path in sorted(root.rglob("*")):
+                  if not path.is_file():
+                      continue
+                  suffix = path.suffix.lower()
+                  try:
+                      if suffix == ".json":
+                          with path.open("r", encoding="utf-8") as f:
+                              json.load(f)
+                          checked += 1
+                      elif suffix in (".yml", ".yaml"):
+                          with path.open("r", encoding="utf-8") as f:
+                              yaml.safe_load(f)
+                          checked += 1
+                  except Exception as exc:
+                      errors.append(f"{path}: {exc}")
+
+          print(f"Validated {checked} JSON/YAML files.")
+          if errors:
+              for err in errors:
+                  print(f"ERROR: {err}", file=sys.stderr)
+              sys.exit(1)
+          EOF
+
+      - name: Run unit tests (excluding PoC integration suite)
+        run: |
+          set +e
+          pytest v4/tests --ignore=v4/tests/poc -q
+          rc=$?
+          set -e
+          if [ "$rc" -eq 5 ]; then
+            echo "No unit tests collected yet; treating exit code 5 as pass."
+            exit 0
+          fi
+          exit "$rc"
+
+  sql-and-compose-smoke:
+    name: PostgreSQL Schema & Compose Config Smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - "5432:5432"
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Ensure psql client is installed
+        run: |
+          if ! command -v psql >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends postgresql-client
+          fi
+
+      - name: Apply schema twice (idempotency check) and assert partitions & fail-safe view
+        env:
+          PGPASSWORD: postgres
+        run: |
+          set -euo pipefail
+          PSQL="psql -h 127.0.0.1 -p 5432 -U postgres -d postgres -v ON_ERROR_STOP=1"
+
+          # Apply DDL twice to confirm idempotency
+          $PSQL -f v4/sql/01_init_schema.sql
+          $PSQL -f v4/sql/01_init_schema.sql
+
+          # Verify dynamic UTC partitions (D-2..D+7 = 10 daily partitions) + DEFAULT (>= 11)
+          part_count=$($PSQL -tAc "
+            SELECT count(*)
+            FROM pg_inherits
+            WHERE inhparent = 'realtime_decisions'::regclass;
+          ")
+          echo "realtime_decisions partition count: $part_count"
+          if [ "$part_count" -lt 11 ]; then
+            echo "ERROR: Expected at least 11 partitions (10 daily UTC + DEFAULT), got $part_count"
+            exit 1
+          fi
+
+          $PSQL -tAc "
+            DO \$\$
+            DECLARE
+              utc_today DATE := (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date;
+              d INT;
+              expected_name TEXT;
+            BEGIN
+              IF to_regclass('realtime_decisions_default') IS NULL THEN
+                RAISE EXCEPTION 'Missing DEFAULT partition realtime_decisions_default';
+              END IF;
+              FOR d IN -2..7 LOOP
+                expected_name := format('realtime_decisions_%s', to_char(utc_today + d, 'YYYYMMDD'));
+                IF to_regclass(expected_name) IS NULL THEN
+                  RAISE EXCEPTION 'Missing daily UTC partition: %', expected_name;
+                END IF;
+              END LOOP;
+            END
+            \$\$;
+          "
+
+          # Verify fail-safe valve_command view (> 60s stale -> OFF)
+          $PSQL -c "
+            INSERT INTO station_current_status (station_id, last_event_time, decision, valve_status, ec_w, ec_e_72h, vwc)
+            VALUES
+              ('ci_fresh', now() - INTERVAL '10 seconds', 'IRRIGATE', 'ON', 1.2, 1.4, 34.5),
+              ('ci_stale', now() - INTERVAL '90 seconds', 'IRRIGATE', 'ON', 1.2, 1.4, 34.5)
+            ON CONFLICT (station_id) DO UPDATE SET
+              last_event_time = EXCLUDED.last_event_time,
+              decision = EXCLUDED.decision,
+              valve_status = EXCLUDED.valve_status;
+          "
+
+          fresh_cmd=$($PSQL -tAc "SELECT valve_command FROM valve_command WHERE station_id = 'ci_fresh';")
+          stale_cmd=$($PSQL -tAc "SELECT valve_command FROM valve_command WHERE station_id = 'ci_stale';")
+          echo "ci_fresh valve_command=$fresh_cmd | ci_stale valve_command=$stale_cmd"
+
+          if [ "$fresh_cmd" != "ON" ] || [ "$stale_cmd" != "OFF" ]; then
+            echo "ERROR: Fail-safe check failed (expected fresh=ON, stale=OFF)"
+            exit 1
+          fi
+
+      - name: Compose config smoke check
+        run: |
+          if [ -f v4/docker-compose.yml ]; then
+            docker compose -f v4/docker-compose.yml config >/dev/null
+            echo "v4/docker-compose.yml syntax verified."
+          else
+            echo "v4/docker-compose.yml not present yet; skipping compose config check."
+          fi
