@@ -151,6 +151,7 @@ def process_station_event(
     ec_w_safe_max: float = 1.5,
     ec_w_lockout: float = 3.0,
     ec_e_72h_lockout: float = 3.0,
+    target_vwc_max: float = 0.50,
     forecast_dir: Optional[str | Path] = None,
     forecast_cache: Optional[dict[str, dict[str, Any]]] = None,
 ) -> DecisionOutput:
@@ -176,10 +177,10 @@ def process_station_event(
                 theta_hat = float(cell_forecast["theta_hat"])
                 forecast_status = "OK"
 
-    # Late or duplicate event (dt <= 0): do not mutate state or reset k_off/k_on.
+    # Late or duplicate event: compare (curr_epoch, kafka_offset) so same-timestamp
+    # events with strictly increasing kafka_offset are processed deterministically.
     if state.last_event_time_epoch is not None:
-        dt_seconds = curr_epoch - state.last_event_time_epoch
-        if dt_seconds <= 0.0:
+        if (curr_epoch, kafka_offset) <= (state.last_event_time_epoch, state.last_kafka_offset):
             return DecisionOutput(
                 event_uuid=event_uuid,
                 station_id=station_id,
@@ -196,6 +197,7 @@ def process_station_event(
                 forecast_status=forecast_status,
                 theta_hat=theta_hat,
             )
+        dt_seconds = max(0.0, curr_epoch - state.last_event_time_epoch)
     else:
         dt_seconds = 0.0
 
@@ -218,12 +220,30 @@ def process_station_event(
     state.last_event_time_epoch = curr_epoch
     state.last_kafka_offset = kafka_offset
 
-    # Evaluate irrigation decision with salinity lockout and k_on/k_off debouncing.
+    # Evaluate irrigation decision with salinity lockout, leaching, and debouncing.
     if ec_w >= ec_w_lockout or state.ec_e_72h >= ec_e_72h_lockout:
         state.current_command = "OFF"
         state.k_on_count = 0
         state.k_off_count = 0
         reason = "SALINITY_LOCKOUT"
+    elif (
+        rain_flag
+        and ec_w <= ec_w_safe_max
+        and state.ec_e_72h > ec_w_safe_max
+        and vwc < target_vwc_max
+    ):
+        # Controlled salinity leaching when fresh rainwater is available below target_vwc_max.
+        state.k_off_count = 0
+        if state.current_command == "OFF":
+            state.k_on_count += 1
+            if state.k_on_count >= k_on:
+                state.current_command = "ON"
+                state.k_on_count = 0
+                reason = "RAIN_LEACHING_ON"
+            else:
+                reason = "HOLD_OFF_DEBOUNCING_LEACH"
+        else:
+            reason = "RAIN_LEACHING_HOLD_ON"
     elif rain_flag and ec_w <= ec_w_safe_max and vwc >= vwc_mad:
         state.k_on_count = 0
         if state.current_command == "ON":

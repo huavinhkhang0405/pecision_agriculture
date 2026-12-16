@@ -58,16 +58,14 @@ def _write_batch_to_postgres(
     decision_tuples = [
         (
             r["event_uuid"],
-            r["raw_event_time"],
             r["station_id"],
-            r["cell_id"],
+            r["raw_event_time"],
             r["raw_command"],
-            r["decision_reason"],
+            r["raw_command"],
             float(r["ec_w"]),
             float(r["ec_e_72h"]),
             float(r["vwc"]),
-            bool(r["rain_flag"]),
-            bool(r["ignored_late"]),
+            r["decision_reason"],
         )
         for r in raw_rows
     ]
@@ -77,8 +75,8 @@ def _write_batch_to_postgres(
     status_tuples = [
         (
             r["station_id"],
-            r["cell_id"],
             r["raw_event_time"],
+            r["raw_command"],
             r["raw_command"],
             float(r["ec_w"]),
             float(r["ec_e_72h"]),
@@ -96,18 +94,16 @@ def _write_batch_to_postgres(
                     """
                     INSERT INTO realtime_decisions (
                         event_uuid,
-                        raw_event_time,
                         station_id,
-                        cell_id,
-                        raw_command,
-                        decision_reason,
+                        event_time,
+                        decision,
+                        valve_status,
                         ec_w,
                         ec_e_72h,
                         vwc,
-                        rain_flag,
-                        ignored_late
+                        reason_code
                     ) VALUES %s
-                    ON CONFLICT (event_uuid, raw_event_time) DO NOTHING
+                    ON CONFLICT (event_uuid, event_time) DO NOTHING
                     """,
                     decision_tuples,
                 )
@@ -116,18 +112,18 @@ def _write_batch_to_postgres(
                     """
                     INSERT INTO station_current_status (
                         station_id,
-                        cell_id,
                         last_event_time,
-                        raw_command,
+                        decision,
+                        valve_status,
                         ec_w,
                         ec_e_72h,
                         vwc,
                         updated_at
                     ) VALUES %s
                     ON CONFLICT (station_id) DO UPDATE SET
-                        cell_id = EXCLUDED.cell_id,
                         last_event_time = EXCLUDED.last_event_time,
-                        raw_command = EXCLUDED.raw_command,
+                        decision = EXCLUDED.decision,
+                        valve_status = EXCLUDED.valve_status,
                         ec_w = EXCLUDED.ec_w,
                         ec_e_72h = EXCLUDED.ec_e_72h,
                         vwc = EXCLUDED.vwc,
@@ -236,7 +232,10 @@ def start_q1_fast_path(
         .option("failOnDataLoss", "false")
         .load()
         .select(
-            F.col("key").cast("string").alias("station_id"),
+            F.coalesce(
+                F.col("key").cast("string"),
+                F.get_json_object(F.col("value").cast("string"), "$.station_id"),
+            ).alias("station_id"),
             F.col("value").cast("string").alias("raw_payload"),
             F.col("timestamp").cast("string").alias("log_append_time"),
             F.col("offset").cast("long").alias("kafka_offset"),

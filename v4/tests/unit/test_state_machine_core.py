@@ -76,7 +76,7 @@ def test_tie_break_deterministic_by_raw_event_time_and_kafka_offset() -> None:
 
     batch_order_1 = [
         _ev(t0, vwc=0.25, ec_w=1.0, kafka_offset=10),
-        _ev(t0, vwc=0.25, ec_w=4.5, kafka_offset=20),
+        _ev(t0, vwc=0.25, ec_w=2.0, kafka_offset=20),
     ]
     batch_order_2 = list(reversed(batch_order_1))
 
@@ -85,9 +85,13 @@ def test_tie_break_deterministic_by_raw_event_time_and_kafka_offset() -> None:
 
     assert [r.kafka_offset for r in res_a] == [10, 20]
     assert [r.kafka_offset for r in res_b] == [10, 20]
-    assert res_a[0].ignored_late is False
-    assert res_a[1].ignored_late is True
-    assert state_a.ec_e_72h == state_b.ec_e_72h == 1.0
+    assert [r.ignored_late for r in res_a] == [False, False]
+    assert [r.ignored_late for r in res_b] == [False, False]
+    assert state_a.last_kafka_offset == state_b.last_kafka_offset == 20
+
+    # Same timestamp with smaller/equal offset must be ignored
+    dup_out = process_station_event(state_a, _ev(t0, vwc=0.25, ec_w=1.0, kafka_offset=15))
+    assert dup_out.ignored_late is True
 
 
 def test_late_event_does_not_reset_k_off() -> None:
@@ -127,6 +131,45 @@ def test_salinity_lockout_forces_off() -> None:
     )
     assert out.raw_command == "OFF"
     assert out.decision_reason == "SALINITY_LOCKOUT"
+
+
+def test_salinity_leaching_when_rain_and_elevated_ec_e_72h() -> None:
+    state = StationState(station_id="STN_001")
+    t0 = datetime(2026, 12, 16, 4, 0, 0, tzinfo=timezone.utc)
+
+    # Accumulate elevated 72h salinity (ec_e_72h = 2.5 > 1.5 safe max)
+    process_station_event(state, _ev(t0.isoformat(), vwc=0.35, ec_w=2.5, kafka_offset=1))
+    process_station_event(
+        state, _ev((t0 + timedelta(seconds=30)).isoformat(), vwc=0.35, ec_w=2.5, kafka_offset=2)
+    )
+    assert state.ec_e_72h > 1.5
+
+    # Rain with fresh water (EC_w <= 1.5) and VWC < 0.50 triggers controlled leaching after k_on=3
+    for i in range(2):
+        out = process_station_event(
+            state,
+            _ev(
+                (t0 + timedelta(seconds=40 + 10 * i)).isoformat(),
+                vwc=0.35,
+                ec_w=0.8,
+                rain_flag=True,
+                kafka_offset=3 + i,
+            ),
+        )
+        assert out.raw_command == "OFF"
+
+    out_leach = process_station_event(
+        state,
+        _ev(
+            (t0 + timedelta(seconds=60)).isoformat(),
+            vwc=0.35,
+            ec_w=0.8,
+            rain_flag=True,
+            kafka_offset=5,
+        ),
+    )
+    assert out_leach.raw_command == "ON"
+    assert out_leach.decision_reason == "RAIN_LEACHING_ON"
 
 
 def test_forecast_utc7_no_negative_caching(tmp_path: Path) -> None:
