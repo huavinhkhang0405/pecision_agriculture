@@ -16,7 +16,7 @@ v4/
 │   ├── stations_500.yaml             # 500 trạm bơm ảo gắn 42 ô An Giang – Đồng Tháp — TV3
 │   └── schemas/                      # telemetry.v4.json, dlq_record.v4.json — TV2
 ├── sql/                              # 01_init_schema.sql (phân vùng động D-2..D+7, valve_command) — TV1
-├── grafana/                          # Provisioning & Dashboard (TV4/TV5 triển khai từ Sprint 2–4)
+├── grafana/                          # Provisioning & Dashboard
 ├── src/
 │   ├── simulator/                    # kafka_telemetry_sim.py (50 msg/s, EC_w, --dry-run) — TV3
 │   ├── streaming/                    # app.py (TV1); validator, state_machine_core, Q1/Q2/Q3, maint (TV2)

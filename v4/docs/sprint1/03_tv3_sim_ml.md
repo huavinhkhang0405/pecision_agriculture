@@ -1,7 +1,7 @@
 # Phiếu Nhiệm vụ & Cổng Nghiệm thu I-O-V — TV3 (Simulator 500 Trạm An Giang–Đồng Tháp & Batch ML Foundation)
 
 - **Vai trò**: Core Dev 3 (`Telemetry Simulator & Batch ML Foundation`)
-- **Mục tiêu Sprint 1**: Chốt lưới 500 trạm bơm ảo trên đúng `42` ô thí điểm An Giang – Đồng Tháp + fixtures mẫu ở mốc T+2h (**Gate 1A**), nâng cấp Simulator khớp 100% `telemetry.v4.json` kèm kịch bản `EC_w` cực đoan, và đóng gói bộ kế thừa FAO-56 ET0 / Metrics / nạp Parquet ERA5-Land An Giang – Đồng Tháp (`2018–2025`) có sẵn (**Gate 1B**).
+- **Mục tiêu Sprint 1**: Chốt lưới 500 trạm bơm ảo trên đúng `42` ô thí điểm An Giang – Đồng Tháp + fixtures mẫu (**Gate 1A**), nâng cấp Simulator khớp 100% `telemetry.v4.json` kèm kịch bản `EC_w` cực đoan, và đóng gói bộ kế thừa FAO-56 ET0 / Metrics / nạp Parquet ERA5-Land An Giang – Đồng Tháp (`2018–2025`) có sẵn (**Gate 1B**).
 
 ---
 
@@ -41,7 +41,7 @@
 
 ## 3. OUTPUT Bắt buộc (Sản phẩm bàn giao)
 
-### Mốc Gate 1A (T+0h–T+2h)
+### Mốc Gate 1A
 1. **`v4/configs/stations_500.yaml`**:
    - Khai báo đủ `500` trạm bơm ảo (`station_id`: `STN_001`..`STN_500`), mỗi trạm liên kết `cell_id` hợp lệ trong `CELL_000`–`CELL_041` (`27` ô An Giang, `15` ô Đồng Tháp), kèm `province`, `latitude`, `longitude`, `salinity_risk_tier`.
 2. **`v4/tests/fixtures/sample_telemetry.jsonl`**:
@@ -49,7 +49,7 @@
 3. **`v4/tests/fixtures/forecasts/date=YYYY-MM-DD.json`**:
    - Mock JSON dự báo chuẩn múi giờ **UTC+7**, có đủ trường `forecast_version`, `date_utc7`, `generated_at_utc7`, và map `cells` đủ **42 `cell_id` (`CELL_000`–`CELL_041`)** vùng An Giang – Đồng Tháp -> `{ "theta_hat": <float>, "quantile_level": <float> }`.
 
-### Mốc Gate 1B (Trước Sáng T5 PR Freeze)
+### Mốc Gate 1B
 4. **`v4/src/simulator/kafka_telemetry_sim.py`**:
    - Đọc `v4/configs/stations_500.yaml`, sinh telemetry ở tốc độ mục tiêu `50 msg/s` (mỗi trạm ~10s/bản tin) hoặc theo `--rate` / `--duration`.
    - Hỗ trợ `--dry-run` (không cần Kafka broker, xuất JSONL/kiểm tra khớp `telemetry.v4.json`) và chế độ Kafka Producer (`confluent-kafka==2.5.3` tới `kafka:29092` hoặc `localhost:9092`).

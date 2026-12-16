@@ -1,7 +1,7 @@
 # Phiếu Nhiệm vụ & Cổng Nghiệm thu I-O-V — TV1 (Host Infra, CI, PostgreSQL & Spark App)
 
 - **Vai trò**: Core Dev 1 / Tech Lead (`@huavinhkhang0405`)
-- **Mục tiêu Sprint 1**: Dựng CI 2 giờ đầu (**Gate 1A**), chốt schema PostgreSQL động, dựng cụm Docker Lean Edition trên máy Host (`WSL2 6.3 GiB RAM`, `1.0 GiB Swap`, `30 GB` trống ổ `C:`, `Docker 28.3.3`), review PR của TV2/TV3 (**Gate 1B**) và chạy thông **PoC P1** (**Gate 1C**).
+- **Mục tiêu Sprint 1**: Dựng CI (**Gate 1A**), chốt schema PostgreSQL động, dựng cụm Docker Lean Edition trên máy Host (`WSL2 6.3 GiB RAM`, `1.0 GiB Swap`, `30 GB` trống ổ `C:`, `Docker 28.3.3`), review PR của TV2/TV3 (**Gate 1B**) và chạy thông **PoC P1** (**Gate 1C**).
 
 ---
 
@@ -33,15 +33,15 @@
 | `.github/CODEOWNERS` | `.github/CODEOWNERS` | Cập nhật rút gọn về đúng **3 Core Devs** (`TV1` `@huavinhkhang0405`, `TV2`, `TV3`) để không nghẽn duyệt PR ở Sprint 1. |
 
 ### 2.2. Hợp đồng & Đầu vào từ Thành viên khác
-- **Mốc Gate 1A (T+2h)**: Nhận `telemetry.v4.json`, `v4_contract.yaml` từ TV2 và `stations_500.yaml`, `sample_telemetry.jsonl`, mock `forecasts/date=YYYY-MM-DD.json` từ TV3 để gắn vào `v4/docker-compose.yml` và test CI.
-- **Mốc Gate 1B (Sáng T5)**: Nhận code streaming (`contract_validator.py`, `q1_fast_path.py`, `q2_bronze_dlq.py`, `q3_silver.py`, `maint_worker.py`) từ TV2 và simulator (`kafka_telemetry_sim.py`) từ TV3 để ghép vào `app.py` và chạy Gate 1C.
+- **Mốc Gate 1A**: Nhận `telemetry.v4.json`, `v4_contract.yaml` từ TV2 và `stations_500.yaml`, `sample_telemetry.jsonl`, mock `forecasts/date=YYYY-MM-DD.json` từ TV3 để gắn vào `v4/docker-compose.yml` và test CI.
+- **Mốc Gate 1B**: Nhận code streaming (`contract_validator.py`, `q1_fast_path.py`, `q2_bronze_dlq.py`, `q3_silver.py`, `maint_worker.py`) từ TV2 và simulator (`kafka_telemetry_sim.py`) từ TV3 để ghép vào `app.py` và chạy Gate 1C.
 - **Môi trường Host TV1**: WSL2 `6.3 GiB` RAM, `1.0 GiB` Swap, `30 GB` trống ổ `C:`, Docker `28.3.3`, Python 3.11 (dựng venv/CI chuẩn 3.11, không chạy Spark trên Python 3.14).
 
 ---
 
 ## 3. OUTPUT Bắt buộc (Sản phẩm bàn giao)
 
-### Mốc Gate 1A (T+0h–T+2h)
+### Mốc Gate 1A
 1. **`.github/workflows/v4-ci.yml`** (chạy `< 2 phút`, bật Branch Protection chặn merge nếu đỏ):
    - Bước 1: Kiểm tra diff PR chỉ đụng `v4/` (ngoại lệ `.github/` chỉ TV1) và **chặn tuyệt đối** `.jar`, `.nc`, `.parquet`, `.joblib`, `.env`.
    - Bước 2: Cài Python **3.11**, chạy `ruff check --select E9,F63,F7,F82 v4/src v4/tests` (không ép style/formatter).
@@ -56,7 +56,7 @@
    - Bảng `station_current_status` (`station_id` PK, `last_event_time TIMESTAMPTZ`, `raw_command`, `ec_w`, `ec_e_72h`, `vwc`, `updated_at TIMESTAMPTZ`).
    - View `valve_command`: trả `effective_command = 'OFF'` và `is_failsafe_expired = true` nếu `now() - last_event_time > interval '60 seconds'`.
 
-### Mốc Gate 1C (T5–T6 trên Host TV1)
+### Mốc Gate 1C (trên Host TV1)
 4. **`v4/scripts/download_jars.sh`**: Tải đúng **6 JAR offline** vào `v4/opt/jars/` (không commit `.jar` lên Git):
    - `delta-spark_2.12-3.2.1.jar`, `delta-storage-3.2.1.jar`
    - `spark-sql-kafka-0-10_2.12-3.5.3.jar`, `spark-token-provider-kafka-0-10_2.12-3.5.3.jar`

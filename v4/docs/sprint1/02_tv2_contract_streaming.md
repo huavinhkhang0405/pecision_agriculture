@@ -1,7 +1,7 @@
 # Phiếu Nhiệm vụ & Cổng Nghiệm thu I-O-V — TV2 (Data Contract v4, Nông học An Giang–Đồng Tháp & Streaming Core)
 
 - **Vai trò**: Core Dev 2 (`Data Contract & Streaming Logic`)
-- **Mục tiêu Sprint 1**: Chốt Data Contract v4 ở mốc T+2h (**Gate 1A**), nâng cấp thông số nông học lúa phù sa/phèn An Giang – Đồng Tháp kèm kịch bản `EC_w` cực đoan, tách lõi xử lý trạng thái thuần Python (`state_machine_core.py`) để kiểm thử độc lập trên CI/máy cá nhân, và hoàn thiện skeleton Q1/Q2/Q3 + `maint_worker.py` (**Gate 1B**).
+- **Mục tiêu Sprint 1**: Chốt Data Contract v4 (**Gate 1A**), nâng cấp thông số nông học lúa phù sa/phèn An Giang – Đồng Tháp kèm kịch bản `EC_w` cực đoan, tách lõi xử lý trạng thái thuần Python (`state_machine_core.py`) để kiểm thử độc lập trên CI/máy cá nhân, và hoàn thiện skeleton Q1/Q2/Q3 + `maint_worker.py` (**Gate 1B**).
 
 ---
 
@@ -40,12 +40,12 @@
 
 ## 3. OUTPUT Bắt buộc (Sản phẩm bàn giao)
 
-### Mốc Gate 1A (T+0h–T+2h)
+### Mốc Gate 1A
 1. **`v4/configs/schemas/telemetry.v4.json`**: JSON Schema Draft-07 với `additionalProperties: false`, khóa kiểu `cell_id` (`^CELL_[0-9]{3}$`), `station_id`, `event_uuid`, `raw_event_time`, `EC_w`, `VWC`, `rain_flag`.
 2. **`v4/configs/schemas/dlq_record.v4.json`**: Khớp kiểu `cell_id` (`["string", "null"]`), bắt buộc `error_code`, `source_topic`, `source_partition`, `source_offset`, `log_append_time`, `raw_payload`.
 3. **`v4/configs/v4_contract.yaml`**: Tham số chuẩn cho validator & Q1/Q2/Q3 (`bounds_hours_past: 24`, `bounds_seconds_future: 5`, `dlq_owner: "q2_bronze_dlq"`, `k_on: 3`, `k_off: 6`, `ec_window_hours: 72`).
 
-### Mốc Gate 1B (Trước Sáng T5 PR Freeze)
+### Mốc Gate 1B
 4. **`v4/configs/agronomic_angiang_dongthap.yaml`**: Giữ các ngưỡng đất `OM5451` An Giang – Đồng Tháp từ `rice_alluvial.yaml` + thêm ngưỡng `EC_w` cực đoan (ngưỡng an toàn, cảnh báo, khóa tưới, ngưỡng rửa mặn khi `rain_flag=true`).
 5. **`v4/src/streaming/contract_validator.py`**:
    - Hàm thuần Python validate JSON payload theo `telemetry.v4.json`, kiểm tra `event_uuid` hợp lệ, kiểm tra biên `raw_event_time` trong `[-24h, +5s]` so với `log_append_time`.

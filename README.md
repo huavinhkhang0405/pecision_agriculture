@@ -27,9 +27,9 @@ Hệ thống Nông nghiệp Chính xác & Ra quyết định Tưới tiêu Thôn
 
 ---
 
-## 3. Phân công Thành viên Sprint 1 (3 Core Devs) & Lộ trình Nhân sự
+## 3. Phân công Thành viên Sprint 1 (3 Core Devs)
 
-Trong **Sprint 1 (Gate: PoC P1)**, chỉ **3 Core Devs (`TV1`, `TV2`, `TV3`)** tham gia triển khai mã nguồn. Hai thành viên còn lại (`TV4`, `TV5`) **không** code Sprint 1 và sẽ tham gia từ **Sprint 2–4** (Grafana Dashboard, tổng hợp bằng chứng PoC, `tuning_changelog.md`, báo cáo & slide).
+Sprint 1 (**Gate: PoC P1**) phân công triển khai cho **3 Core Devs (`TV1`, `TV2`, `TV3`)**:
 
 | Thành viên | Vai trò Sprint 1 | Nhánh làm việc | Phạm vi tệp / thư mục được phép chỉnh sửa |
 | --- | --- | --- | --- |
@@ -52,14 +52,14 @@ Toàn bộ kế hoạch chi tiết, bảng kế thừa từ V1–V3, đầu vào
 | **TV2** *(Contract & Streaming)* | `feat/s1-tv2-contract-streaming` | [`v4/docs/sprint1/02_tv2_contract_streaming.md`](https://github.com/huavinhkhang0405/pecision_agriculture/blob/feat/v4-lean-lakehouse/v4/docs/sprint1/02_tv2_contract_streaming.md) |
 | **TV3** *(Simulator & ML Base)* | `feat/s1-tv3-sim-ml` | [`v4/docs/sprint1/03_tv3_sim_ml.md`](https://github.com/huavinhkhang0405/pecision_agriculture/blob/feat/v4-lean-lakehouse/v4/docs/sprint1/03_tv3_sim_ml.md) |
 
-### 3 mốc nghiệm thu trong Sprint 1
-1. **Gate 1A (`T+0h–T+2h` — Contract Freeze + CI Live):** **TV1** dựng `.github/workflows/v4-ci.yml` (`< 2 phút`), cập nhật `CODEOWNERS` và `v4/sql/01_init_schema.sql`; **TV2** chốt `telemetry.v4.json`, `dlq_record.v4.json`, `v4_contract.yaml`; **TV3** chốt `stations_500.yaml`, `sample_telemetry.jsonl`, mock `forecasts/date=YYYY-MM-DD.json` (UTC+7).
-2. **Gate 1B (`Sáng Thứ 5` — PR Freeze):** Rebase từ `origin/feat/v4-lean-lakehouse`, chạy `pytest` cục bộ pass 100%, mở PR vào `feat/v4-lean-lakehouse`. Cổng kiểm soát 2 tầng: **CI Xanh** (Tầng 1) → **TV1 Review Logic** (Tầng 2).
-3. **Gate 1C (`Thứ 5 – Thứ 6` — Host Integration & PoC P1):** Trên máy Host **TV1** (`WSL2 6.3 GiB RAM`, `1.0 GiB Swap`, `30 GB C:`, `Docker 28.3.3`), dựng cụm Docker Lean Edition với 6 JARs offline và chạy `test_p1_ram_oom_maint.py` (`OOMKilled=false`, tổng đĩa `< 5.5 GB`).
+### 3 cổng nghiệm thu Sprint 1
+1. **Gate 1A (Contract Freeze + CI Live):** **TV1** dựng `.github/workflows/v4-ci.yml`, cập nhật `CODEOWNERS` và `v4/sql/01_init_schema.sql`; **TV2** chốt `telemetry.v4.json`, `dlq_record.v4.json`, `v4_contract.yaml`; **TV3** chốt `stations_500.yaml`, `sample_telemetry.jsonl`, mock `forecasts/date=YYYY-MM-DD.json` (UTC+7).
+2. **Gate 1B (PR Freeze — CI Xanh + TV1 Review Logic):** Rebase từ `origin/feat/v4-lean-lakehouse`, chạy `pytest` cục bộ pass 100%, mở PR vào `feat/v4-lean-lakehouse`. Cổng kiểm soát 2 tầng: **CI Xanh** (Tầng 1) → **TV1 Review Logic** (Tầng 2).
+3. **Gate 1C (Host Integration & PoC P1):** Trên máy Host **TV1** (`WSL2 6.3 GiB RAM`, `1.0 GiB Swap`, `30 GB C:`, `Docker 28.3.3`), dựng cụm Docker Lean Edition với 6 JARs offline và chạy `test_p1_ram_oom_maint.py` (`OOMKilled=false`, tổng đĩa `< 5.5 GB`).
 
 ---
 
-## 5. Hướng dẫn Onboarding Nhanh cho Core Devs (`TV2`, `TV3`, ~5 phút)
+## 5. Hướng dẫn Onboarding Nhanh cho Core Devs (`TV2`, `TV3`)
 
 > [!WARNING]
 > **BẮT BUỘC DÙNG PYTHON 3.11.** Tuyệt đối **KHÔNG** dùng Python 3.13 hoặc 3.14 vì xung đột với `pandas==2.2.3`, `pyarrow==16.1.0` và `pyspark==3.5.3`. Máy cá nhân `TV2` và `TV3` **không cần cài Spark hay dựng cụm Docker** — chỉ cần Python 3.11 + `pytest`.
@@ -95,7 +95,7 @@ pip install --upgrade pip pytest ruff pyyaml==6.0.2 jsonschema==4.23.0 pandas==2
 ## 6. Quy định & Kỷ luật Làm việc Bắt buộc
 
 1. **Cổng kiểm soát PR 2 tầng & Auto-Reject**:
-   - **Tầng 1 — GitHub Actions CI (`v4-ci.yml`, `< 2 phút`, đỏ = chặn Merge):** Kiểm tra khóa biên giới `v4/`, chống file rác (`.jar`, `.nc`, `.parquet`, `.joblib`, `.env`), `ruff check --select E9,F63,F7,F82 v4/src v4/tests`, validate JSON/YAML, chạy `pytest` unit test độc lập trên Python 3.11, kiểm tra SQL trên `postgres:16-alpine` và `docker compose -f v4/docker-compose.yml config`.
+   - **Tầng 1 — GitHub Actions CI (`v4-ci.yml`, đỏ = chặn Merge):** Kiểm tra khóa biên giới `v4/`, chống file rác (`.jar`, `.nc`, `.parquet`, `.joblib`, `.env`), `ruff check --select E9,F63,F7,F82 v4/src v4/tests`, validate JSON/YAML, chạy `pytest` unit test độc lập trên Python 3.11, kiểm tra SQL trên `postgres:16-alpine` và `docker compose -f v4/docker-compose.yml config`.
    - **Tầng 2 — Review Logic (TV1 chỉ review sau khi CI XANH):** Kiểm tra `spark.newSession()`, pre-dedup chống `CardinalityViolation`, UTC+7 ở forecast JSON, `event_uuid` không payload hash, biên `[-24h, +5s]`, `TIMESTAMPTZ` và không hardcode ngày tĩnh trong SQL.
 2. **Quy trình Rebase & Pull Request**:
    ```bash
