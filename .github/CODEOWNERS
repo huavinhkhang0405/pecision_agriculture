@@ -29,3 +29,8 @@
 /v4/requirements-ml.txt                     @BachVy
 /v4/src/ml_batch/                           @BachVy
 /v4/tests/fixtures/                         @BachVy
+
+# TV5 — QA Evidence, Changelog & Docs (co-owned with TV1 while TV5 invite is pending)
+/v4/docs/                                   @huavinhkhang0405 @honguyenlinhchise-beep
+/v4/docs/sprint1/                           @huavinhkhang0405 @honguyenlinhchise-beep
+/v4/docs/sprint2/                           @huavinhkhang0405 @honguyenlinhchise-beep
