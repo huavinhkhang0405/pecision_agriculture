@@ -1,5 +1,6 @@
-"""Unit tests cho IoT Telemetry Simulator `--dry-run` (V4.0 - An Giang & Đồng Tháp)."""
+"""Unit tests cho IoT Telemetry Simulator `--dry-run` và 5 chế độ PoC P2-P4."""
 
+from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
 import sys
@@ -12,6 +13,7 @@ if str(V4_ROOT) not in sys.path:
     sys.path.insert(0, str(V4_ROOT))
 
 from src.simulator.kafka_telemetry_sim import load_station_states, main, run_simulation
+from src.streaming.contract_validator import ContractValidator
 
 TELEMETRY_V4_FALLBACK_SCHEMA = {
     "$schema": "http://json-schema.org/draft-07/schema#",
@@ -45,6 +47,10 @@ def _load_telemetry_schema() -> dict:
     if schema_file.is_file():
         return json.loads(schema_file.read_text(encoding="utf-8"))
     return TELEMETRY_V4_FALLBACK_SCHEMA
+
+
+def _parse_utc(ts: str) -> datetime:
+    return datetime.fromisoformat(ts.replace("Z", "+00:00")).astimezone(timezone.utc)
 
 
 def test_load_station_states_42_cells_500_stations():
@@ -108,3 +114,112 @@ def test_simulator_cli_dryrun_with_fault_injection(tmp_path: Path):
     assert rc == 0
     lines = out_file.read_text(encoding="utf-8").splitlines()
     assert len(lines) == 100
+
+
+def test_simulator_mode_burst_dryrun(tmp_path: Path):
+    out_file = tmp_path / "burst.jsonl"
+    sent = run_simulation(
+        mode="burst",
+        total_messages=5000,
+        dry_run=True,
+        output_path=out_file,
+        seed=7,
+    )
+    assert sent == 5000
+    lines = out_file.read_text(encoding="utf-8").splitlines()
+    assert len(lines) == 5000
+    schema = _load_telemetry_schema()
+    jsonschema.validate(instance=json.loads(lines[0]), schema=schema)
+    jsonschema.validate(instance=json.loads(lines[-1]), schema=schema)
+
+
+def test_simulator_mode_tidal_salinity(tmp_path: Path):
+    out_file = tmp_path / "tidal.jsonl"
+    sent = run_simulation(
+        mode="tidal_salinity",
+        total_messages=600,
+        rate=2000.0,
+        sim_hours=24.84,
+        dry_run=True,
+        output_path=out_file,
+        seed=11,
+    )
+    assert sent == 600
+    schema = _load_telemetry_schema()
+    ec_values = []
+    for line in out_file.read_text(encoding="utf-8").splitlines():
+        rec = json.loads(line)
+        jsonschema.validate(instance=rec, schema=schema)
+        ec_values.append(rec["EC_w"])
+    assert max(ec_values) >= 3.0
+    assert min(ec_values) < 1.5
+
+
+def test_simulator_mode_late_events(tmp_path: Path):
+    out_file = tmp_path / "late.jsonl"
+    before = datetime.now(timezone.utc)
+    sent = run_simulation(
+        mode="late_events",
+        total_messages=200,
+        rate=2000.0,
+        dry_run=True,
+        output_path=out_file,
+        seed=22,
+    )
+    assert sent == 200
+    late_count = 0
+    for line in out_file.read_text(encoding="utf-8").splitlines():
+        rec = json.loads(line)
+        evt_dt = _parse_utc(rec["raw_event_time"])
+        if before - evt_dt >= timedelta(seconds=9):
+            late_count += 1
+    assert late_count > 20
+
+
+def test_simulator_mode_boundary_faults_and_validator(tmp_path: Path):
+    out_file = tmp_path / "faults.jsonl"
+    sent = run_simulation(
+        mode="boundary_faults",
+        total_messages=240,
+        rate=2000.0,
+        dry_run=True,
+        output_path=out_file,
+        seed=33,
+    )
+    assert sent == 240
+
+    validator = ContractValidator()
+    append_time = datetime.now(timezone.utc) + timedelta(seconds=2)
+    error_codes = set()
+    valid_uuids = []
+    for line in out_file.read_text(encoding="utf-8").splitlines():
+        ok, err, parsed = validator.validate(line, append_time)
+        if ok:
+            valid_uuids.append(parsed["event_uuid"])
+        else:
+            error_codes.add(err)
+
+    assert "MALFORMED_JSON" in error_codes
+    assert "MISSING_REQUIRED_FIELDS" in error_codes
+    assert "SCHEMA_VALIDATION_FAILED" in error_codes
+    assert "UNKNOWN_CELL_ID" in error_codes
+    assert "OUT_OF_BOUNDS_TIMESTAMP" in error_codes
+    assert len(valid_uuids) > len(set(valid_uuids))  # duplicate UUIDs injected
+
+
+def test_simulator_mode_silence_gap_96h(tmp_path: Path):
+    out_file = tmp_path / "gap96h.jsonl"
+    sent = run_simulation(
+        mode="silence_gap_96h",
+        total_messages=20,
+        rate=2000.0,
+        gap_hours=96.0,
+        dry_run=True,
+        output_path=out_file,
+        seed=44,
+    )
+    assert sent == 20
+    lines = out_file.read_text(encoding="utf-8").splitlines()
+    times = [_parse_utc(json.loads(line)["raw_event_time"]) for line in lines]
+    max_gap = max((times[i] - times[i - 1]).total_seconds() for i in range(1, len(times)))
+    assert max_gap >= 95.0 * 3600.0
