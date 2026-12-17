@@ -13,7 +13,7 @@ import os
 import signal
 import sys
 import threading
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Callable, Optional
 
@@ -23,6 +23,15 @@ from pyspark.sql.streaming import StreamingQuery
 from pyspark.sql.types import BinaryType, IntegerType, LongType, StringType, StructField, StructType, TimestampType
 
 LOGGER = logging.getLogger("v4.streaming.app")
+
+
+def _resolve_q3_max_bytes_per_trigger() -> str:
+    """Resolve Q3 maxBytesPerTrigger with V4_Q3_MAX_BYTES_PER_TRIGGER taking precedence."""
+    return (
+        os.getenv("V4_Q3_MAX_BYTES_PER_TRIGGER")
+        or os.getenv("Q3_MAX_BYTES_PER_TRIGGER")
+        or "8m"
+    )
 
 
 @dataclass(frozen=True)
@@ -43,7 +52,7 @@ class AppConfig:
     q1_trigger_interval: str = os.getenv("Q1_TRIGGER_INTERVAL", "1.5 seconds")
     q2_trigger_interval: str = os.getenv("Q2_TRIGGER_INTERVAL", "30 seconds")
     q3_trigger_interval: str = os.getenv("Q3_TRIGGER_INTERVAL", "30 seconds")
-    q3_max_bytes_per_trigger: str = os.getenv("Q3_MAX_BYTES_PER_TRIGGER", "8m")
+    q3_max_bytes_per_trigger: str = field(default_factory=_resolve_q3_max_bytes_per_trigger)
     maint_interval_seconds: int = int(os.getenv("MAINT_INTERVAL_SECONDS", "300"))
     maint_shuffle_partitions: int = int(os.getenv("MAINT_SHUFFLE_PARTITIONS", "32"))
 
@@ -343,10 +352,11 @@ def main() -> int:
     )
     maint_thread.start()
     LOGGER.info(
-        "Started %d streaming queries (main shuffle.partitions=%s, maint_interval=%ds).",
+        "Started %d streaming queries (main shuffle.partitions=%s, maint_interval=%ds, q3_max_bytes_per_trigger=%s).",
         len(queries),
         spark.conf.get("spark.sql.shuffle.partitions"),
         config.maint_interval_seconds,
+        config.q3_max_bytes_per_trigger,
     )
 
     try:
