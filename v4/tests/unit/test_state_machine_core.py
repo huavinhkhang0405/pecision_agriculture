@@ -248,3 +248,112 @@ def test_pre_dedup_station_latest_ignores_late_rows_and_uses_partition_order() -
     assert by_station["STN_001"]["kafka_partition"] == 1
     assert by_station["STN_001"]["kafka_offset"] == 2
     assert by_station["STN_002"]["kafka_offset"] == 3
+
+
+def test_hysteresis_band_holds_state_without_oscillation() -> None:
+    t0 = datetime(2026, 12, 16, 5, 0, 0, tzinfo=timezone.utc)
+
+    # When OFF, readings inside [0.28, 0.38) must keep OFF and not increment k_on_count
+    off_state = StationState(station_id="STN_001", current_command="OFF", k_on_count=2)
+    out_off = process_station_event(off_state, _ev(t0.isoformat(), vwc=0.32))
+    assert out_off.raw_command == "OFF"
+    assert out_off.decision_reason == "HOLD_OFF"
+    assert off_state.k_on_count == 0
+
+    # When ON, readings inside [0.28, 0.38) must keep ON and not increment k_off_count
+    on_state = StationState(station_id="STN_001", current_command="ON", k_off_count=4)
+    out_on = process_station_event(on_state, _ev(t0.isoformat(), vwc=0.32))
+    assert out_on.raw_command == "ON"
+    assert out_on.decision_reason == "HOLD_ON"
+    assert on_state.k_off_count == 0
+
+
+def test_late_event_does_not_reset_k_on_count() -> None:
+    state = StationState(station_id="STN_001", current_command="OFF", k_on_count=2)
+    t0 = datetime(2026, 12, 16, 6, 0, 0, tzinfo=timezone.utc)
+    process_station_event(state, _ev(t0.isoformat(), vwc=0.25))
+    assert state.current_command == "ON"
+
+    # Reset scenario: k_on_count=2, latest at t0, then late event (30s old) with wet VWC=0.45
+    state2 = StationState(station_id="STN_002", current_command="OFF", k_on_count=2)
+    process_station_event(
+        state2, _ev(t0.isoformat(), vwc=0.25, station_id="STN_002", kafka_offset=10)
+    )
+    # 2 dry -> k_on_count=2 -> 3rd dry -> ON; test partial k_on_count=2 preserved across late wet msg:
+    state3 = StationState(station_id="STN_003", current_command="OFF")
+    process_station_event(state3, _ev(t0.isoformat(), vwc=0.25, station_id="STN_003", kafka_offset=1))
+    process_station_event(
+        state3, _ev((t0 + timedelta(seconds=10)).isoformat(), vwc=0.25, station_id="STN_003", kafka_offset=2)
+    )
+    assert state3.k_on_count == 2
+    late_wet = process_station_event(
+        state3, _ev((t0 - timedelta(seconds=45)).isoformat(), vwc=0.45, station_id="STN_003", kafka_offset=3)
+    )
+    assert late_wet.ignored_late is True
+    assert state3.k_on_count == 2
+    assert state3.current_command == "OFF"
+
+
+def test_ec_72h_caps_dt_at_60s_and_triggers_lockout_at_threshold() -> None:
+    state = StationState(station_id="STN_001", current_command="ON")
+    t0 = datetime(2026, 12, 16, 7, 0, 0, tzinfo=timezone.utc)
+
+    # First event seeds timestamp with dt=0
+    process_station_event(state, _ev(t0.isoformat(), vwc=0.24, ec_w=3.0, kafka_offset=1))
+    assert state.ec_e_72h == 3.0
+
+    # 10 minutes later, fresh water arrives (EC_w=1.0) -> dt is capped to 60s
+    t1 = t0 + timedelta(minutes=10)
+    out1 = process_station_event(state, _ev(t1.isoformat(), vwc=0.24, ec_w=1.0, kafka_offset=2))
+    assert sum(state.ring_dt_sec) == 60.0
+    assert abs(out1.ec_e_72h - 1.0) < 1e-6
+
+    # Subsequent event with EC_w=5.0 for 60s raises ec_e_72h = (1*60 + 5*60)/120 = 3.0 -> lockout
+    t2 = t1 + timedelta(minutes=2)
+    out2 = process_station_event(state, _ev(t2.isoformat(), vwc=0.24, ec_w=5.0, kafka_offset=3))
+    assert out2.ec_e_72h >= 3.0
+    assert out2.raw_command == "OFF"
+    assert out2.decision_reason == "SALINITY_LOCKOUT"
+
+
+def test_saturation_debounce_turns_off_after_k_off() -> None:
+    state = StationState(station_id="STN_001", current_command="ON")
+    t0 = datetime(2026, 12, 16, 8, 0, 0, tzinfo=timezone.utc)
+    for i in range(5):
+        out = process_station_event(
+            state, _ev((t0 + timedelta(seconds=10 * i)).isoformat(), vwc=0.55, kafka_offset=i + 1)
+        )
+        assert out.raw_command == "ON"
+        assert out.decision_reason == "HOLD_ON_DEBOUNCING_OFF"
+
+    out6 = process_station_event(
+        state, _ev((t0 + timedelta(seconds=50)).isoformat(), vwc=0.55, kafka_offset=6)
+    )
+    assert out6.raw_command == "OFF"
+    assert out6.decision_reason == "SATURATION_DEBOUNCE_OFF"
+
+
+def test_forecast_utc7_day_boundary_and_state_roundtrip(tmp_path: Path) -> None:
+    cache: dict[str, dict[str, object]] = {}
+    # 2026-12-16T16:59:59Z == 2026-12-16T23:59:59+07:00 (date=2026-12-16)
+    # 2026-12-16T17:00:00Z == 2026-12-17T00:00:00+07:00 (date=2026-12-17)
+    for day in ("2026-12-16", "2026-12-17"):
+        (tmp_path / f"date={day}.json").write_text(
+            json.dumps(
+                {
+                    "forecast_version": "4.0",
+                    "date_utc7": day,
+                    "cells": {"CELL_000": {"theta_hat": 0.29 if day == "2026-12-16" else 0.35}},
+                }
+            ),
+            encoding="utf-8",
+        )
+
+    f1 = load_forecast_utc7("2026-12-16T16:59:59Z", tmp_path, cache)
+    f2 = load_forecast_utc7("2026-12-16T17:00:00Z", tmp_path, cache)
+    assert f1 is not None and f1["cells"]["CELL_000"]["theta_hat"] == 0.29
+    assert f2 is not None and f2["cells"]["CELL_000"]["theta_hat"] == 0.35
+
+    state = StationState(station_id="STN_009", current_command="ON", k_off_count=3, ec_e_72h=1.4)
+    restored = StationState.from_dict(state.to_dict())
+    assert restored == state
