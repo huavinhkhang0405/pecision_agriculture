@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import posixpath
+from collections.abc import Iterable, Mapping
 from typing import Any
 
 from .contract_validator import (
@@ -51,26 +52,17 @@ def ensure_bronze_delta_table(spark: Any, bronze_path: str) -> None:
     ).save(bronze_path)
 
 
-def _route_bronze_and_dlq(
-    batch_df: Any,
-    batch_id: int,
-    bronze_path: str,
-    dlq_path: str,
-    kafka_bootstrap: str | None = None,
-    kafka_dlq_topic: str | None = None,
-) -> None:
-    """Validate micro-batch records and write valid rows to Bronze, invalid rows to DLQ."""
-    if batch_df.rdd.isEmpty():
-        return
-
-    spark = batch_df.sparkSession
+def classify_bronze_and_dlq_records(
+    rows: Iterable[Mapping[str, Any]],
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Classify raw Kafka rows into valid 11-column Bronze records and DLQ records."""
     bronze_records: list[dict[str, Any]] = []
     dlq_records: list[dict[str, Any]] = []
 
-    for row in batch_df.collect():
+    for row in rows:
         raw_payload = row["raw_payload"]
         log_append_time = row["log_append_time"]
-        source_topic = row["source_topic"]
+        source_topic = str(row["source_topic"])
         source_partition = int(row["source_partition"])
         source_offset = int(row["source_offset"])
 
@@ -109,6 +101,24 @@ def _route_bronze_and_dlq(
                 else json.dumps(dlq_entry["raw_payload"])
             )
             dlq_records.append(dlq_entry)
+
+    return bronze_records, dlq_records
+
+
+def _route_bronze_and_dlq(
+    batch_df: Any,
+    batch_id: int,
+    bronze_path: str,
+    dlq_path: str,
+    kafka_bootstrap: str | None = None,
+    kafka_dlq_topic: str | None = None,
+) -> None:
+    """Validate micro-batch records and write valid rows to Bronze, invalid rows to DLQ."""
+    if batch_df.rdd.isEmpty():
+        return
+
+    spark = batch_df.sparkSession
+    bronze_records, dlq_records = classify_bronze_and_dlq_records(batch_df.collect())
 
     if bronze_records:
         bronze_df = spark.createDataFrame(

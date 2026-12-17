@@ -2,9 +2,26 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Mapping
 from typing import Any
 
 from .q2_bronze_dlq import ensure_bronze_delta_table
+
+
+def dedup_silver_records(rows: Iterable[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    """Deduplicate Silver candidate records by event_uuid while preserving first-seen order."""
+    seen: set[str] = set()
+    deduped: list[dict[str, Any]] = []
+    for row in rows:
+        event_uuid = row.get("event_uuid")
+        if not event_uuid:
+            continue
+        key = str(event_uuid)
+        if key in seen:
+            continue
+        seen.add(key)
+        deduped.append(dict(row))
+    return deduped
 
 
 def _write_silver_batch(

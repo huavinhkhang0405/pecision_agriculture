@@ -277,7 +277,7 @@ def start_q1_fast_path(
         .load()
         .select(
             F.coalesce(
-                F.col("key").cast("string"),
+                F.when(F.length(F.col("key").cast("string")) > 0, F.col("key").cast("string")),
                 F.get_json_object(F.col("value").cast("string"), "$.station_id"),
             ).alias("station_id"),
             F.col("value").cast("string").alias("raw_payload"),
