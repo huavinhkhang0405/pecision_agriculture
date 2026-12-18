@@ -11,18 +11,24 @@ Hỗ trợ 6 chế độ (`--mode`):
 """
 
 import argparse
-from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
 import json
 import math
-from pathlib import Path
 import random
 import sys
 import time
-from typing import Optional
 import uuid
+from contextlib import ExitStack
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import yaml
+
+try:
+    VN_TZ = ZoneInfo("Asia/Ho_Chi_Minh")
+except ZoneInfoNotFoundError:
+    VN_TZ = timezone(timedelta(hours=7))
 
 DEFAULT_STATIONS_PATH = Path(__file__).resolve().parents[2] / "configs" / "stations_500.yaml"
 SEMIDIURNAL_TIDAL_PERIOD_HOURS = 12.42
@@ -33,6 +39,8 @@ VALID_MODES = (
     "late_events",
     "boundary_faults",
     "silence_gap_96h",
+    "utc7_rollover",
+    "sensor_conflicts",
 )
 
 
@@ -81,7 +89,7 @@ def load_station_states(
 def _build_valid_payload(
     stn: StationState,
     event_time: datetime,
-    event_uuid: Optional[str] = None,
+    event_uuid: str | None = None,
 ) -> dict:
     return {
         "schema_version": "telemetry.v4",
@@ -99,7 +107,7 @@ def _inject_fault_payload(
     payload: dict,
     now_utc: datetime,
     fault_idx: int,
-    duplicate_uuid: Optional[str] = None,
+    duplicate_uuid: str | None = None,
 ) -> str:
     """Biến đổi payload thành một trong các ca lỗi DLQ chuẩn của ContractValidator hoặc trùng UUID."""
     kind = fault_idx % 8
@@ -147,7 +155,7 @@ def step_station_telemetry(
     mode: str = "standard",
     tidal_hour: float = 0.0,
     fault_idx: int = 0,
-    duplicate_uuid: Optional[str] = None,
+    duplicate_uuid: str | None = None,
 ) -> str:
     """Cập nhật trạng thái 1 trạm và trả về chuỗi JSON telemetry.v4 (hoặc bản tin tiêm lỗi)."""
     stn.rain_flag = rng.random() < 0.15
@@ -237,7 +245,7 @@ def run_simulation(
     rate: float = 50.0,
     duration_sec: float = 2.0,
     dry_run: bool = True,
-    output_path: Optional[Path] = None,
+    output_path: Path | None = None,
     bootstrap_servers: str = "localhost:9092",
     topic: str = "sensor_data",
     extreme_ec_prob: float = 0.08,
@@ -245,9 +253,10 @@ def run_simulation(
     invalid_prob: float = 0.0,
     seed: int = 42,
     mode: str = "standard",
-    total_messages: Optional[int] = None,
+    total_messages: int | None = None,
     sim_hours: float = 24.0,
     gap_hours: float = 96.0,
+    rollover_date_utc7: str | None = None,
 ) -> int:
     """Chạy simulator phát bản tin theo `--mode` và `--rate` / `--total-messages`."""
     if mode not in VALID_MODES:
@@ -257,7 +266,7 @@ def run_simulation(
 
     states = load_station_states(stations_path=stations_path, seed=seed)
     rng = random.Random(seed)
-    total_target = total_messages if total_messages is not None else max(1, int(round(rate * duration_sec)))
+    total_target = total_messages if total_messages is not None else max(1, round(rate * duration_sec))
     if total_target <= 0:
         raise ValueError("total_messages must be positive.")
 
@@ -269,97 +278,160 @@ def run_simulation(
     if not dry_run:
         producer = _create_kafka_producer(bootstrap_servers=bootstrap_servers, is_burst=is_burst)
 
-    out_file = None
-    if dry_run and output_path is not None:
-        Path(output_path).parent.mkdir(parents=True, exist_ok=True)
-        out_file = Path(output_path).open("w", encoding="utf-8", newline="\n")
-
-    anchor_utc = datetime.now(timezone.utc)
+    anchor_utc = datetime.now(UTC)
     if mode == "silence_gap_96h":
         pre_gap_base = anchor_utc - timedelta(hours=gap_hours)
     else:
         pre_gap_base = anchor_utc
 
+    rollover_midnight_utc7: datetime | None = None
+    if mode == "utc7_rollover":
+        if rollover_date_utc7 is not None:
+            parsed_day = datetime.strptime(rollover_date_utc7.strip(), "%Y-%m-%d").date()
+            rollover_midnight_utc7 = datetime(
+                parsed_day.year, parsed_day.month, parsed_day.day, 0, 0, 0, tzinfo=VN_TZ
+            )
+        else:
+            now_vn = anchor_utc.astimezone(VN_TZ)
+            rollover_midnight_utc7 = datetime(
+                now_vn.year, now_vn.month, now_vn.day, 0, 0, 0, tzinfo=VN_TZ
+            )
+
     sent = 0
     fault_idx = 0
-    last_valid_uuid: Optional[str] = None
+    last_valid_uuid: str | None = None
+    conflict_base_payload: dict | None = None
     start_mono = time.monotonic()
 
     try:
-        for i in range(total_target):
-            stn = states[i % len(states)]
-
-            if mode == "silence_gap_96h":
-                half = total_target // 2
-                if i < half:
-                    now_utc = pre_gap_base + timedelta(seconds=i)
-                else:
-                    now_utc = pre_gap_base + timedelta(hours=gap_hours, seconds=(i - half))
-            else:
-                now_utc = datetime.now(timezone.utc)
-
-            tidal_hour = (sim_hours * i / max(1, total_target - 1)) if mode == "tidal_salinity" else 0.0
-
-            if mode == "boundary_faults" and i > 0 and i % 15 == 0 and last_valid_uuid is not None:
-                # Tiêm bản tin hợp lệ trùng event_uuid để test idempotency P3
-                dup_payload = _build_valid_payload(stn=stn, event_time=now_utc, event_uuid=last_valid_uuid)
-                msg = json.dumps(dup_payload, separators=(",", ":"))
-            else:
-                msg = step_station_telemetry(
-                    stn=stn,
-                    rng=rng,
-                    now_utc=now_utc,
-                    extreme_ec_prob=extreme_ec_prob,
-                    late_prob=late_prob,
-                    invalid_prob=invalid_prob,
-                    mode=mode,
-                    tidal_hour=tidal_hour,
-                    fault_idx=fault_idx,
-                    duplicate_uuid=last_valid_uuid,
+        with ExitStack() as stack:
+            out_file = None
+            if dry_run and output_path is not None:
+                Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+                out_file = stack.enter_context(
+                    Path(output_path).open("w", encoding="utf-8", newline="\n")
                 )
-                fault_idx += 1
 
-            # Lưu lại một UUID hợp lệ gần nhất để hỗ trợ test duplicate UUID
-            if msg.startswith("{") and '"event_uuid":"' in msg:
-                try:
-                    parsed_uuid = json.loads(msg).get("event_uuid")
-                    if parsed_uuid and parsed_uuid != "not-a-valid-uuid":
-                        last_valid_uuid = parsed_uuid
-                except json.JSONDecodeError:
-                    pass
+            for i in range(total_target):
+                stn = states[i % len(states)]
 
-            if dry_run:
-                if out_file is not None:
-                    out_file.write(msg + "\n")
+                if mode == "silence_gap_96h":
+                    half = total_target // 2
+                    if i < half:
+                        now_utc = pre_gap_base + timedelta(seconds=i)
+                    else:
+                        now_utc = pre_gap_base + timedelta(hours=gap_hours, seconds=(i - half))
+                elif mode == "utc7_rollover" and rollover_midnight_utc7 is not None:
+                    half = max(1, total_target // 2)
+                    if i < half:
+                        dt_vn = rollover_midnight_utc7 - timedelta(seconds=5) + timedelta(seconds=i % 5)
+                    else:
+                        dt_vn = (
+                            rollover_midnight_utc7
+                            + timedelta(seconds=5)
+                            + timedelta(seconds=(i - half) % 30)
+                        )
+                    now_utc = dt_vn.astimezone(UTC)
                 else:
-                    sys.stdout.write(msg + "\n")
-            else:
-                _produce_with_backpressure(
-                    producer=producer,
-                    topic=topic,
-                    key=stn.station_id.encode("utf-8"),
-                    value=msg.encode("utf-8"),
-                )
-                poll_step = 500 if is_burst else 50
-                if (i + 1) % poll_step == 0:
-                    producer.poll(0)
+                    now_utc = datetime.now(UTC)
 
-            sent += 1
-            if use_pacing:
-                next_due = start_mono + (i + 1) * interval
-                sleep_sec = next_due - time.monotonic()
-                if sleep_sec > 0:
-                    time.sleep(sleep_sec)
+                tidal_hour = (sim_hours * i / max(1, total_target - 1)) if mode == "tidal_salinity" else 0.0
+
+                if mode == "utc7_rollover":
+                    if (i % len(states)) == 0 or (i % 5) == 0:
+                        stn.vwc = 0.16
+                        stn.ec_w = 0.8
+                        stn.rain_flag = False
+                        payload = _build_valid_payload(stn=stn, event_time=now_utc)
+                        msg = json.dumps(payload, separators=(",", ":"))
+                    else:
+                        msg = step_station_telemetry(
+                            stn=stn,
+                            rng=rng,
+                            now_utc=now_utc,
+                            extreme_ec_prob=extreme_ec_prob,
+                            late_prob=0.0,
+                            invalid_prob=0.0,
+                            mode="standard",
+                            tidal_hour=tidal_hour,
+                            fault_idx=fault_idx,
+                            duplicate_uuid=last_valid_uuid,
+                        )
+                        fault_idx += 1
+                elif mode == "sensor_conflicts":
+                    if i % 2 == 0 or conflict_base_payload is None:
+                        base_ec = round(rng.uniform(0.3, 1.4), 3)
+                        base_vwc = round(rng.uniform(0.24, 0.36), 4)
+                        stn.ec_w = base_ec
+                        stn.vwc = base_vwc
+                        stn.rain_flag = False
+                        conflict_base_payload = _build_valid_payload(stn=stn, event_time=now_utc)
+                        msg = json.dumps(conflict_base_payload, separators=(",", ":"))
+                    else:
+                        alt_payload = dict(conflict_base_payload)
+                        alt_payload["EC_w"] = round(min(2.8, float(conflict_base_payload["EC_w"]) + 0.45), 3)
+                        alt_payload["VWC"] = round(max(0.16, float(conflict_base_payload["VWC"]) - 0.05), 4)
+                        msg = json.dumps(alt_payload, separators=(",", ":"))
+                        stn = next((s for s in states if s.station_id == alt_payload["station_id"]), stn)
+                        conflict_base_payload = None
+                elif mode == "boundary_faults" and i > 0 and i % 15 == 0 and last_valid_uuid is not None:
+                    # Tiêm bản tin hợp lệ trùng event_uuid để test idempotency P3
+                    dup_payload = _build_valid_payload(stn=stn, event_time=now_utc, event_uuid=last_valid_uuid)
+                    msg = json.dumps(dup_payload, separators=(",", ":"))
+                else:
+                    msg = step_station_telemetry(
+                        stn=stn,
+                        rng=rng,
+                        now_utc=now_utc,
+                        extreme_ec_prob=extreme_ec_prob,
+                        late_prob=late_prob,
+                        invalid_prob=invalid_prob,
+                        mode=mode,
+                        tidal_hour=tidal_hour,
+                        fault_idx=fault_idx,
+                        duplicate_uuid=last_valid_uuid,
+                    )
+                    fault_idx += 1
+
+                # Lưu lại một UUID hợp lệ gần nhất để hỗ trợ test duplicate UUID
+                if msg.startswith("{") and '"event_uuid":"' in msg:
+                    try:
+                        parsed_uuid = json.loads(msg).get("event_uuid")
+                        if parsed_uuid and parsed_uuid != "not-a-valid-uuid":
+                            last_valid_uuid = parsed_uuid
+                    except json.JSONDecodeError:
+                        pass
+
+                if dry_run:
+                    if out_file is not None:
+                        out_file.write(msg + "\n")
+                    else:
+                        sys.stdout.write(msg + "\n")
+                else:
+                    _produce_with_backpressure(
+                        producer=producer,
+                        topic=topic,
+                        key=stn.station_id.encode("utf-8"),
+                        value=msg.encode("utf-8"),
+                    )
+                    poll_step = 500 if is_burst else 50
+                    if (i + 1) % poll_step == 0:
+                        producer.poll(0)
+
+                sent += 1
+                if use_pacing:
+                    next_due = start_mono + (i + 1) * interval
+                    sleep_sec = next_due - time.monotonic()
+                    if sleep_sec > 0:
+                        time.sleep(sleep_sec)
     finally:
-        if out_file is not None:
-            out_file.close()
         if producer is not None:
             producer.flush(timeout=30.0)
 
     return sent
 
 
-def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="V4.0 IoT Telemetry Simulator (500 Stations)")
     parser.add_argument("--stations", type=Path, default=DEFAULT_STATIONS_PATH)
     parser.add_argument("--mode", type=str, default="standard", choices=VALID_MODES)
@@ -368,6 +440,12 @@ def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
     parser.add_argument("--total-messages", type=int, default=None, help="Explicit total message count")
     parser.add_argument("--sim-hours", type=float, default=24.0, help="Virtual tidal hours for tidal_salinity mode")
     parser.add_argument("--gap-hours", type=float, default=96.0, help="Silence gap hours for silence_gap_96h mode")
+    parser.add_argument(
+        "--rollover-date",
+        type=str,
+        default=None,
+        help="Target UTC+7 calendar date YYYY-MM-DD for utc7_rollover mode",
+    )
     parser.add_argument("--dry-run", action="store_true", help="Write JSONL without Kafka")
     parser.add_argument("--output", type=Path, default=None, help="Optional JSONL output file for --dry-run")
     parser.add_argument("--bootstrap-servers", type=str, default="localhost:9092")
@@ -379,7 +457,7 @@ def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-def main(argv: Optional[list[str]] = None) -> int:
+def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     sent = run_simulation(
         stations_path=args.stations,
@@ -397,6 +475,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         total_messages=args.total_messages,
         sim_hours=args.sim_hours,
         gap_hours=args.gap_hours,
+        rollover_date_utc7=args.rollover_date,
     )
     print(f"Simulator finished: {sent} messages emitted (mode={args.mode}, dry_run={args.dry_run}).", file=sys.stderr)
     return 0
