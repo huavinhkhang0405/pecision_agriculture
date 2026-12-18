@@ -1051,6 +1051,38 @@ def trigger_maint_cycle_sigusr1(
     )
 
 
+def trigger_maint_command_sigusr1(
+    command: dict[str, Any],
+    *,
+    timeout_sec: float = 120.0,
+    driver_container: str = DEFAULT_SPARK_DRIVER_CONTAINER,
+    cmd_path: str = "/data/lakehouse/tmp/maint_cmd.json",
+    status_path: str = "/data/lakehouse/tmp/maint_status.json",
+) -> dict[str, Any]:
+    """Atomically write a maintenance command JSON inside `v4-spark-driver` and trigger SIGUSR1."""
+    write_script = (
+        "import json, os, sys\n"
+        f"target = {cmd_path!r}\n"
+        "payload = json.loads(sys.stdin.read())\n"
+        "os.makedirs(os.path.dirname(target), exist_ok=True)\n"
+        "tmp = f'{target}.tmp.{os.getpid()}'\n"
+        "with open(tmp, 'w', encoding='utf-8') as f:\n"
+        "    json.dump(payload, f)\n"
+        "    f.flush()\n"
+        "    os.fsync(f.fileno())\n"
+        "os.replace(tmp, target)\n"
+    )
+    run_cmd(
+        ["docker", "exec", "-i", driver_container, "python3", "-c", write_script],
+        input_text=json.dumps(command),
+    )
+    return trigger_maint_cycle_sigusr1(
+        timeout_sec=timeout_sec,
+        driver_container=driver_container,
+        status_path=status_path,
+    )
+
+
 def grafana_api_get(
     path: str,
     *,

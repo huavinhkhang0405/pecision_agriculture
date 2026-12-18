@@ -14,7 +14,8 @@ import sys
 import threading
 import time
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from typing import Any
 
 from v4.tests.poc._poc_helpers import (
@@ -28,10 +29,12 @@ from v4.tests.poc._poc_helpers import (
     build_telemetry_payload,
     check_spark_driver_active,
     compute_percentiles,
+    get_spark_checkpoint_offsets,
+    get_topic_offsets,
     pg_query_rows,
     run_cmd,
     sample_docker_stats,
-    trigger_maint_cycle_sigusr1,
+    trigger_maint_command_sigusr1,
     update_peak_ram,
     utc_now_iso,
     wait_for_streaming_queries_ready,
@@ -52,6 +55,56 @@ DEFAULT_SILVER_PATH = os.getenv(
     "POC_P6_SILVER_PATH",
     "/data/lakehouse/silver/telemetry_clean",
 )
+DEFAULT_BRONZE_PATH = os.getenv(
+    "POC_P6_BRONZE_PATH",
+    "/data/lakehouse/bronze/telemetry_raw",
+)
+
+_PYTEST_EVIDENCE: dict[str, Any] = {}
+
+
+def _wait_for_p6_data_readiness(
+    *,
+    post_conflict_offsets: dict[int, int],
+    topic: str = DEFAULT_TELEMETRY_TOPIC,
+    bronze_path: str = DEFAULT_BRONZE_PATH,
+    silver_path: str = DEFAULT_SILVER_PATH,
+    timeout_sec: float = 150.0,
+    driver_container: str = DEFAULT_SPARK_DRIVER_CONTAINER,
+) -> dict[str, Any]:
+    """Wait until Bronze & Silver Delta tables exist with Parquet files and conflict offsets committed."""
+    deadline = time.monotonic() + timeout_sec
+    last_state: dict[str, Any] = {}
+    probe_cmd = (
+        f'b_log=0; b_pq=0; s_log=0; s_pq=0; '
+        f'[ -d "{bronze_path}/_delta_log" ] && b_log=1; '
+        f'find "{bronze_path}" -maxdepth 3 -name "*.parquet" -type f 2>/dev/null | grep -q . && b_pq=1; '
+        f'[ -d "{silver_path}/_delta_log" ] && s_log=1; '
+        f'find "{silver_path}" -maxdepth 3 -name "*.parquet" -type f 2>/dev/null | grep -q . && s_pq=1; '
+        f'echo "$b_log:$b_pq:$s_log:$s_pq"'
+    )
+
+    while time.monotonic() < deadline:
+        ckpt_offsets = get_spark_checkpoint_offsets("q2_bronze", topic=topic)
+        offsets_ready = bool(post_conflict_offsets) and all(
+            ckpt_offsets.get(p, 0) >= end_off for p, end_off in post_conflict_offsets.items()
+        )
+        raw = run_cmd(["docker", "exec", driver_container, "sh", "-c", probe_cmd], check=False)
+        parts = raw.strip().split(":")
+        tables_ready = len(parts) == 4 and all(part == "1" for part in parts)
+        last_state = {
+            "offsets_ready": offsets_ready,
+            "q2_offsets": ckpt_offsets,
+            "expected_offsets": post_conflict_offsets,
+            "tables_flags": raw.strip(),
+        }
+        if offsets_ready and tables_ready:
+            return last_state
+        time.sleep(2.0)
+
+    raise AssertionError(
+        f"Timed out after {timeout_sec}s waiting for Bronze/Silver readiness barrier: {last_state}"
+    )
 
 
 def _wait_for_uuids_in_pg(
@@ -149,9 +202,10 @@ def run_p6_part_a_parallel_maint_20_cycles(
     )
 
     conflict_uuids = _inject_sensor_conflicts(pairs=6, topic=topic)
+    post_conflict_offsets = get_topic_offsets(topic=topic, time_spec="-1")
 
-    # Emit an initial warmup batch and allow Q2/Q3 to ingest before launching 20 maint cycles.
     stop_event = threading.Event()
+    record_latency_event = threading.Event()
     sent_lock = threading.Lock()
     measured_sent_epoch: dict[str, float] = {}
     producer_errors: list[str] = []
@@ -190,8 +244,8 @@ def run_p6_part_a_parallel_maint_20_cycles(
                         tick_uuids.append(ev_uuid)
 
                     producer.send_batch(batch)
-                    # Skip first 3 seconds of background stream as warmup.
-                    if seq > msgs_per_sec * 3:
+                    # Record latency strictly during the 20 concurrent maintenance cycles.
+                    if record_latency_event.is_set():
                         with sent_lock:
                             for uid in tick_uuids:
                                 measured_sent_epoch[uid] = now_epoch
@@ -208,16 +262,46 @@ def run_p6_part_a_parallel_maint_20_cycles(
     cycle_summaries: list[dict[str, Any]] = []
     peak_ram: dict[str, dict[str, Any]] = {}
     stopped_queries_observed = 0
+    operation_counts = {
+        "optimize_cycles": 0,
+        "delete_cycles": 0,
+        "vacuum_cycles": 0,
+        "gold_daily_summary_cycles": 0,
+        "sensor_conflicts_cycles": 0,
+        "pg_partitions_cycles": 0,
+    }
 
     try:
-        # Give Q2/Q3 a brief head start so Bronze/Silver contain records on cycle 1.
-        time.sleep(5.0)
+        readiness = _wait_for_p6_data_readiness(
+            post_conflict_offsets=post_conflict_offsets,
+            topic=topic,
+            timeout_sec=max(settle_timeout_sec, 150.0),
+        )
+        record_latency_event.set()
         for cycle_idx in range(1, cycles + 1):
-            status_payload = trigger_maint_cycle_sigusr1(
-                timeout_sec=settle_timeout_sec,
+            run_vacuum = cycle_idx in (1, 10, cycles)
+            delete_before_date = (
+                (datetime.now(UTC) - timedelta(days=7)).strftime("%Y-%m-%d")
+                if run_vacuum
+                else None
+            )
+            cycle_timeout = max(settle_timeout_sec, 240.0) if run_vacuum else settle_timeout_sec
+            cycle_started = time.monotonic()
+            status_payload = trigger_maint_command_sigusr1(
+                {
+                    "action": "maint_cycle",
+                    "cycle_index": cycle_idx,
+                    "run_optimize": True,
+                    "run_vacuum": run_vacuum,
+                    "delete_before_date": delete_before_date,
+                },
+                timeout_sec=cycle_timeout,
                 driver_container=DEFAULT_SPARK_DRIVER_CONTAINER,
             )
+            cycle_elapsed_sec = round(time.monotonic() - cycle_started, 3)
             maint_info = status_payload.get("maint", {})
+            if maint_info.get("status") != "ok":
+                raise AssertionError(f"Cycle {cycle_idx}: maint failed: {maint_info}")
             if str(maint_info.get("maint_shuffle_partitions")) != "32":
                 raise AssertionError(
                     f"Cycle {cycle_idx}: expected maint_shuffle_partitions=32, got {maint_info}"
@@ -235,17 +319,34 @@ def run_p6_part_a_parallel_maint_20_cycles(
                         f"Cycle {cycle_idx}: streaming query {qname} stopped: {active_queries}"
                     )
 
+            tables_info = maint_info.get("tables", {})
+            ops = tables_info.get("operations", {})
+            if ops.get("optimize_ran"):
+                operation_counts["optimize_cycles"] += 1
+            if ops.get("delete_ran"):
+                operation_counts["delete_cycles"] += 1
+            if ops.get("vacuum_ran"):
+                operation_counts["vacuum_cycles"] += 1
+            if ops.get("gold_daily_summary_ran"):
+                operation_counts["gold_daily_summary_cycles"] += 1
+            if ops.get("sensor_conflicts_ran"):
+                operation_counts["sensor_conflicts_cycles"] += 1
+            if ops.get("pg_partitions_ran"):
+                operation_counts["pg_partitions_cycles"] += 1
+
             stats = sample_docker_stats(EXPECTED_CONTAINERS)
             update_peak_ram(peak_ram, stats)
             cycle_summaries.append(
                 {
                     "cycle": cycle_idx,
+                    "elapsed_seconds": cycle_elapsed_sec,
                     "completed_at_utc": status_payload.get("completed_at_utc"),
-                    "tables": maint_info.get("tables", {}),
+                    "tables": tables_info,
                     "active_queries": active_queries,
                 }
             )
     finally:
+        record_latency_event.clear()
         stop_event.set()
         bg_thread.join(timeout=15.0)
 
@@ -306,6 +407,9 @@ def run_p6_part_a_parallel_maint_20_cycles(
         "passed": True,
         "cycles_completed": len(cycle_summaries),
         "stopped_queries_observed": stopped_queries_observed,
+        "readiness_barrier": readiness,
+        "operation_counts": operation_counts,
+        "cycle_durations_sec": [c["elapsed_seconds"] for c in cycle_summaries],
         "conflict_pairs_injected": len(conflict_uuids),
         "gold_daily_summary_rows": gold_rows,
         "sensor_conflicts_detected": conflicts_count,
@@ -321,81 +425,38 @@ def run_p6_part_b_gold_time_travel_restore(
     gold_path: str = DEFAULT_GOLD_SUMMARY_PATH,
     silver_path: str = DEFAULT_SILVER_PATH,
     restore_max_sec: float = DEFAULT_RESTORE_MAX_SEC,
+    timeout_sec: float = DEFAULT_SETTLE_TIMEOUT_SEC,
 ) -> dict[str, Any]:
-    """Part B: Corrupt Gold Delta table and verify Time-Travel RESTORE TO VERSION < 10s."""
-    script = f"""
-import json
-from delta.tables import DeltaTable
-from pyspark.sql import SparkSession
-from streaming import maint_worker
-
-gold_path = {gold_path!r}
-silver_path = {silver_path!r}
-
-spark = (
-    SparkSession.builder.appName("V4-PoC-P6-TimeTravel")
-    .master("local[1]")
-    .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
-    .config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")
-    .getOrCreate()
-)
-spark.sparkContext.setLogLevel("WARN")
-try:
-    if not DeltaTable.isDeltaTable(spark, gold_path):
-        maint_worker.refresh_gold_daily_summary(spark, silver_path, gold_path)
-
-    tbl = DeltaTable.forPath(spark, gold_path)
-    v0 = int(tbl.history(5).select("version").collect()[0]["version"])
-    r0 = int(spark.read.format("delta").load(gold_path).count())
-    assert r0 > 0, f"Expected gold_daily_summary rows > 0 before time-travel test, got {{r0}}"
-
-    tbl.delete("1 = 1")
-    v1 = int(tbl.history(5).select("version").collect()[0]["version"])
-    r1 = int(spark.read.format("delta").load(gold_path).count())
-
-    restored = maint_worker.restore_gold_table_to_version(spark, gold_path, version=v0)
-    print(
-        json.dumps(
-            {{
-                "v0": v0,
-                "r0": r0,
-                "v1": v1,
-                "r1": r1,
-                "restored": restored,
-            }}
-        )
+    """Part B: Corrupt Gold Delta table and verify Time-Travel RESTORE TO VERSION < 10s in-session."""
+    status_payload = trigger_maint_command_sigusr1(
+        {
+            "action": "restore_gold_test",
+            "gold_path": gold_path,
+            "silver_path": silver_path,
+        },
+        timeout_sec=timeout_sec,
+        driver_container=DEFAULT_SPARK_DRIVER_CONTAINER,
     )
-finally:
-    spark.stop()
-""".strip()
+    maint_info = status_payload.get("maint", {})
+    if maint_info.get("status") != "ok":
+        raise AssertionError(f"In-session Time-Travel command failed: {maint_info}")
+    if str(maint_info.get("maint_shuffle_partitions")) != "32":
+        raise AssertionError(f"Expected maint_shuffle_partitions=32, got {maint_info}")
+    if str(maint_info.get("main_shuffle_partitions")) != "4":
+        raise AssertionError(f"Main session shuffle.partitions mutated: {maint_info}")
 
-    raw_out = run_cmd(
-        [
-            "docker",
-            "exec",
-            "-i",
-            DEFAULT_SPARK_DRIVER_CONTAINER,
-            "sh",
-            "-c",
-            (
-                "cat > /tmp/v4_p6_timetravel.py && /opt/spark/bin/spark-submit "
-                "--master local[1] --driver-memory 256m "
-                "--conf spark.sql.extensions=io.delta.sql.DeltaSparkSessionExtension "
-                "--conf spark.sql.catalog.spark_catalog=org.apache.spark.sql.delta.catalog.DeltaCatalog "
-                "/tmp/v4_p6_timetravel.py; rc=$?; rm -f /tmp/v4_p6_timetravel.py; exit $rc"
-            ),
-        ],
-        input_text=script,
-    )
+    active_queries = status_payload.get("active_queries", {})
+    for qname in ("q1_fast_path", "q2_bronze_dlq", "q3_silver"):
+        if not active_queries.get(qname, False):
+            raise AssertionError(
+                f"Streaming query {qname} stopped during Time-Travel restore: {active_queries}"
+            )
 
-    parsed: dict[str, Any] | None = None
-    for line in reversed(raw_out.splitlines()):
-        text = line.strip()
-        if text.startswith("{") and text.endswith("}"):
-            parsed = json.loads(text)
-            break
+    parsed = maint_info.get("time_travel")
     if parsed is None:
-        raise AssertionError(f"Failed to parse JSON output from P6 Time-Travel job: {raw_out}")
+        raise AssertionError(f"Missing time_travel result in maint_status.json: {maint_info}")
+    if not isinstance(parsed, dict):
+        raise TypeError(f"Expected dict for time_travel result, got {type(parsed).__name__}")
 
     r0 = int(parsed["r0"])
     r1 = int(parsed["r1"])
@@ -424,6 +485,7 @@ finally:
 
     return {
         "passed": True,
+        "in_session_reuse": True,
         "v0": parsed["v0"],
         "r0": r0,
         "v1": parsed["v1"],
@@ -432,31 +494,48 @@ finally:
         "restored_rows": restored_rows,
         "elapsed_seconds": elapsed_sec,
         "restore_max_sec": restore_max_sec,
+        "active_queries": active_queries,
         "containers": oom_status,
     }
+
+
+def _persist_p6_evidence() -> Path:
+    part_a = _PYTEST_EVIDENCE.get("part_a_parallel_maint_20_cycles")
+    part_b = _PYTEST_EVIDENCE.get("part_b_gold_time_travel_restore")
+    overall_passed = bool(
+        (part_a is not None and part_a.get("passed"))
+        and (part_b is not None and part_b.get("passed"))
+    )
+    report: dict[str, Any] = {
+        "passed": overall_passed,
+        "completed_at_utc": utc_now_iso(),
+    }
+    if part_a is not None:
+        report["part_a_parallel_maint_20_cycles"] = part_a
+    if part_b is not None:
+        report["part_b_gold_time_travel_restore"] = part_b
+    return write_evidence_report(
+        "p6_maint_timetravel",
+        report,
+        evidence_dir=EVIDENCE_DIR_S3,
+    )
 
 
 def run_all_p6() -> dict[str, Any]:
     part_a = run_p6_part_a_parallel_maint_20_cycles()
     part_b = run_p6_part_b_gold_time_travel_restore()
-    report = {
-        "passed": bool(part_a["passed"] and part_b["passed"]),
-        "completed_at_utc": utc_now_iso(),
-        "part_a_parallel_maint_20_cycles": part_a,
-        "part_b_gold_time_travel_restore": part_b,
-    }
-    evidence_path = write_evidence_report(
-        "p6_maint_timetravel",
-        report,
-        evidence_dir=EVIDENCE_DIR_S3,
-    )
+    _PYTEST_EVIDENCE["part_a_parallel_maint_20_cycles"] = part_a
+    _PYTEST_EVIDENCE["part_b_gold_time_travel_restore"] = part_b
+    evidence_path = _persist_p6_evidence()
     print(f"[PoC P6] Evidence written to {evidence_path}")
-    return report
+    return json.loads(evidence_path.read_text(encoding="utf-8"))
 
 
 def test_p6_part_a_parallel_maint_20_cycles_no_q1_latency_spike() -> None:
     """Pytest: 20 concurrent maint cycles + sensor_conflicts + gold_daily_summary + Q1 p95 < 5s."""
     res = run_p6_part_a_parallel_maint_20_cycles()
+    _PYTEST_EVIDENCE["part_a_parallel_maint_20_cycles"] = res
+    _persist_p6_evidence()
     assert res["passed"] is True
     assert res["cycles_completed"] == DEFAULT_MAINT_CYCLES
     assert res["stopped_queries_observed"] == 0
@@ -466,14 +545,11 @@ def test_p6_part_a_parallel_maint_20_cycles_no_q1_latency_spike() -> None:
 def test_p6_part_b_gold_time_travel_restore_under_10s() -> None:
     """Pytest: Gold Delta Time-Travel RESTORE TO VERSION restores 100% rows in < 10s."""
     res = run_p6_part_b_gold_time_travel_restore()
+    _PYTEST_EVIDENCE["part_b_gold_time_travel_restore"] = res
+    _persist_p6_evidence()
     assert res["passed"] is True
     assert res["restored_rows"] == res["r0"]
     assert res["elapsed_seconds"] < DEFAULT_RESTORE_MAX_SEC
-    write_evidence_report(
-        "p6_maint_timetravel",
-        {"passed": True, "part_b_gold_time_travel_restore": res},
-        evidence_dir=EVIDENCE_DIR_S3,
-    )
 
 
 def main() -> int:

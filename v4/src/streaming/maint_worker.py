@@ -118,31 +118,37 @@ def refresh_gold_daily_summary(
         .withColumn("updated_at", F.current_timestamp())
     )
 
-    row_count = int(agg_df.count())
-    if row_count == 0:
-        return {"status": "SKIPPED_EMPTY", "rows": 0}
+    if hasattr(agg_df, "persist"):
+        agg_df = agg_df.persist()
+    try:
+        row_count = int(agg_df.count())
+        if row_count == 0:
+            return {"status": "SKIPPED_EMPTY", "rows": 0}
 
-    if DeltaTable.isDeltaTable(maint_spark, gold_summary_path):
-        gold_tbl = DeltaTable.forPath(maint_spark, gold_summary_path)
-        (
-            gold_tbl.alias("target")
-            .merge(
-                agg_df.alias("src"),
-                "target.event_date = src.event_date AND target.station_id = src.station_id",
+        if DeltaTable.isDeltaTable(maint_spark, gold_summary_path):
+            gold_tbl = DeltaTable.forPath(maint_spark, gold_summary_path)
+            (
+                gold_tbl.alias("target")
+                .merge(
+                    agg_df.alias("src"),
+                    "target.event_date = src.event_date AND target.station_id = src.station_id",
+                )
+                .whenMatchedUpdateAll()
+                .whenNotMatchedInsertAll()
+                .execute()
             )
-            .whenMatchedUpdateAll()
-            .whenNotMatchedInsertAll()
-            .execute()
-        )
-        return {"status": "MERGED", "rows": row_count}
+            return {"status": "MERGED", "rows": row_count}
 
-    (
-        agg_df.write.format("delta")
-        .partitionBy("event_date")
-        .mode("overwrite")
-        .save(gold_summary_path)
-    )
-    return {"status": "CREATED", "rows": row_count}
+        (
+            agg_df.write.format("delta")
+            .partitionBy("event_date")
+            .mode("overwrite")
+            .save(gold_summary_path)
+        )
+        return {"status": "CREATED", "rows": row_count}
+    finally:
+        if hasattr(agg_df, "unpersist"):
+            agg_df.unpersist()
 
 
 def find_sensor_conflict_records(
@@ -244,31 +250,48 @@ def detect_sensor_conflicts(
         .withColumn("detected_at", F.current_timestamp())
     )
 
-    conflict_count = int(conflicts_df.count())
-    if conflict_count == 0:
-        return {"status": "NO_CONFLICTS", "conflicts": 0, "target_date": resolved_date}
+    if hasattr(conflicts_df, "persist"):
+        conflicts_df = conflicts_df.persist()
+    try:
+        conflict_count = int(conflicts_df.count())
+        if conflict_count == 0:
+            return {"status": "NO_CONFLICTS", "conflicts": 0, "target_date": resolved_date}
 
-    if DeltaTable.isDeltaTable(maint_spark, conflicts_path):
-        conflicts_tbl = DeltaTable.forPath(maint_spark, conflicts_path)
-        (
-            conflicts_tbl.alias("target")
-            .merge(
-                conflicts_df.alias("src"),
-                "target.event_date = src.event_date AND target.event_uuid = src.event_uuid",
+        if DeltaTable.isDeltaTable(maint_spark, conflicts_path):
+            conflicts_tbl = DeltaTable.forPath(maint_spark, conflicts_path)
+            (
+                conflicts_tbl.alias("target")
+                .merge(
+                    conflicts_df.alias("src"),
+                    "target.event_date = src.event_date AND target.event_uuid = src.event_uuid",
+                )
+                .whenMatchedUpdateAll()
+                .whenNotMatchedInsertAll()
+                .execute()
             )
-            .whenMatchedUpdateAll()
-            .whenNotMatchedInsertAll()
-            .execute()
-        )
-        return {"status": "MERGED", "conflicts": conflict_count, "target_date": resolved_date}
+            return {"status": "MERGED", "conflicts": conflict_count, "target_date": resolved_date}
 
-    (
-        conflicts_df.write.format("delta")
-        .partitionBy("event_date")
-        .mode("overwrite")
-        .save(conflicts_path)
-    )
-    return {"status": "CREATED", "conflicts": conflict_count, "target_date": resolved_date}
+        (
+            conflicts_df.write.format("delta")
+            .partitionBy("event_date")
+            .mode("overwrite")
+            .save(conflicts_path)
+        )
+        return {"status": "CREATED", "conflicts": conflict_count, "target_date": resolved_date}
+    finally:
+        if hasattr(conflicts_df, "unpersist"):
+            conflicts_df.unpersist()
+
+
+def _get_partition_columns(table: Any) -> list[str]:
+    """Return partition column names from a DeltaTable detail() if available."""
+    if not hasattr(table, "detail"):
+        return []
+    detail_row = table.detail().select("partitionColumns").first()
+    if detail_row is None:
+        return []
+    cols = detail_row[0] if isinstance(detail_row, (tuple, list)) else detail_row["partitionColumns"]
+    return [str(c) for c in (cols or ())]
 
 
 def run_delta_maintenance(
@@ -278,6 +301,9 @@ def run_delta_maintenance(
     *,
     allow_short_retention_for_test: bool = False,
     delete_before_date: str | None = None,
+    target_date: str | None = None,
+    run_optimize: bool = True,
+    run_vacuum: bool = True,
 ) -> dict[str, str]:
     """Run optional DELETE, OPTIMIZE, and VACUUM inside an isolated spark.newSession()."""
     from delta.tables import DeltaTable
@@ -293,6 +319,9 @@ def run_delta_maintenance(
         resolved_delete_date = (
             _resolve_target_date(delete_before_date) if delete_before_date is not None else None
         )
+        resolved_target_date = (
+            _resolve_target_date(target_date) if target_date is not None else None
+        )
         for path in delta_paths:
             if not DeltaTable.isDeltaTable(maint_spark, path):
                 results[path] = "SKIPPED_NOT_DELTA"
@@ -303,9 +332,24 @@ def run_delta_maintenance(
                 tbl_cols = set(table.toDF().columns)
                 if "event_date" in tbl_cols:
                     table.delete(f"event_date < DATE '{_escape_sql_literal(resolved_delete_date)}'")
-            table.optimize().executeCompaction()
-            table.vacuum(retentionHours=vacuum_retention_hours)
-            results[path] = "OPTIMIZED_AND_VACUUMED"
+            if run_optimize:
+                partition_cols = _get_partition_columns(table)
+                opt_builder = table.optimize()
+                if resolved_target_date is not None and "event_date" in partition_cols:
+                    opt_builder = opt_builder.where(
+                        f"event_date = '{_escape_sql_literal(resolved_target_date)}'"
+                    )
+                opt_builder.executeCompaction()
+            if run_vacuum:
+                table.vacuum(retentionHours=vacuum_retention_hours)
+            if run_optimize and run_vacuum:
+                results[path] = "OPTIMIZED_AND_VACUUMED"
+            elif run_optimize:
+                results[path] = "OPTIMIZED"
+            elif run_vacuum:
+                results[path] = "VACUUMED"
+            else:
+                results[path] = "NOOP"
         return results
     finally:
         _reset_maint_pool(maint_spark)
@@ -423,6 +467,10 @@ def run_maintenance_cycle(
     pg_dsn: str | None = None,
     pg_retention_days: int = 3,
     shuffle_partitions: int = 32,
+    run_optimize: bool = True,
+    run_vacuum: bool = True,
+    vacuum_every_n: int = 1,
+    cycle_index: int | None = None,
 ) -> dict[str, Any]:
     """Run full Sprint 3 Delta + Gold + conflict + optional PostgreSQL maintenance cycle."""
     resolved_bronze = bronze_path or posixpath.join(lakehouse_root, "bronze/telemetry_raw")
@@ -432,6 +480,13 @@ def run_maintenance_cycle(
     resolved_conflicts = sensor_conflicts_path or posixpath.join(
         lakehouse_root, "gold/sensor_conflicts"
     )
+    resolved_target_date = _resolve_target_date(target_date)
+
+    effective_run_vacuum = bool(run_vacuum)
+    if cycle_index is not None and int(vacuum_every_n) > 1:
+        effective_run_vacuum = effective_run_vacuum and (
+            int(cycle_index) == 1 or int(cycle_index) % int(vacuum_every_n) == 0
+        )
 
     maint_spark = _create_maint_session(
         spark,
@@ -444,13 +499,13 @@ def run_maintenance_cycle(
             maint_spark,
             resolved_silver,
             resolved_gold,
-            target_date=target_date,
+            target_date=resolved_target_date,
         )
         sensor_conflicts = detect_sensor_conflicts(
             maint_spark,
             resolved_bronze,
             resolved_conflicts,
-            target_date=target_date,
+            target_date=resolved_target_date,
         )
     finally:
         _reset_maint_pool(maint_spark)
@@ -467,6 +522,9 @@ def run_maintenance_cycle(
         vacuum_retention_hours=retention_hours,
         allow_short_retention_for_test=allow_short_retention_for_test,
         delete_before_date=delete_before_date,
+        target_date=resolved_target_date,
+        run_optimize=run_optimize,
+        run_vacuum=effective_run_vacuum,
     )
 
     pg_result: dict[str, Any] | None = None
@@ -481,10 +539,24 @@ def run_maintenance_cycle(
         "sensor_conflicts": sensor_conflicts,
         "delta_tables": delta_tables,
         "pg_partitions": pg_result,
+        "operations": {
+            "target_date": resolved_target_date,
+            "cycle_index": cycle_index,
+            "optimize_ran": bool(run_optimize)
+            and any(s in ("OPTIMIZED", "OPTIMIZED_AND_VACUUMED") for s in delta_tables.values()),
+            "vacuum_ran": bool(effective_run_vacuum)
+            and any(s in ("VACUUMED", "OPTIMIZED_AND_VACUUMED") for s in delta_tables.values()),
+            "delete_ran": delete_before_date is not None
+            and any(s != "SKIPPED_NOT_DELTA" for s in delta_tables.values()),
+            "gold_daily_summary_ran": gold_summary.get("status") not in (None, "SKIPPED_NOT_DELTA"),
+            "sensor_conflicts_ran": sensor_conflicts.get("status")
+            not in (None, "SKIPPED_NOT_DELTA"),
+            "pg_partitions_ran": pg_result is not None and pg_result.get("status") == "OK",
+        },
     }
 
 
-def run_maint_cycle(spark: Any, config: Any) -> dict[str, Any]:
+def run_maint_cycle(spark: Any, config: Any, **overrides: Any) -> dict[str, Any]:
     """Run maintenance cycle from AppConfig or lightweight config object."""
     bronze_path = config.bronze_path
     dlq_path = getattr(
@@ -498,6 +570,16 @@ def run_maint_cycle(spark: Any, config: Any) -> dict[str, Any]:
             delta_paths=(bronze_path, config.silver_path, dlq_path),
         )
 
+    allowed_override_keys = (
+        "target_date",
+        "delete_before_date",
+        "run_optimize",
+        "run_vacuum",
+        "vacuum_every_n",
+        "cycle_index",
+    )
+    forwarded = {k: overrides[k] for k in allowed_override_keys if k in overrides}
+
     return run_maintenance_cycle(
         spark,
         lakehouse_root=config.lakehouse_root,
@@ -510,4 +592,5 @@ def run_maint_cycle(spark: Any, config: Any) -> dict[str, Any]:
         pg_dsn=getattr(config, "postgres_dsn", None),
         pg_retention_days=int(getattr(config, "pg_partition_retention_days", 3)),
         shuffle_partitions=int(getattr(config, "maint_shuffle_partitions", 32)),
+        **forwarded,
     )
