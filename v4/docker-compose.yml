@@ -192,6 +192,7 @@ services:
       - lakehouse_data:/data/lakehouse
       - ./src:/opt/v4/src:ro
       - ./configs:/opt/v4/configs:ro
+      - ./sql:/opt/v4/sql:ro
     logging: *default-logging
 
   spark-worker-2:
@@ -226,6 +227,7 @@ services:
       - lakehouse_data:/data/lakehouse
       - ./src:/opt/v4/src:ro
       - ./configs:/opt/v4/configs:ro
+      - ./sql:/opt/v4/sql:ro
     logging: *default-logging
 
   spark-driver:
@@ -268,6 +270,7 @@ services:
       V4_Q3_MAX_BYTES_PER_TRIGGER: "${V4_Q3_MAX_BYTES_PER_TRIGGER:-${Q3_MAX_BYTES_PER_TRIGGER:-8m}}"
       Q3_MAX_BYTES_PER_TRIGGER: "${V4_Q3_MAX_BYTES_PER_TRIGGER:-${Q3_MAX_BYTES_PER_TRIGGER:-8m}}"
       MAINT_INTERVAL_SECONDS: "${MAINT_INTERVAL_SECONDS:-300}"
+      V4_DEMO_MODE: "${V4_DEMO_MODE:-false}"
     command:
       - /opt/spark/bin/spark-submit
       - --master
@@ -319,6 +322,7 @@ services:
       - lakehouse_data:/data/lakehouse
       - ./src:/opt/v4/src:ro
       - ./configs:/opt/v4/configs:ro
+      - ./sql:/opt/v4/sql:ro
     logging: *default-logging
 
   grafana:
