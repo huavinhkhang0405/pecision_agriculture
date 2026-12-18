@@ -1,10 +1,12 @@
-"""Unit tests cho IoT Telemetry Simulator `--dry-run` và 5 chế độ PoC P2-P4."""
+"""Unit tests cho IoT Telemetry Simulator `--dry-run` và các chế độ PoC P2-P6."""
 
-from datetime import datetime, timedelta, timezone
+import hashlib
 import json
-from pathlib import Path
 import sys
 import uuid
+from collections import defaultdict
+from datetime import UTC, datetime, timedelta, timezone
+from pathlib import Path
 
 import jsonschema
 
@@ -50,7 +52,7 @@ def _load_telemetry_schema() -> dict:
 
 
 def _parse_utc(ts: str) -> datetime:
-    return datetime.fromisoformat(ts.replace("Z", "+00:00")).astimezone(timezone.utc)
+    return datetime.fromisoformat(ts).astimezone(UTC)
 
 
 def test_load_station_states_42_cells_500_stations():
@@ -157,7 +159,7 @@ def test_simulator_mode_tidal_salinity(tmp_path: Path):
 
 def test_simulator_mode_late_events(tmp_path: Path):
     out_file = tmp_path / "late.jsonl"
-    before = datetime.now(timezone.utc)
+    before = datetime.now(UTC)
     sent = run_simulation(
         mode="late_events",
         total_messages=200,
@@ -189,7 +191,7 @@ def test_simulator_mode_boundary_faults_and_validator(tmp_path: Path):
     assert sent == 240
 
     validator = ContractValidator()
-    append_time = datetime.now(timezone.utc) + timedelta(seconds=2)
+    append_time = datetime.now(UTC) + timedelta(seconds=2)
     error_codes = set()
     valid_uuids = []
     for line in out_file.read_text(encoding="utf-8").splitlines():
@@ -223,3 +225,55 @@ def test_simulator_mode_silence_gap_96h(tmp_path: Path):
     times = [_parse_utc(json.loads(line)["raw_event_time"]) for line in lines]
     max_gap = max((times[i] - times[i - 1]).total_seconds() for i in range(1, len(times)))
     assert max_gap >= 95.0 * 3600.0
+
+
+def test_simulator_mode_utc7_rollover(tmp_path: Path):
+    out_file = tmp_path / "utc7_rollover.jsonl"
+    sent = run_simulation(
+        mode="utc7_rollover",
+        total_messages=20,
+        rate=2000.0,
+        rollover_date_utc7="2026-12-18",
+        dry_run=True,
+        output_path=out_file,
+        seed=55,
+    )
+    assert sent == 20
+    schema = _load_telemetry_schema()
+    vn_tz = timezone(timedelta(hours=7))
+    dates_vn: list[str] = []
+    dry_emergency_count = 0
+    for line in out_file.read_text(encoding="utf-8").splitlines():
+        rec = json.loads(line)
+        jsonschema.validate(instance=rec, schema=schema)
+        dt_vn = _parse_utc(rec["raw_event_time"]).astimezone(vn_tz)
+        dates_vn.append(dt_vn.strftime("%Y-%m-%d"))
+        if rec["VWC"] < 0.18:
+            dry_emergency_count += 1
+
+    assert "2026-12-17" in dates_vn
+    assert "2026-12-18" in dates_vn
+    assert dry_emergency_count >= 4
+
+
+def test_simulator_mode_sensor_conflicts(tmp_path: Path):
+    out_file = tmp_path / "conflicts.jsonl"
+    sent = run_simulation(
+        mode="sensor_conflicts",
+        total_messages=10,
+        rate=2000.0,
+        dry_run=True,
+        output_path=out_file,
+        seed=66,
+    )
+    assert sent == 10
+    schema = _load_telemetry_schema()
+    hashes_by_uuid: dict[str, set[str]] = defaultdict(set)
+    for line in out_file.read_text(encoding="utf-8").splitlines():
+        rec = json.loads(line)
+        jsonschema.validate(instance=rec, schema=schema)
+        payload_hash = hashlib.sha256(line.encode("utf-8")).hexdigest()
+        hashes_by_uuid[rec["event_uuid"]].add(payload_hash)
+
+    assert len(hashes_by_uuid) == 5
+    assert all(len(hashes) == 2 for hashes in hashes_by_uuid.values())

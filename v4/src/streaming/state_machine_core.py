@@ -10,12 +10,19 @@ negative caching of UNKNOWN results.
 from __future__ import annotations
 
 import json
+from collections.abc import Sequence
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Optional, Sequence
+from typing import Any
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-UTC_PLUS_7 = timezone(timedelta(hours=7))
+try:
+    VN_TZ: Any = ZoneInfo("Asia/Ho_Chi_Minh")
+except ZoneInfoNotFoundError:
+    VN_TZ = timezone(timedelta(hours=7))
+
+UTC_PLUS_7 = VN_TZ
 RING_SIZE_HOURS = 72
 MAX_DT_CAP_SECONDS = 60.0
 
@@ -24,33 +31,36 @@ def parse_utc_timestamp(value: datetime | str) -> datetime:
     """Parse an ISO-8601 timestamp or datetime and normalize to UTC."""
     if isinstance(value, datetime):
         if value.tzinfo is None:
-            return value.replace(tzinfo=timezone.utc)
-        return value.astimezone(timezone.utc)
+            return value.replace(tzinfo=UTC)
+        return value.astimezone(UTC)
 
     normalized = value.strip()
     if normalized.endswith("Z"):
         normalized = normalized[:-1] + "+00:00"
     dt = datetime.fromisoformat(normalized)
     if dt.tzinfo is None:
-        dt = dt.replace(tzinfo=timezone.utc)
-    return dt.astimezone(timezone.utc)
+        dt = dt.replace(tzinfo=UTC)
+    return dt.astimezone(UTC)
 
 
 def load_forecast_utc7(
     event_time_utc: datetime | str,
     forecast_dir: str | Path,
-    cache: dict[str, dict[str, Any]],
-) -> Optional[dict[str, Any]]:
+    cache: dict[Any, Any],
+) -> dict[str, Any] | None:
     """Load forecast JSON for the UTC+7 calendar date without negative-caching misses."""
     dt_utc = parse_utc_timestamp(event_time_utc)
-    date_utc7 = dt_utc.astimezone(UTC_PLUS_7).strftime("%Y-%m-%d")
-
-    if date_utc7 in cache:
-        return cache[date_utc7]
+    date_utc7 = dt_utc.astimezone(VN_TZ).strftime("%Y-%m-%d")
 
     forecast_path = Path(forecast_dir) / f"date={date_utc7}.json"
-    if not forecast_path.is_file():
+    try:
+        stat_result = forecast_path.stat()
+    except OSError:
         return None
+
+    cache_key = (date_utc7, stat_result.st_mtime_ns)
+    if cache_key in cache:
+        return cache[cache_key]
 
     try:
         with open(forecast_path, "r", encoding="utf-8") as f:
@@ -61,6 +71,13 @@ def load_forecast_utc7(
     if not isinstance(payload, dict) or "cells" not in payload:
         return None
 
+    stale_keys = [
+        k for k in cache if isinstance(k, tuple) and len(k) == 2 and k[0] == date_utc7
+    ]
+    for old_key in stale_keys:
+        del cache[old_key]
+
+    cache[cache_key] = payload
     cache[date_utc7] = payload
     return payload
 
@@ -73,9 +90,9 @@ class StationState:
     current_command: str = "OFF"
     k_on_count: int = 0
     k_off_count: int = 0
-    last_event_time_epoch: Optional[float] = None
+    last_event_time_epoch: float | None = None
     last_kafka_offset: int = -1
-    last_kafka_partition: Optional[int] = None
+    last_kafka_partition: int | None = None
     ring_ec_sec: list[float] = field(default_factory=lambda: [0.0] * RING_SIZE_HOURS)
     ring_dt_sec: list[float] = field(default_factory=lambda: [0.0] * RING_SIZE_HOURS)
     ec_e_72h: float = 0.0
@@ -96,7 +113,7 @@ class StationState:
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "StationState":
+    def from_dict(cls, data: dict[str, Any]) -> StationState:
         """Restore state from a serialized dictionary."""
         return cls(
             station_id=str(data["station_id"]),
@@ -134,7 +151,7 @@ class DecisionOutput:
     rain_flag: bool
     ignored_late: bool
     forecast_status: str
-    theta_hat: Optional[float]
+    theta_hat: float | None
 
 
 def _clear_expired_ring_slots(state: StationState, last_hour: int, curr_hour: int) -> None:
@@ -154,6 +171,7 @@ def process_station_event(
     *,
     k_on: int = 3,
     k_off: int = 6,
+    vwc_emergency: float = 0.18,
     vwc_mad: float = 0.28,
     vwc_fc: float = 0.38,
     vwc_saturation: float = 0.52,
@@ -161,8 +179,8 @@ def process_station_event(
     ec_w_lockout: float = 3.0,
     ec_e_72h_lockout: float = 3.0,
     target_vwc_max: float = 0.50,
-    forecast_dir: Optional[str | Path] = None,
-    forecast_cache: Optional[dict[str, dict[str, Any]]] = None,
+    forecast_dir: str | Path | None = None,
+    forecast_cache: dict[Any, Any] | None = None,
 ) -> DecisionOutput:
     """Process a single telemetry event and update StationState in place."""
     event_uuid = str(event["event_uuid"])
@@ -177,8 +195,9 @@ def process_station_event(
     dt_utc = parse_utc_timestamp(event["raw_event_time"])
     curr_epoch = dt_utc.timestamp()
 
-    theta_hat: Optional[float] = None
+    theta_hat: float | None = None
     forecast_status = "UNKNOWN"
+    forecast_moisture_class: str | None = None
     if forecast_dir is not None and forecast_cache is not None:
         forecast_payload = load_forecast_utc7(dt_utc, forecast_dir, forecast_cache)
         if forecast_payload is not None:
@@ -186,6 +205,15 @@ def process_station_event(
             if isinstance(cell_forecast, dict) and "theta_hat" in cell_forecast:
                 theta_hat = float(cell_forecast["theta_hat"])
                 forecast_status = "OK"
+                raw_class = cell_forecast.get("moisture_class")
+                if isinstance(raw_class, str) and raw_class.strip():
+                    forecast_moisture_class = raw_class.strip().upper()
+                elif theta_hat < vwc_mad:
+                    forecast_moisture_class = "DEFICIT"
+                elif theta_hat < vwc_fc:
+                    forecast_moisture_class = "SUFFICIENT"
+                else:
+                    forecast_moisture_class = "SURPLUS"
 
     # Kafka offsets are partition-scoped; include the partition for a stable
     # ordering when station_id is recovered from a keyless Kafka message.
@@ -241,12 +269,21 @@ def process_station_event(
     state.last_kafka_offset = kafka_offset
     state.last_kafka_partition = kafka_partition
 
-    # Evaluate irrigation decision with salinity lockout, leaching, and debouncing.
+    # Evaluate irrigation decision with salinity lockout, emergency override, leaching, and debouncing.
     if ec_w >= ec_w_lockout or state.ec_e_72h >= ec_e_72h_lockout:
         state.current_command = "OFF"
         state.k_on_count = 0
         state.k_off_count = 0
         reason = "SALINITY_LOCKOUT"
+    elif vwc < vwc_emergency:
+        # Local field authority overrides regional forecast under critical soil dryness.
+        state.current_command = "ON"
+        state.k_on_count = 0
+        state.k_off_count = 0
+        if forecast_status == "OK" and forecast_moisture_class in ("SUFFICIENT", "SURPLUS"):
+            reason = "EMERGENCY_LOW_VWC_OVERRIDE_FORECAST"
+        else:
+            reason = "EMERGENCY_LOW_VWC_OVERRIDE"
     elif (
         rain_flag
         and ec_w <= ec_w_safe_max
@@ -296,12 +333,30 @@ def process_station_event(
             if state.k_on_count >= k_on:
                 state.current_command = "ON"
                 state.k_on_count = 0
-                reason = "DEBOUNCE_ON"
+                if forecast_dir is not None:
+                    if forecast_status == "OK" and forecast_moisture_class in (
+                        "SUFFICIENT",
+                        "SURPLUS",
+                    ):
+                        reason = "EMERGENCY_OVERRIDE_FORECAST_ON"
+                    elif forecast_status == "OK":
+                        reason = "FORECAST_ASSISTED_ON"
+                    else:
+                        reason = "DEBOUNCE_ON_FORECAST_UNKNOWN"
+                else:
+                    reason = "DEBOUNCE_ON"
             else:
                 reason = "HOLD_OFF_DEBOUNCING_ON"
         else:
             state.k_on_count = 0
-            reason = "HOLD_OFF"
+            if forecast_dir is not None:
+                reason = (
+                    "FORECAST_ASSISTED_HOLD_OFF"
+                    if forecast_status == "OK"
+                    else "HOLD_OFF_FORECAST_UNKNOWN"
+                )
+            else:
+                reason = "HOLD_OFF"
     else:
         if vwc >= vwc_fc:
             state.k_off_count += 1
@@ -309,12 +364,26 @@ def process_station_event(
             if state.k_off_count >= k_off:
                 state.current_command = "OFF"
                 state.k_off_count = 0
-                reason = "DEBOUNCE_OFF"
+                if forecast_dir is not None:
+                    reason = (
+                        "FORECAST_ASSISTED_OFF"
+                        if forecast_status == "OK"
+                        else "DEBOUNCE_OFF_FORECAST_UNKNOWN"
+                    )
+                else:
+                    reason = "DEBOUNCE_OFF"
             else:
                 reason = "HOLD_ON_DEBOUNCING_OFF"
         else:
             state.k_off_count = 0
-            reason = "HOLD_ON"
+            if forecast_dir is not None:
+                reason = (
+                    "FORECAST_ASSISTED_HOLD_ON"
+                    if forecast_status == "OK"
+                    else "HOLD_ON_FORECAST_UNKNOWN"
+                )
+            else:
+                reason = "HOLD_ON"
 
     return DecisionOutput(
         event_uuid=event_uuid,

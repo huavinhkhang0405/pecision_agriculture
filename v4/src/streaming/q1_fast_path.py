@@ -17,8 +17,12 @@ from __future__ import annotations
 import json
 import os
 from collections.abc import Iterable, Iterator
+from contextlib import suppress
+from pathlib import Path
 from typing import Any
 from urllib.parse import quote
+
+import yaml
 
 from .contract_validator import validate_telemetry_record
 from .state_machine_core import (
@@ -27,19 +31,66 @@ from .state_machine_core import (
     process_station_batch,
 )
 
-_FORECAST_CACHE: dict[str, dict[str, Any]] = {}
+_FORECAST_CACHE: dict[Any, Any] = {}
+_AGRONOMIC_PARAMS: dict[str, float] | None = None
+_DEFAULT_AGRONOMIC_PATH = (
+    Path(__file__).resolve().parents[2] / "configs" / "agronomic_angiang_dongthap.yaml"
+)
 _PG_CONN: Any = None
 _PG_DSN: str | None = None
+
+
+def _load_agronomic_params(config_path: Path = _DEFAULT_AGRONOMIC_PATH) -> dict[str, float]:
+    """Load and cache agronomic thresholds from YAML with safe fallback defaults."""
+    global _AGRONOMIC_PARAMS
+    if _AGRONOMIC_PARAMS is not None:
+        return _AGRONOMIC_PARAMS
+
+    params = {
+        "vwc_emergency": 0.18,
+        "vwc_mad": 0.28,
+        "vwc_fc": 0.38,
+        "vwc_saturation": 0.52,
+        "ec_w_safe_max": 1.5,
+        "ec_w_lockout": 3.0,
+        "ec_e_72h_lockout": 3.0,
+        "target_vwc_max": 0.50,
+    }
+    try:
+        if config_path.is_file():
+            data = yaml.safe_load(config_path.read_text(encoding="utf-8")) or {}
+            theta = data.get("theta_thresholds", {})
+            salinity = data.get("salinity_thresholds", {})
+            leaching = data.get("salinity_leaching_rules", {})
+            if "pwp" in theta:
+                params["vwc_emergency"] = float(theta["pwp"]["value"])
+            if "mad" in theta:
+                params["vwc_mad"] = float(theta["mad"]["value"])
+            if "fc" in theta:
+                params["vwc_fc"] = float(theta["fc"]["value"])
+            if "saturation" in theta:
+                params["vwc_saturation"] = float(theta["saturation"]["value"])
+            if "ec_w_safe_max" in salinity:
+                params["ec_w_safe_max"] = float(salinity["ec_w_safe_max"]["value"])
+            if "ec_w_lockout" in salinity:
+                params["ec_w_lockout"] = float(salinity["ec_w_lockout"]["value"])
+            if "ec_e_72h_lockout" in salinity:
+                params["ec_e_72h_lockout"] = float(salinity["ec_e_72h_lockout"]["value"])
+            if "target_vwc_max" in leaching:
+                params["target_vwc_max"] = float(leaching["target_vwc_max"])
+    except (OSError, yaml.YAMLError, KeyError, TypeError, ValueError):
+        pass  # Fall back to safe hardcoded agronomic defaults if config is unavailable.
+
+    _AGRONOMIC_PARAMS = params
+    return _AGRONOMIC_PARAMS
 
 
 def _close_cached_pg_connection() -> None:
     """Close and clear the cached Q1 PostgreSQL connection if present."""
     global _PG_CONN, _PG_DSN
     if _PG_CONN is not None:
-        try:
+        with suppress(Exception):
             _PG_CONN.close()
-        except Exception:
-            pass
         _PG_CONN = None
         _PG_DSN = None
 
@@ -125,54 +176,53 @@ def _write_batch_to_postgres(
     ]
 
     def _execute_writes(conn: Any) -> None:
-        with conn:
-            with conn.cursor() as cur:
+        with conn, conn.cursor() as cur:
+            execute_values(
+                cur,
+                """
+                INSERT INTO realtime_decisions (
+                    event_uuid,
+                    station_id,
+                    event_time,
+                    decision,
+                    valve_status,
+                    ec_w,
+                    ec_e_72h,
+                    vwc,
+                    reason_code
+                ) VALUES %s
+                ON CONFLICT (event_uuid, event_time) DO NOTHING
+                """,
+                decision_tuples,
+            )
+            if status_tuples:
                 execute_values(
                     cur,
                     """
-                    INSERT INTO realtime_decisions (
-                        event_uuid,
+                    INSERT INTO station_current_status (
                         station_id,
-                        event_time,
+                        last_event_time,
                         decision,
                         valve_status,
                         ec_w,
                         ec_e_72h,
                         vwc,
-                        reason_code
+                        updated_at
                     ) VALUES %s
-                    ON CONFLICT (event_uuid, event_time) DO NOTHING
+                    ON CONFLICT (station_id) DO UPDATE SET
+                        last_event_time = EXCLUDED.last_event_time,
+                        decision = EXCLUDED.decision,
+                        valve_status = EXCLUDED.valve_status,
+                        ec_w = EXCLUDED.ec_w,
+                        ec_e_72h = EXCLUDED.ec_e_72h,
+                        vwc = EXCLUDED.vwc,
+                        updated_at = NOW()
+                    WHERE station_current_status.last_event_time IS NULL
+                       OR EXCLUDED.last_event_time >= station_current_status.last_event_time
                     """,
-                    decision_tuples,
+                    status_tuples,
+                    template="(%s, %s, %s, %s, %s, %s, %s, NOW())",
                 )
-                if status_tuples:
-                    execute_values(
-                        cur,
-                        """
-                        INSERT INTO station_current_status (
-                            station_id,
-                            last_event_time,
-                            decision,
-                            valve_status,
-                            ec_w,
-                            ec_e_72h,
-                            vwc,
-                            updated_at
-                        ) VALUES %s
-                        ON CONFLICT (station_id) DO UPDATE SET
-                            last_event_time = EXCLUDED.last_event_time,
-                            decision = EXCLUDED.decision,
-                            valve_status = EXCLUDED.valve_status,
-                            ec_w = EXCLUDED.ec_w,
-                            ec_e_72h = EXCLUDED.ec_e_72h,
-                            vwc = EXCLUDED.vwc,
-                            updated_at = NOW()
-                        WHERE station_current_status.last_event_time IS NULL
-                           OR EXCLUDED.last_event_time >= station_current_status.last_event_time
-                        """,
-                        status_tuples,
-                        template="(%s, %s, %s, %s, %s, %s, %s, NOW())",
-                    )
 
     if not reuse_conn:
         conn = psycopg2.connect(pg_dsn)
@@ -228,11 +278,13 @@ def _stateful_station_eval(
     if not events:
         return
 
+    agronomic_params = _load_agronomic_params()
     decisions = process_station_batch(
         station_state,
         events,
         forecast_dir=forecast_dir,
         forecast_cache=_FORECAST_CACHE,
+        **agronomic_params,
     )
     state.update((json.dumps(station_state.to_dict(), separators=(",", ":")),))
 

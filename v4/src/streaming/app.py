@@ -13,14 +13,24 @@ import os
 import signal
 import sys
 import threading
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
-from typing import Any, Callable, Optional
+from datetime import UTC, datetime
+from typing import Any
+from urllib.parse import quote
 
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import col, current_timestamp
 from pyspark.sql.streaming import StreamingQuery
-from pyspark.sql.types import BinaryType, IntegerType, LongType, StringType, StructField, StructType, TimestampType
+from pyspark.sql.types import (
+    BinaryType,
+    IntegerType,
+    LongType,
+    StringType,
+    StructField,
+    StructType,
+    TimestampType,
+)
 
 LOGGER = logging.getLogger("v4.streaming.app")
 
@@ -55,6 +65,8 @@ class AppConfig:
     q3_max_bytes_per_trigger: str = field(default_factory=_resolve_q3_max_bytes_per_trigger)
     maint_interval_seconds: int = int(os.getenv("MAINT_INTERVAL_SECONDS", "300"))
     maint_shuffle_partitions: int = int(os.getenv("MAINT_SHUFFLE_PARTITIONS", "32"))
+    maint_vacuum_retention_hours: int = int(os.getenv("MAINT_VACUUM_RETENTION_HOURS", "168"))
+    pg_partition_retention_days: int = int(os.getenv("PG_PARTITION_RETENTION_DAYS", "3"))
 
     @property
     def bronze_path(self) -> str:
@@ -63,6 +75,27 @@ class AppConfig:
     @property
     def silver_path(self) -> str:
         return f"{self.lakehouse_root}/silver/telemetry_clean"
+
+    @property
+    def gold_summary_path(self) -> str:
+        return f"{self.lakehouse_root}/gold/gold_daily_summary"
+
+    @property
+    def sensor_conflicts_path(self) -> str:
+        return f"{self.lakehouse_root}/gold/sensor_conflicts"
+
+    @property
+    def postgres_dsn(self) -> str:
+        env_dsn = os.getenv("PG_DSN")
+        if env_dsn:
+            return env_dsn
+        user = quote(str(self.postgres_user), safe="")
+        password = quote(str(self.postgres_password), safe="")
+        database = quote(str(self.postgres_db), safe="")
+        return (
+            f"postgresql://{user}:{password}@{self.postgres_host}:"
+            f"{self.postgres_port}/{database}"
+        )
 
     @property
     def checkpoints_root(self) -> str:
@@ -104,7 +137,7 @@ def build_spark_session(config: AppConfig) -> SparkSession:
     return spark
 
 
-def _load_optional_hook(module_name: str, func_name: str) -> Optional[Callable[..., Any]]:
+def _load_optional_hook(module_name: str, func_name: str) -> Callable[..., Any] | None:
     """Load an optional TV2 module hook when present, returning None if not yet merged."""
     try:
         module = importlib.import_module(module_name)
@@ -287,7 +320,7 @@ def _write_maint_status(config: AppConfig, summary: dict[str, Any], spark: Spark
     status_path = os.path.join(tmp_dir, "maint_status.json")
     tmp_path = os.path.join(tmp_dir, "maint_status.json.tmp")
     payload = {
-        "completed_at_utc": datetime.now(timezone.utc).isoformat(),
+        "completed_at_utc": datetime.now(UTC).isoformat(),
         "maint": summary,
         "active_queries": {q.name: q.isActive for q in spark.streams.active if q.name},
     }
