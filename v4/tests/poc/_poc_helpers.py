@@ -9,6 +9,7 @@ fall back to `docker exec` against the running V4 Lean Edition containers.
 
 from __future__ import annotations
 
+import base64
 import json
 import math
 import os
@@ -16,12 +17,13 @@ import re
 import shutil
 import subprocess
 import time
+import urllib.error
 import urllib.request
 import uuid
 from collections.abc import Sequence
-from datetime import datetime, timezone
+from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Self
 
 EXPECTED_CONTAINERS: tuple[str, ...] = (
     "v4-kafka",
@@ -59,11 +61,18 @@ DEFAULT_SPARK_UI_URL = os.getenv("V4_SPARK_UI_URL", "http://127.0.0.1:4040")
 DEFAULT_CHECKPOINTS_ROOT = os.getenv("LAKEHOUSE_CHECKPOINTS_ROOT", "/data/lakehouse/checkpoints")
 
 EVIDENCE_DIR = Path(__file__).resolve().parents[2] / "data" / "poc_evidence" / "s2"
+EVIDENCE_DIR_S3 = Path(__file__).resolve().parents[2] / "data" / "poc_evidence" / "s3"
+
+DEFAULT_GRAFANA_URL = os.getenv("V4_GRAFANA_URL", "http://127.0.0.1:3000")
+DEFAULT_GRAFANA_USER = os.getenv("GRAFANA_ADMIN_USER", "admin")
+DEFAULT_GRAFANA_PASSWORD = os.getenv("GRAFANA_ADMIN_PASSWORD", "admin")
+DEFAULT_FORECASTS_ROOT = os.getenv("LAKEHOUSE_FORECASTS_ROOT", "/data/lakehouse/forecasts")
+VN_TZ = timezone(timedelta(hours=7))
 
 
 def utc_now_iso() -> str:
     """Return the current UTC timestamp formatted as ISO-8601."""
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def run_cmd(
@@ -278,8 +287,9 @@ def wait_for_streaming_queries_ready(
                         status[qname] = flag == "1"
             if all(status.values()):
                 return status
-        except Exception:
-            pass
+        except (OSError, RuntimeError, ValueError, urllib.error.URLError, json.JSONDecodeError):
+            time.sleep(2.0)
+            continue
         time.sleep(2.0)
 
     raise AssertionError(
@@ -601,7 +611,7 @@ class PersistentKafkaProducer:
         self._local_producer: Any = None
         self._proc: subprocess.Popen[str] | None = None
 
-    def __enter__(self) -> PersistentKafkaProducer:
+    def __enter__(self) -> Self:
         try:
             from confluent_kafka import Producer  # type: ignore[import-not-found]
 
@@ -747,7 +757,7 @@ def pg_query_rows(
                         row_dict: dict[str, Any] = {}
                         for col_name, val in zip(cols, rec, strict=True):
                             if isinstance(val, datetime):
-                                row_dict[col_name] = val.astimezone(timezone.utc).isoformat()
+                                row_dict[col_name] = val.astimezone(UTC).isoformat()
                             elif isinstance(val, uuid.UUID):
                                 row_dict[col_name] = str(val)
                             else:
@@ -820,8 +830,8 @@ def compute_percentiles(values: Sequence[float]) -> dict[str, float]:
         if len(ordered) == 1:
             return ordered[0]
         pos = (len(ordered) - 1) * q
-        lo = int(math.floor(pos))
-        hi = int(math.ceil(pos))
+        lo = math.floor(pos)
+        hi = math.ceil(pos)
         if lo == hi:
             return ordered[lo]
         return ordered[lo] + (ordered[hi] - ordered[lo]) * (pos - lo)
@@ -852,7 +862,7 @@ def build_telemetry_payload(
 ) -> dict[str, Any]:
     """Construct a strict `telemetry.v4.json` compliant payload dictionary."""
     if isinstance(raw_event_time, datetime):
-        ts_str = raw_event_time.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        ts_str = raw_event_time.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     else:
         ts_str = str(raw_event_time)
 
@@ -890,3 +900,180 @@ def write_evidence_report(
     }
     out_path.write_text(json.dumps(enriched, indent=2), encoding="utf-8")
     return out_path
+
+
+def _classify_moisture_bucket(theta_hat: float, mad: float = 0.28, fc: float = 0.38) -> str:
+    if theta_hat < mad:
+        return "DEFICIT"
+    if theta_hat < fc:
+        return "SUFFICIENT"
+    return "SURPLUS"
+
+
+def build_deterministic_forecast_payload(
+    date_utc7: str,
+    *,
+    cell_overrides: dict[str, float] | None = None,
+    default_theta: float = 0.34,
+    n_cells: int = 42,
+    mad: float = 0.28,
+    fc: float = 0.38,
+    model_name: str = "synthetic_replay",
+) -> dict[str, Any]:
+    """Build a schema-compliant UTC+7 forecast payload using stdlib only."""
+    overrides = cell_overrides or {}
+    cells: dict[str, dict[str, Any]] = {}
+    for idx in range(n_cells):
+        cell_id = f"CELL_{idx:03d}"
+        theta = float(overrides.get(cell_id, default_theta))
+        theta = max(0.0, min(1.0, round(theta, 4)))
+        cells[cell_id] = {
+            "theta_hat": theta,
+            "quantile_level": 0.5,
+            "moisture_class": _classify_moisture_bucket(theta, mad=mad, fc=fc),
+        }
+    return {
+        "forecast_version": "v4.0-synthetic-utc7",
+        "model_name": model_name,
+        "date_utc7": date_utc7,
+        "forecast_date_utc7": date_utc7,
+        "generated_at_utc7": datetime.now(VN_TZ).isoformat(timespec="seconds"),
+        "region": "An Giang - Dong Thap",
+        "thresholds": {"mad": float(mad), "fc": float(fc)},
+        "cells": cells,
+    }
+
+
+def atomic_write_forecast_in_driver(
+    date_utc7: str,
+    payload: dict[str, Any],
+    *,
+    driver_container: str = DEFAULT_SPARK_DRIVER_CONTAINER,
+    forecasts_root: str = DEFAULT_FORECASTS_ROOT,
+) -> str:
+    """Atomically write `date=YYYY-MM-DD.json` inside `v4-spark-driver` via fsync+replace."""
+    root = forecasts_root.rstrip("/")
+    script = (
+        "import json, os, sys\n"
+        f"out_dir = {root!r}\n"
+        f"date_utc7 = {date_utc7!r}\n"
+        "payload = json.loads(sys.stdin.read())\n"
+        "os.makedirs(out_dir, exist_ok=True)\n"
+        "target = os.path.join(out_dir, f'date={date_utc7}.json')\n"
+        "tmp = os.path.join(out_dir, f'date={date_utc7}.json.tmp.{os.getpid()}')\n"
+        "with open(tmp, 'w', encoding='utf-8', newline='\\n') as f:\n"
+        "    json.dump(payload, f, indent=2)\n"
+        "    f.write('\\n')\n"
+        "    f.flush()\n"
+        "    os.fsync(f.fileno())\n"
+        "os.replace(tmp, target)\n"
+        "print(target)\n"
+    )
+    return run_cmd(
+        ["docker", "exec", "-i", driver_container, "python3", "-c", script],
+        input_text=json.dumps(payload),
+    )
+
+
+def remove_forecast_in_driver(
+    date_utc7: str,
+    *,
+    driver_container: str = DEFAULT_SPARK_DRIVER_CONTAINER,
+    forecasts_root: str = DEFAULT_FORECASTS_ROOT,
+) -> None:
+    """Remove `date=YYYY-MM-DD.json` inside `v4-spark-driver` if present."""
+    target = f"{forecasts_root.rstrip('/')}/date={date_utc7}.json"
+    run_cmd(["docker", "exec", driver_container, "rm", "-f", target])
+
+
+def read_maint_status_in_driver(
+    driver_container: str = DEFAULT_SPARK_DRIVER_CONTAINER,
+    status_path: str = "/data/lakehouse/tmp/maint_status.json",
+) -> dict[str, Any] | None:
+    """Read `/data/lakehouse/tmp/maint_status.json` from `v4-spark-driver` if present."""
+    proc = subprocess.run(
+        ["docker", "exec", driver_container, "cat", status_path],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if proc.returncode != 0 or not proc.stdout.strip():
+        return None
+    return json.loads(proc.stdout)
+
+
+def trigger_maint_cycle_sigusr1(
+    *,
+    timeout_sec: float = 120.0,
+    driver_container: str = DEFAULT_SPARK_DRIVER_CONTAINER,
+    status_path: str = "/data/lakehouse/tmp/maint_status.json",
+) -> dict[str, Any]:
+    """Signal live `streaming/app.py` via SIGUSR1 and wait for `maint_status.json` advance."""
+    previous = read_maint_status_in_driver(
+        driver_container=driver_container,
+        status_path=status_path,
+    )
+    prev_ts = previous.get("completed_at_utc") if previous else None
+
+    signal_script = (
+        "import os, pathlib, signal\n"
+        "pids = []\n"
+        "for p in pathlib.Path('/proc').iterdir():\n"
+        "    if not p.name.isdigit():\n"
+        "        continue\n"
+        "    pid = int(p.name)\n"
+        "    if pid == os.getpid():\n"
+        "        continue\n"
+        "    try:\n"
+        "        cmd = (p / 'cmdline').read_bytes().replace(b'\\x00', b' ').decode('utf-8', errors='ignore')\n"
+        "    except OSError:\n"
+        "        continue\n"
+        "    if 'python' in cmd and 'streaming/app.py' in cmd:\n"
+        "        pids.append(pid)\n"
+        "assert pids, 'Python streaming/app.py PID not found'\n"
+        "for pid in pids:\n"
+        "    os.kill(pid, signal.SIGUSR1)\n"
+    )
+    run_cmd(["docker", "exec", driver_container, "python3", "-c", signal_script])
+
+    deadline = time.monotonic() + timeout_sec
+    while time.monotonic() < deadline:
+        current = read_maint_status_in_driver(
+            driver_container=driver_container,
+            status_path=status_path,
+        )
+        if current and current.get("completed_at_utc") != prev_ts:
+            return current
+        time.sleep(1.0)
+
+    raise AssertionError(
+        f"Timed out after {timeout_sec}s waiting for {status_path} update after SIGUSR1"
+    )
+
+
+def grafana_api_get(
+    path: str,
+    *,
+    base_url: str = DEFAULT_GRAFANA_URL,
+    user: str = DEFAULT_GRAFANA_USER,
+    password: str = DEFAULT_GRAFANA_PASSWORD,
+    timeout: float = 10.0,
+) -> tuple[int, dict[str, Any]]:
+    """Perform an authenticated GET request against Grafana HTTP API."""
+    url = f"{base_url.rstrip('/')}/{path.lstrip('/')}"
+    token = base64.b64encode(f"{user}:{password}".encode()).decode("ascii")
+    req = urllib.request.Request(
+        url,
+        headers={
+            "Authorization": f"Basic {token}",
+            "Accept": "application/json",
+        },
+        method="GET",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            body = json.loads(resp.read().decode("utf-8"))
+            return int(resp.status), body
+    except urllib.error.HTTPError as exc:
+        raw = exc.read().decode("utf-8", errors="replace")
+        raise AssertionError(f"Grafana GET {url} failed HTTP {exc.code}: {raw}") from exc
