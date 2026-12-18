@@ -358,7 +358,7 @@ def run_p5_part_c_grafana_live_provisioning() -> dict[str, Any]:
         raise AssertionError(f"Grafana /api/health unhealthy: {health_code} {health_body}")
 
     ds_code, ds_body = grafana_api_get(f"/api/datasources/uid/{DEFAULT_GRAFANA_DATASOURCE_UID}")
-    if ds_code != 200 or ds_body.get("type") != "postgres":
+    if ds_code != 200 or ds_body.get("type") not in {"postgres", "grafana-postgresql-datasource"}:
         raise AssertionError(f"Grafana PostgreSQL datasource missing: {ds_code} {ds_body}")
 
     dash_code, dash_body = grafana_api_get(f"/api/dashboards/uid/{DEFAULT_GRAFANA_DASHBOARD_UID}")
