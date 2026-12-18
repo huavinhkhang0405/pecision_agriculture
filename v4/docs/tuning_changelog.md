@@ -71,3 +71,39 @@ Ghi nhận chi tiết cấu hình Host, các tham số tinh chỉnh hiệu năng
 | **Sau PR #25 — Pytest (`test_p4_latency_late_72h.py`)** | `1.670,66 ms` (`1670.662 ms`) | **`2.937,36 ms`** (`2937.355 ms`) | `3.206,05 ms` (`3206.054 ms`) | **PASS** |
 
 - **Tài nguyên cụm sau tinh chỉnh:** RAM Worker duy trì ổn định trong dải **`64,9%–76,4%`** (sau P4: `worker-1=66.34%`, `worker-2=64.92%`; đỉnh P2: `66.76%` / `71.42%`; `driver=75.03%–76.15%`, đều `< 85%`), **`OOMKilled=false` (`7/7` container)**.
+
+---
+
+## 5. Sprint 3 Adjustments & Root-Cause Fixes (PoC P5–P7)
+
+- **Date:** `2026-12-18`
+- **Branch & Commits:** `feat/v4-lean-lakehouse` — PR #28 (`e4c97d3`), PR #30 (`0e90151`), and PR #31 (`b762529`)
+- **Goal:** Stabilize PostgreSQL 16 partition maintenance, Grafana 11 API validation, and concurrent 20-cycle Delta maintenance + Gold Delta Time-Travel (`< 10s`) without spiking Q1 latency (`p95 < 5,000 ms`) or breaching the `< 85%` Spark Worker RAM ceiling.
+
+### 5.1. Summary of Root-Cause Fixes
+
+1. **PostgreSQL 16 `DETACH PARTITION CONCURRENTLY` Default-Partition Fallback (`v4/src/streaming/maint_worker.py`, `v4/sql/02_partition_maint.sql`):**
+   - **Root Cause:** PostgreSQL 16 forbids `DETACH PARTITION ... CONCURRENTLY` inside multi-statement transactions and raises SQLSTATE `0A000` (`"cannot detach partitions concurrently when a default partition exists"`) whenever `realtime_decisions_default` is attached.
+   - **Fix:** Run partition maintenance in `autocommit = True` mode, attempt `SET lock_timeout = '2000ms'` + `ALTER TABLE realtime_decisions DETACH PARTITION "<part>" CONCURRENTLY`, and on SQLSTATE `0A000` (or `"default partition"` error) automatically fall back to `SET lock_timeout = '2000ms'` + `ALTER TABLE realtime_decisions DETACH PARTITION "<part>"`.
+
+2. **Grafana 11.3.0 Canonical Datasource Type (`v4/tests/poc/test_p5_utc7_forecast.py` — PR #30 `0e90151`):**
+   - **Root Cause:** Grafana `11.3.0` reports the provisioned PostgreSQL datasource type as `"grafana-postgresql-datasource"` via `/api/datasources/uid/v4-postgres` rather than legacy `"postgres"`.
+   - **Fix:** Updated PoC P5 Part C assertion to accept both `"postgres"` and `"grafana-postgresql-datasource"`.
+
+3. **In-Session Gold Delta Time-Travel via `maint_cmd.json` + `SIGUSR1` (`v4/src/streaming/app.py` — PR #31 `b762529`):**
+   - **Root Cause:** Spawning a second `spark-submit` JVM inside `v4-spark-driver` for PoC P6 Part B risked container OOM and triggered Spark `3.5.3` driver-memory floor rejections (`256m`).
+   - **Fix:** Added `_consume_maint_cmd` / `_execute_time_travel_command` in `v4/src/streaming/app.py` triggered via `/data/lakehouse/tmp/maint_cmd.json` + `SIGUSR1` on the existing `maint_spark` session, achieving `in_session_reuse=true` restore (`v0=26` -> `v1=27` -> `v0=26`, `446` rows) in **`9.3612s`** (`< 10.0s`) with `0` stopped queries and `OOMKilled=false`.
+
+4. **Scoped Delta `OPTIMIZE`, Persisted Gold/Conflict Scans, `vacuum_every_n` Scheduling & P6 Readiness Barrier (`v4/src/streaming/maint_worker.py`, `v4/tests/poc/test_p6_maint_timetravel.py` — PR #31 `b762529`):**
+   - **Root Cause:** Unscoped full-table `OPTIMIZE` across historical partitions, duplicate Spark scans for empty-checks/merges in `refresh_gold_daily_summary` and `detect_and_write_sensor_conflicts`, and early Cycle 1 races before Bronze/Silver tables existed inflated maintenance duration and worker memory pressure.
+   - **Fix:**
+     - Scoped `OPTIMIZE` using `.where("event_date = '<target_date>'")` when `event_date` is a partition column (`run_delta_maintenance`).
+     - Added `.persist()` / `try...finally: .unpersist()` around `agg_df` and `conflicts_df` to eliminate duplicate DAG scans.
+     - Added `vacuum_every_n` scheduling (`run_maint_cycle`) so `VACUUM` runs periodically (`3` vacuum cycles across `20` maintenance cycles in PoC P6) instead of every cycle.
+     - Added `_wait_for_p6_data_readiness` in `v4/tests/poc/test_p6_maint_timetravel.py` to enforce the Bronze/Silver readiness barrier (`offsets_ready=true`, `tables_flags="1:1:1:1"`) prior to Cycle 1.
+
+### 5.2. Verified Sprint 3 Outcomes
+
+- **PoC P5 (`50.41s`):** `3/3` tests PASS; Grafana `11.3.0` (`11` panels, HTTP 200); Worker RAM `65.16%` / `63.68%`; `OOMKilled=false` (`7/7`).
+- **PoC P6 (`787.11s`):** `20/20` maintenance cycles with `0` stopped queries; Q1 concurrent latency (`count=1000`): `p50=1631.279 ms`, **`p95=2852.724 ms`** (`< 5,000 ms`), `p99=3821.819 ms`; Gold Time-Travel restore **`9.3612s`** (`< 10.0s`); Worker RAM `80.67%` / `78.86%` (`< 85%`); `OOMKilled=false` (`7/7`); post-cleanup `/mnt/c` `15.62 GB` free.
+- **PoC P7:** `RandomForest_Residual` locked (`CV_Dry_SS=+0.0262`, Full-Year 2024 `SS=+0.1172`, class skew max `51.39% <= 70%`).
