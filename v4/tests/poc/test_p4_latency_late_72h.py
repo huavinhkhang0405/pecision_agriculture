@@ -386,7 +386,7 @@ def run_p4_part_c_ring_buffer_72h_and_96h_gap(
             "kafka_offset": 2,
         },
     ]
-    state, out_1 = process_station_batch(state, batch_1)
+    out_1 = process_station_batch(state, batch_1)
     ec_after_initial = out_1[-1].ec_e_72h
 
     # Step 2: Advance to T0 + 73h (72h slot for T0 must be expired and cleared)
@@ -403,7 +403,7 @@ def run_p4_part_c_ring_buffer_72h_and_96h_gap(
             "kafka_offset": 3,
         }
     ]
-    state, out_73h = process_station_batch(state, batch_73h)
+    out_73h = process_station_batch(state, batch_73h)
     ec_after_73h = out_73h[-1].ec_e_72h
 
     # Step 3: Silence gap > 96h from last event (T0 + 73h -> T0 + 73h + 96h + 1s)
@@ -421,7 +421,7 @@ def run_p4_part_c_ring_buffer_72h_and_96h_gap(
             "kafka_offset": 4,
         }
     ]
-    state, out_96h = process_station_batch(state, batch_96h)
+    out_96h = process_station_batch(state, batch_96h)
     ec_after_96h = out_96h[-1].ec_e_72h
 
     # 2. Live Q1 pipeline dt<=60s cap verification within the legal [-24h, +5s] contract window
