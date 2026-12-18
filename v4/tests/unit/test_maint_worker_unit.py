@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import hashlib
+import importlib
+import json
 import sys
 from pathlib import Path
-from types import ModuleType
+from types import ModuleType, SimpleNamespace
 from typing import Any, Self
 
 import pytest
@@ -313,3 +315,287 @@ def test_run_maintenance_cycle_handles_uninitialized_delta_tables(monkeypatch: A
     assert summary["sensor_conflicts"] == {"status": "SKIPPED_NOT_DELTA", "conflicts": 0}
     assert all(status == "SKIPPED_NOT_DELTA" for status in summary["delta_tables"].values())
     assert summary["pg_partitions"] is None
+    assert summary["operations"]["optimize_ran"] is False
+    assert summary["operations"]["vacuum_ran"] is False
+
+
+def test_run_delta_maintenance_scopes_optimize_to_partitioned_event_date(monkeypatch: Any) -> None:
+    root_spark = _FakeSparkSession()
+    partition_map = {
+        "/data/lakehouse/bronze/telemetry_raw": [],
+        "/data/lakehouse/gold/gold_daily_summary": ["event_date"],
+    }
+    recorded_ops: list[tuple[str, str | None, bool]] = []
+
+    class _FakeOptimizeBuilder:
+        def __init__(self, path: str) -> None:
+            self.path = path
+            self.where_expr: str | None = None
+
+        def where(self, expr: str) -> Self:
+            self.where_expr = expr
+            return self
+
+        def executeCompaction(self) -> None:
+            recorded_ops.append((self.path, self.where_expr, False))
+
+    class _FakeDetailDF:
+        def __init__(self, cols: list[str]) -> None:
+            self._cols = cols
+
+        def select(self, _col: str) -> Self:
+            return self
+
+        def first(self) -> tuple[list[str]]:
+            return (self._cols,)
+
+    class _FakeDeltaTable:
+        def __init__(self, path: str) -> None:
+            self.path = path
+
+        @staticmethod
+        def isDeltaTable(_spark: Any, _path: str) -> bool:
+            return True
+
+        @classmethod
+        def forPath(cls, _spark: Any, path: str) -> _FakeDeltaTable:
+            return cls(path)
+
+        def detail(self) -> _FakeDetailDF:
+            return _FakeDetailDF(partition_map[self.path])
+
+        def optimize(self) -> _FakeOptimizeBuilder:
+            return _FakeOptimizeBuilder(self.path)
+
+        def vacuum(self, retentionHours: int = 168) -> None:
+            recorded_ops.append((self.path, f"VACUUM:{retentionHours}", True))
+
+    delta_pkg = ModuleType("delta")
+    delta_tables_mod = ModuleType("delta.tables")
+    delta_tables_mod.DeltaTable = _FakeDeltaTable  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "delta", delta_pkg)
+    monkeypatch.setitem(sys.modules, "delta.tables", delta_tables_mod)
+
+    results = maint_worker.run_delta_maintenance(
+        root_spark,
+        delta_paths=(
+            "/data/lakehouse/bronze/telemetry_raw",
+            "/data/lakehouse/gold/gold_daily_summary",
+        ),
+        target_date="2026-12-18",
+        run_optimize=True,
+        run_vacuum=False,
+    )
+
+    assert results == {
+        "/data/lakehouse/bronze/telemetry_raw": "OPTIMIZED",
+        "/data/lakehouse/gold/gold_daily_summary": "OPTIMIZED",
+    }
+    assert recorded_ops == [
+        ("/data/lakehouse/bronze/telemetry_raw", None, False),
+        ("/data/lakehouse/gold/gold_daily_summary", "event_date = '2026-12-18'", False),
+    ]
+
+
+def test_run_maintenance_cycle_vacuum_every_n_and_operations_summary(monkeypatch: Any) -> None:
+    root_spark = _FakeSparkSession()
+    delta_calls: list[dict[str, Any]] = []
+
+    monkeypatch.setattr(
+        maint_worker,
+        "refresh_gold_daily_summary",
+        lambda *_a, **_kw: {"status": "MERGED", "rows": 4},
+    )
+    monkeypatch.setattr(
+        maint_worker,
+        "detect_sensor_conflicts",
+        lambda *_a, **_kw: {"status": "MERGED", "conflicts": 2},
+    )
+
+    def _fake_delta_maint(
+        _spark: Any,
+        delta_paths: Any,
+        *,
+        run_optimize: bool = True,
+        run_vacuum: bool = True,
+        delete_before_date: str | None = None,
+        **_kw: Any,
+    ) -> dict[str, str]:
+        delta_calls.append(
+            {
+                "run_optimize": run_optimize,
+                "run_vacuum": run_vacuum,
+                "delete_before_date": delete_before_date,
+            }
+        )
+        status = "OPTIMIZED_AND_VACUUMED" if (run_optimize and run_vacuum) else "OPTIMIZED"
+        return {p: status for p in delta_paths}
+
+    monkeypatch.setattr(maint_worker, "run_delta_maintenance", _fake_delta_maint)
+
+    c1 = maint_worker.run_maintenance_cycle(
+        root_spark,
+        lakehouse_root="/tmp/lh",
+        vacuum_every_n=10,
+        cycle_index=1,
+    )
+    c2 = maint_worker.run_maintenance_cycle(
+        root_spark,
+        lakehouse_root="/tmp/lh",
+        vacuum_every_n=10,
+        cycle_index=2,
+    )
+    c10 = maint_worker.run_maintenance_cycle(
+        root_spark,
+        lakehouse_root="/tmp/lh",
+        vacuum_every_n=10,
+        cycle_index=10,
+        delete_before_date="2026-12-11",
+    )
+
+    assert delta_calls[0]["run_vacuum"] is True
+    assert delta_calls[1]["run_vacuum"] is False
+    assert delta_calls[2]["run_vacuum"] is True
+    assert c1["operations"]["vacuum_ran"] is True
+    assert c2["operations"]["vacuum_ran"] is False
+    assert c2["operations"]["optimize_ran"] is True
+    assert c10["operations"]["vacuum_ran"] is True
+    assert c10["operations"]["delete_ran"] is True
+
+
+def test_app_consume_maint_cmd_and_execute_time_travel_command(
+    monkeypatch: Any,
+    tmp_path: Path,
+) -> None:
+    # Stub pyspark and delta modules so v4.src.streaming.app imports cleanly without JVM.
+    pyspark_mod = ModuleType("pyspark")
+    pyspark_sql = ModuleType("pyspark.sql")
+    pyspark_sql.SparkSession = object  # type: ignore[attr-defined]
+    pyspark_funcs = ModuleType("pyspark.sql.functions")
+    pyspark_funcs.col = lambda name: name  # type: ignore[attr-defined]
+    pyspark_funcs.current_timestamp = lambda: None  # type: ignore[attr-defined]
+    pyspark_stream = ModuleType("pyspark.sql.streaming")
+    pyspark_stream.StreamingQuery = object  # type: ignore[attr-defined]
+    pyspark_types = ModuleType("pyspark.sql.types")
+    for sym in (
+        "BinaryType",
+        "IntegerType",
+        "LongType",
+        "StringType",
+        "StructField",
+        "StructType",
+        "TimestampType",
+    ):
+        setattr(pyspark_types, sym, object)
+
+    monkeypatch.setitem(sys.modules, "pyspark", pyspark_mod)
+    monkeypatch.setitem(sys.modules, "pyspark.sql", pyspark_sql)
+    monkeypatch.setitem(sys.modules, "pyspark.sql.functions", pyspark_funcs)
+    monkeypatch.setitem(sys.modules, "pyspark.sql.streaming", pyspark_stream)
+    monkeypatch.setitem(sys.modules, "pyspark.sql.types", pyspark_types)
+    sys.modules.pop("v4.src.streaming.app", None)
+    app = importlib.import_module("v4.src.streaming.app")
+
+    config = app.AppConfig(lakehouse_root=str(tmp_path))
+    tmp_dir = tmp_path / "tmp"
+    tmp_dir.mkdir(parents=True, exist_ok=True)
+    cmd_file = tmp_dir / "maint_cmd.json"
+    cmd_file.write_text(json.dumps({"action": "restore_gold_test"}), encoding="utf-8")
+
+    consumed = app._consume_maint_cmd(config)
+    assert consumed == {"action": "restore_gold_test"}
+    assert not cmd_file.exists()
+    assert app._consume_maint_cmd(config) is None
+
+    # Test _execute_time_travel_command with fake Spark, DeltaTable, and streaming.maint_worker
+    counts = iter([10, 0])
+    versions = iter([4, 5])
+
+    class _FakeHistDF:
+        def __init__(self, v: int) -> None:
+            self._v = v
+
+        def select(self, _col: str) -> Self:
+            return self
+
+        def collect(self) -> list[dict[str, int]]:
+            return [{"version": self._v}]
+
+    class _FakeGoldTable:
+        @staticmethod
+        def isDeltaTable(_spark: Any, _path: str) -> bool:
+            return True
+
+        @classmethod
+        def forPath(cls, _spark: Any, _path: str) -> _FakeGoldTable:
+            return cls()
+
+        def history(self, _n: int) -> _FakeHistDF:
+            return _FakeHistDF(next(versions))
+
+        def delete(self, cond: str) -> None:
+            assert cond == "1 = 1"
+
+    class _FakeChildConf(_FakeConf):
+        def get(self, key: str) -> str:
+            return self.values[key]
+
+    class _FakeTTSpark(_FakeSparkSession):
+        def __init__(self) -> None:
+            super().__init__()
+            self.conf = _FakeChildConf()
+            self.conf.values["spark.sql.shuffle.partitions"] = "4"
+            self.read = SimpleNamespace(
+                format=lambda _fmt: SimpleNamespace(
+                    load=lambda _p: _FakeDF(next(counts)),
+                )
+            )
+
+        def newSession(self) -> _FakeTTSpark:
+            child = _FakeTTSpark()
+            self.child_sessions.append(child)
+            return child
+
+    fake_mw = ModuleType("streaming.maint_worker")
+    fake_mw.restore_gold_table_to_version = lambda _s, path, version: {  # type: ignore[attr-defined]
+        "table_path": path,
+        "restored_version": version,
+        "restored_rows": 10,
+        "elapsed_seconds": 0.42,
+    }
+    delta_pkg = ModuleType("delta")
+    delta_tables_mod = ModuleType("delta.tables")
+    delta_tables_mod.DeltaTable = _FakeGoldTable  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "delta", delta_pkg)
+    monkeypatch.setitem(sys.modules, "delta.tables", delta_tables_mod)
+    monkeypatch.setitem(sys.modules, "streaming.maint_worker", fake_mw)
+
+    root_spark = _FakeTTSpark()
+    res = app._execute_time_travel_command(root_spark, config, {"action": "restore_gold_test"})
+
+    child = root_spark.child_sessions[0]
+    assert child.conf.values["spark.sql.shuffle.partitions"] == "32"
+    assert (
+        child.conf.values["spark.sql.sources.parallelPartitionDiscovery.parallelism"] == "8"
+    )
+    assert child.conf.values["spark.databricks.delta.vacuum.parallelDelete.enabled"] == "false"
+    assert child.sparkContext.local_properties == [
+        ("spark.scheduler.pool", "maint"),
+        ("spark.scheduler.pool", None),
+    ]
+    assert res["status"] == "ok"
+    assert res["maint_shuffle_partitions"] == "32"
+    assert res["main_shuffle_partitions"] == "4"
+    assert res["time_travel"] == {
+        "gold_path": config.gold_summary_path,
+        "v0": 4,
+        "r0": 10,
+        "v1": 5,
+        "r1": 0,
+        "restored": {
+            "table_path": config.gold_summary_path,
+            "restored_version": 4,
+            "restored_rows": 10,
+            "elapsed_seconds": 0.42,
+        },
+    }
