@@ -1,0 +1,176 @@
+{
+  "forecast_version": "v4.0-mock-utc7",
+  "date_utc7": "2026-12-16",
+  "generated_at_utc7": "2026-12-16T06:00:00+07:00",
+  "region": "An Giang - Dong Thap",
+  "cells": {
+    "CELL_000": {
+      "theta_hat": 0.2552,
+      "quantile_level": 0.5
+    },
+    "CELL_001": {
+      "theta_hat": 0.281,
+      "quantile_level": 0.5
+    },
+    "CELL_002": {
+      "theta_hat": 0.3503,
+      "quantile_level": 0.5
+    },
+    "CELL_003": {
+      "theta_hat": 0.3657,
+      "quantile_level": 0.5
+    },
+    "CELL_004": {
+      "theta_hat": 0.4231,
+      "quantile_level": 0.5
+    },
+    "CELL_005": {
+      "theta_hat": 0.3393,
+      "quantile_level": 0.5
+    },
+    "CELL_006": {
+      "theta_hat": 0.3353,
+      "quantile_level": 0.5
+    },
+    "CELL_007": {
+      "theta_hat": 0.3634,
+      "quantile_level": 0.5
+    },
+    "CELL_008": {
+      "theta_hat": 0.2524,
+      "quantile_level": 0.5
+    },
+    "CELL_009": {
+      "theta_hat": 0.4188,
+      "quantile_level": 0.5
+    },
+    "CELL_010": {
+      "theta_hat": 0.2501,
+      "quantile_level": 0.5
+    },
+    "CELL_011": {
+      "theta_hat": 0.3406,
+      "quantile_level": 0.5
+    },
+    "CELL_012": {
+      "theta_hat": 0.3017,
+      "quantile_level": 0.5
+    },
+    "CELL_013": {
+      "theta_hat": 0.4396,
+      "quantile_level": 0.5
+    },
+    "CELL_014": {
+      "theta_hat": 0.3222,
+      "quantile_level": 0.5
+    },
+    "CELL_015": {
+      "theta_hat": 0.4216,
+      "quantile_level": 0.5
+    },
+    "CELL_016": {
+      "theta_hat": 0.2465,
+      "quantile_level": 0.5
+    },
+    "CELL_017": {
+      "theta_hat": 0.3715,
+      "quantile_level": 0.5
+    },
+    "CELL_018": {
+      "theta_hat": 0.3262,
+      "quantile_level": 0.5
+    },
+    "CELL_019": {
+      "theta_hat": 0.3273,
+      "quantile_level": 0.5
+    },
+    "CELL_020": {
+      "theta_hat": 0.2676,
+      "quantile_level": 0.5
+    },
+    "CELL_021": {
+      "theta_hat": 0.3614,
+      "quantile_level": 0.5
+    },
+    "CELL_022": {
+      "theta_hat": 0.2664,
+      "quantile_level": 0.5
+    },
+    "CELL_023": {
+      "theta_hat": 0.3276,
+      "quantile_level": 0.5
+    },
+    "CELL_024": {
+      "theta_hat": 0.2787,
+      "quantile_level": 0.5
+    },
+    "CELL_025": {
+      "theta_hat": 0.3789,
+      "quantile_level": 0.5
+    },
+    "CELL_026": {
+      "theta_hat": 0.4134,
+      "quantile_level": 0.5
+    },
+    "CELL_027": {
+      "theta_hat": 0.3832,
+      "quantile_level": 0.5
+    },
+    "CELL_028": {
+      "theta_hat": 0.391,
+      "quantile_level": 0.5
+    },
+    "CELL_029": {
+      "theta_hat": 0.2508,
+      "quantile_level": 0.5
+    },
+    "CELL_030": {
+      "theta_hat": 0.2608,
+      "quantile_level": 0.5
+    },
+    "CELL_031": {
+      "theta_hat": 0.2861,
+      "quantile_level": 0.5
+    },
+    "CELL_032": {
+      "theta_hat": 0.2831,
+      "quantile_level": 0.5
+    },
+    "CELL_033": {
+      "theta_hat": 0.3438,
+      "quantile_level": 0.5
+    },
+    "CELL_034": {
+      "theta_hat": 0.4011,
+      "quantile_level": 0.5
+    },
+    "CELL_035": {
+      "theta_hat": 0.2603,
+      "quantile_level": 0.5
+    },
+    "CELL_036": {
+      "theta_hat": 0.4044,
+      "quantile_level": 0.5
+    },
+    "CELL_037": {
+      "theta_hat": 0.249,
+      "quantile_level": 0.5
+    },
+    "CELL_038": {
+      "theta_hat": 0.2502,
+      "quantile_level": 0.5
+    },
+    "CELL_039": {
+      "theta_hat": 0.3276,
+      "quantile_level": 0.5
+    },
+    "CELL_040": {
+      "theta_hat": 0.2741,
+      "quantile_level": 0.5
+    },
+    "CELL_041": {
+      "theta_hat": 0.4041,
+      "quantile_level": 0.5
+    }
+  }
+}

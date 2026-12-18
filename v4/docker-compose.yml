@@ -173,7 +173,7 @@ services:
     environment:
       SPARK_NO_DAEMONIZE: "true"
       SPARK_DAEMON_MEMORY: "128m"
-      SPARK_WORKER_CORES: "1"
+      SPARK_WORKER_CORES: "2"
       SPARK_WORKER_MEMORY: "960m"
       SPARK_EXECUTOR_MEMORY: "512m"
       PYSPARK_PYTHON: "/usr/bin/python3"
@@ -182,7 +182,7 @@ services:
       - /opt/spark/bin/spark-class
       - org.apache.spark.deploy.worker.Worker
       - --cores
-      - "1"
+      - "2"
       - --memory
       - "960m"
       - --webui-port
@@ -192,6 +192,7 @@ services:
       - lakehouse_data:/data/lakehouse
       - ./src:/opt/v4/src:ro
       - ./configs:/opt/v4/configs:ro
+      - ./sql:/opt/v4/sql:ro
     logging: *default-logging
 
   spark-worker-2:
@@ -207,7 +208,7 @@ services:
     environment:
       SPARK_NO_DAEMONIZE: "true"
       SPARK_DAEMON_MEMORY: "128m"
-      SPARK_WORKER_CORES: "1"
+      SPARK_WORKER_CORES: "2"
       SPARK_WORKER_MEMORY: "960m"
       SPARK_EXECUTOR_MEMORY: "512m"
       PYSPARK_PYTHON: "/usr/bin/python3"
@@ -216,7 +217,7 @@ services:
       - /opt/spark/bin/spark-class
       - org.apache.spark.deploy.worker.Worker
       - --cores
-      - "1"
+      - "2"
       - --memory
       - "960m"
       - --webui-port
@@ -226,6 +227,7 @@ services:
       - lakehouse_data:/data/lakehouse
       - ./src:/opt/v4/src:ro
       - ./configs:/opt/v4/configs:ro
+      - ./sql:/opt/v4/sql:ro
     logging: *default-logging
 
   spark-driver:
@@ -264,9 +266,11 @@ services:
       FAIRSCHEDULER_FILE: "/opt/v4/configs/fairscheduler.xml"
       Q1_TRIGGER_INTERVAL: "${Q1_TRIGGER_INTERVAL:-1.5 seconds}"
       Q2_TRIGGER_INTERVAL: "${Q2_TRIGGER_INTERVAL:-30 seconds}"
-      Q3_TRIGGER_INTERVAL: "${Q3_TRIGGER_INTERVAL:-30 seconds}"
-      Q3_MAX_BYTES_PER_TRIGGER: "${Q3_MAX_BYTES_PER_TRIGGER:-8m}"
+      Q3_TRIGGER_INTERVAL: "${Q3_TRIGGER_INTERVAL:-60 seconds}"
+      V4_Q3_MAX_BYTES_PER_TRIGGER: "${V4_Q3_MAX_BYTES_PER_TRIGGER:-${Q3_MAX_BYTES_PER_TRIGGER:-8m}}"
+      Q3_MAX_BYTES_PER_TRIGGER: "${V4_Q3_MAX_BYTES_PER_TRIGGER:-${Q3_MAX_BYTES_PER_TRIGGER:-8m}}"
       MAINT_INTERVAL_SECONDS: "${MAINT_INTERVAL_SECONDS:-300}"
+      V4_DEMO_MODE: "${V4_DEMO_MODE:-false}"
     command:
       - /opt/spark/bin/spark-submit
       - --master
@@ -276,9 +280,9 @@ services:
       - --executor-memory
       - 512m
       - --executor-cores
-      - "1"
-      - --total-executor-cores
       - "2"
+      - --total-executor-cores
+      - "4"
       - --conf
       - spark.executor.memoryOverhead=384m
       - --conf
@@ -292,7 +296,17 @@ services:
       - --conf
       - spark.sql.streaming.stateStore.providerClass=org.apache.spark.sql.execution.streaming.state.RocksDBStateStoreProvider
       - --conf
-      - spark.sql.streaming.stateStore.rocksdb.compactOnCommit=true
+      - spark.sql.streaming.stateStore.rocksdb.changelogCheckpointing.enabled=true
+      - --conf
+      - spark.sql.streaming.stateStore.rocksdb.compactOnCommit=false
+      - --conf
+      - spark.sql.streaming.stateStore.rocksdb.trackTotalNumberOfRows=false
+      - --conf
+      - spark.sql.streaming.stateStore.maintenanceInterval=120s
+      - --conf
+      - spark.sql.streaming.minBatchesToRetain=10
+      - --conf
+      - spark.sql.streaming.fileSink.log.compactInterval=20
       - --conf
       - spark.sql.extensions=io.delta.sql.DeltaSparkSessionExtension
       - --conf
@@ -308,6 +322,7 @@ services:
       - lakehouse_data:/data/lakehouse
       - ./src:/opt/v4/src:ro
       - ./configs:/opt/v4/configs:ro
+      - ./sql:/opt/v4/sql:ro
     logging: *default-logging
 
   grafana:

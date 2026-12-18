@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "DLQRecordV4",
+  "description": "Strict V4.0 Dead Letter Queue record emitted exclusively by Q2 Bronze/DLQ",
+  "type": "object",
+  "required": [
+    "error_code",
+    "source_topic",
+    "source_partition",
+    "source_offset",
+    "log_append_time",
+    "raw_payload"
+  ],
+  "properties": {
+    "error_code": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rejection_reason": {
+      "type": "string"
+    },
+    "error_message": {
+      "type": "string"
+    },
+    "source_topic": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_partition": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "source_offset": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "log_append_time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "cell_id": {
+      "type": ["string", "null"]
+    },
+    "station_id": {
+      "type": ["string", "null"]
+    },
+    "event_uuid": {
+      "type": ["string", "null"]
+    },
+    "raw_payload": {
+      "type": ["object", "string"]
+    }
+  },
+  "additionalProperties": false
+}

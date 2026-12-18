@@ -13,16 +13,35 @@ import os
 import signal
 import sys
 import threading
-from dataclasses import dataclass
-from datetime import datetime, timezone
-from typing import Any, Callable, Optional
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from typing import Any
+from urllib.parse import quote
 
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import col, current_timestamp
 from pyspark.sql.streaming import StreamingQuery
-from pyspark.sql.types import BinaryType, IntegerType, LongType, StringType, StructField, StructType, TimestampType
+from pyspark.sql.types import (
+    BinaryType,
+    IntegerType,
+    LongType,
+    StringType,
+    StructField,
+    StructType,
+    TimestampType,
+)
 
 LOGGER = logging.getLogger("v4.streaming.app")
+
+
+def _resolve_q3_max_bytes_per_trigger() -> str:
+    """Resolve Q3 maxBytesPerTrigger with V4_Q3_MAX_BYTES_PER_TRIGGER taking precedence."""
+    return (
+        os.getenv("V4_Q3_MAX_BYTES_PER_TRIGGER")
+        or os.getenv("Q3_MAX_BYTES_PER_TRIGGER")
+        or "8m"
+    )
 
 
 @dataclass(frozen=True)
@@ -42,10 +61,12 @@ class AppConfig:
     fairscheduler_file: str = os.getenv("FAIRSCHEDULER_FILE", "/opt/v4/configs/fairscheduler.xml")
     q1_trigger_interval: str = os.getenv("Q1_TRIGGER_INTERVAL", "1.5 seconds")
     q2_trigger_interval: str = os.getenv("Q2_TRIGGER_INTERVAL", "30 seconds")
-    q3_trigger_interval: str = os.getenv("Q3_TRIGGER_INTERVAL", "30 seconds")
-    q3_max_bytes_per_trigger: str = os.getenv("Q3_MAX_BYTES_PER_TRIGGER", "8m")
+    q3_trigger_interval: str = os.getenv("Q3_TRIGGER_INTERVAL", "60 seconds")
+    q3_max_bytes_per_trigger: str = field(default_factory=_resolve_q3_max_bytes_per_trigger)
     maint_interval_seconds: int = int(os.getenv("MAINT_INTERVAL_SECONDS", "300"))
     maint_shuffle_partitions: int = int(os.getenv("MAINT_SHUFFLE_PARTITIONS", "32"))
+    maint_vacuum_retention_hours: int = int(os.getenv("MAINT_VACUUM_RETENTION_HOURS", "168"))
+    pg_partition_retention_days: int = int(os.getenv("PG_PARTITION_RETENTION_DAYS", "3"))
 
     @property
     def bronze_path(self) -> str:
@@ -54,6 +75,27 @@ class AppConfig:
     @property
     def silver_path(self) -> str:
         return f"{self.lakehouse_root}/silver/telemetry_clean"
+
+    @property
+    def gold_summary_path(self) -> str:
+        return f"{self.lakehouse_root}/gold/gold_daily_summary"
+
+    @property
+    def sensor_conflicts_path(self) -> str:
+        return f"{self.lakehouse_root}/gold/sensor_conflicts"
+
+    @property
+    def postgres_dsn(self) -> str:
+        env_dsn = os.getenv("PG_DSN")
+        if env_dsn:
+            return env_dsn
+        user = quote(str(self.postgres_user), safe="")
+        password = quote(str(self.postgres_password), safe="")
+        database = quote(str(self.postgres_db), safe="")
+        return (
+            f"postgresql://{user}:{password}@{self.postgres_host}:"
+            f"{self.postgres_port}/{database}"
+        )
 
     @property
     def checkpoints_root(self) -> str:
@@ -78,7 +120,15 @@ def build_spark_session(config: AppConfig) -> SparkSession:
             "spark.sql.streaming.stateStore.providerClass",
             "org.apache.spark.sql.execution.streaming.state.RocksDBStateStoreProvider",
         )
-        .config("spark.sql.streaming.stateStore.rocksdb.compactOnCommit", "true")
+        .config(
+            "spark.sql.streaming.stateStore.rocksdb.changelogCheckpointing.enabled",
+            "true",
+        )
+        .config("spark.sql.streaming.stateStore.rocksdb.compactOnCommit", "false")
+        .config("spark.sql.streaming.stateStore.rocksdb.trackTotalNumberOfRows", "false")
+        .config("spark.sql.streaming.stateStore.maintenanceInterval", "120s")
+        .config("spark.sql.streaming.minBatchesToRetain", "10")
+        .config("spark.sql.streaming.fileSink.log.compactInterval", "20")
         .config("spark.python.worker.reuse", "true")
         .config("spark.sql.execution.arrow.pyspark.enabled", "true")
     )
@@ -87,7 +137,7 @@ def build_spark_session(config: AppConfig) -> SparkSession:
     return spark
 
 
-def _load_optional_hook(module_name: str, func_name: str) -> Optional[Callable[..., Any]]:
+def _load_optional_hook(module_name: str, func_name: str) -> Callable[..., Any] | None:
     """Load an optional TV2 module hook when present, returning None if not yet merged."""
     try:
         module = importlib.import_module(module_name)
@@ -227,16 +277,110 @@ def start_q3_silver(spark: SparkSession, config: AppConfig) -> StreamingQuery:
         spark.sparkContext.setLocalProperty("spark.scheduler.pool", None)
 
 
-def run_maint_cycle(spark: SparkSession, config: AppConfig) -> dict[str, Any]:
+_MAINT_OPTION_KEYS = (
+    "target_date",
+    "delete_before_date",
+    "run_optimize",
+    "run_vacuum",
+    "vacuum_every_n",
+    "cycle_index",
+)
+
+
+def _consume_maint_cmd(config: AppConfig) -> dict[str, Any] | None:
+    """Read and remove `{lakehouse_root}/tmp/maint_cmd.json` if present."""
+    cmd_path = os.path.join(f"{config.lakehouse_root}/tmp", "maint_cmd.json")
+    if not os.path.exists(cmd_path):
+        return None
+    try:
+        with open(cmd_path, encoding="utf-8") as handle:
+            parsed = json.load(handle)
+    finally:
+        try:
+            os.unlink(cmd_path)
+        except FileNotFoundError:
+            pass
+    return parsed if isinstance(parsed, dict) else {}
+
+
+def _execute_time_travel_command(
+    spark: SparkSession,
+    config: AppConfig,
+    cmd: dict[str, Any],
+) -> dict[str, Any]:
+    """Execute Gold Delta Time-Travel verify + restore inside an isolated maint session."""
+    from delta.tables import DeltaTable
+
+    maint_spark = spark.newSession()
+    maint_spark.conf.set("spark.sql.shuffle.partitions", str(config.maint_shuffle_partitions))
+    maint_spark.conf.set("spark.sql.sources.parallelPartitionDiscovery.parallelism", "8")
+    maint_spark.conf.set("spark.databricks.delta.vacuum.parallelDelete.enabled", "false")
+    maint_spark.sparkContext.setLocalProperty("spark.scheduler.pool", "maint")
+    try:
+        maint_worker = importlib.import_module("streaming.maint_worker")
+        gold_path = str(cmd.get("gold_path") or config.gold_summary_path)
+        silver_path = str(cmd.get("silver_path") or config.silver_path)
+
+        if not DeltaTable.isDeltaTable(maint_spark, gold_path):
+            maint_worker.refresh_gold_daily_summary(maint_spark, silver_path, gold_path)
+
+        tbl = DeltaTable.forPath(maint_spark, gold_path)
+        v0 = int(tbl.history(5).select("version").collect()[0]["version"])
+        r0 = int(maint_spark.read.format("delta").load(gold_path).count())
+        if r0 <= 0:
+            raise RuntimeError(f"Expected gold_daily_summary rows > 0 before time-travel test, got {r0}")
+
+        tbl.delete("1 = 1")
+        v1 = int(tbl.history(5).select("version").collect()[0]["version"])
+        r1 = int(maint_spark.read.format("delta").load(gold_path).count())
+
+        restored = maint_worker.restore_gold_table_to_version(maint_spark, gold_path, version=v0)
+        return {
+            "status": "ok",
+            "action": str(cmd.get("action", "restore_gold_test")),
+            "maint_shuffle_partitions": maint_spark.conf.get("spark.sql.shuffle.partitions"),
+            "main_shuffle_partitions": spark.conf.get("spark.sql.shuffle.partitions"),
+            "time_travel": {
+                "gold_path": gold_path,
+                "v0": v0,
+                "r0": r0,
+                "v1": v1,
+                "r1": r1,
+                "restored": restored,
+            },
+        }
+    finally:
+        maint_spark.sparkContext.setLocalProperty("spark.scheduler.pool", None)
+
+
+def run_maint_cycle(
+    spark: SparkSession,
+    config: AppConfig,
+    maint_options: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """Run one maintenance cycle on an isolated spark.newSession() without mutating streaming state."""
     maint_spark = spark.newSession()
     maint_spark.conf.set("spark.sql.shuffle.partitions", str(config.maint_shuffle_partitions))
+    maint_spark.conf.set("spark.sql.sources.parallelPartitionDiscovery.parallelism", "8")
+    maint_spark.conf.set("spark.databricks.delta.vacuum.parallelDelete.enabled", "false")
     maint_spark.sparkContext.setLocalProperty("spark.scheduler.pool", "maint")
     try:
         hook = _load_optional_hook("streaming.maint_worker", "run_maint_cycle")
         if hook is not None:
-            result = hook(maint_spark, config)
-            return result if isinstance(result, dict) else {"status": "ok", "delegated": True}
+            if maint_options:
+                filtered_opts = {
+                    k: maint_options[k] for k in _MAINT_OPTION_KEYS if k in maint_options
+                }
+                result = hook(maint_spark, config, **filtered_opts)
+            else:
+                result = hook(maint_spark, config)
+            return {
+                "status": "ok",
+                "delegated": True,
+                "maint_shuffle_partitions": maint_spark.conf.get("spark.sql.shuffle.partitions"),
+                "main_shuffle_partitions": spark.conf.get("spark.sql.shuffle.partitions"),
+                "tables": result if isinstance(result, dict) else {},
+            }
 
         # Fallback skeleton: verify isolated session config & light Delta check
         probe_count = maint_spark.range(0, 64).repartition(config.maint_shuffle_partitions).count()
@@ -262,7 +406,7 @@ def _write_maint_status(config: AppConfig, summary: dict[str, Any], spark: Spark
     status_path = os.path.join(tmp_dir, "maint_status.json")
     tmp_path = os.path.join(tmp_dir, "maint_status.json.tmp")
     payload = {
-        "completed_at_utc": datetime.now(timezone.utc).isoformat(),
+        "completed_at_utc": datetime.now(UTC).isoformat(),
         "maint": summary,
         "active_queries": {q.name: q.isActive for q in spark.streams.active if q.name},
     }
@@ -284,12 +428,31 @@ def _maint_loop(
             break
         if triggered:
             trigger_event.clear()
+        cmd: dict[str, Any] | None = None
         try:
-            summary = run_maint_cycle(spark, config)
+            cmd = _consume_maint_cmd(config)
+            if cmd and cmd.get("action") in ("restore_gold_test", "time_travel_verify"):
+                summary = _execute_time_travel_command(spark, config, cmd)
+            elif cmd and cmd.get("action") == "maint_cycle":
+                summary = run_maint_cycle(spark, config, maint_options=cmd)
+            else:
+                summary = run_maint_cycle(spark, config)
             _write_maint_status(config, summary, spark)
             LOGGER.info("MAINT_CYCLE_OK summary=%s", summary)
-        except Exception:
+        except Exception as exc:
             LOGGER.exception("Maintenance cycle failed; streaming queries remain running.")
+            try:
+                _write_maint_status(
+                    config,
+                    {
+                        "status": "error",
+                        "error": repr(exc),
+                        "action": (cmd or {}).get("action", "maint_cycle"),
+                    },
+                    spark,
+                )
+            except Exception:
+                LOGGER.exception("Failed writing maintenance error status.")
 
 
 def main() -> int:
@@ -335,10 +498,11 @@ def main() -> int:
     )
     maint_thread.start()
     LOGGER.info(
-        "Started %d streaming queries (main shuffle.partitions=%s, maint_interval=%ds).",
+        "Started %d streaming queries (main shuffle.partitions=%s, maint_interval=%ds, q3_max_bytes_per_trigger=%s).",
         len(queries),
         spark.conf.get("spark.sql.shuffle.partitions"),
         config.maint_interval_seconds,
+        config.q3_max_bytes_per_trigger,
     )
 
     try:
