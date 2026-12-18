@@ -28,6 +28,32 @@ from .state_machine_core import (
 )
 
 _FORECAST_CACHE: dict[str, dict[str, Any]] = {}
+_PG_CONN: Any = None
+_PG_DSN: str | None = None
+
+
+def _close_cached_pg_connection() -> None:
+    """Close and clear the cached Q1 PostgreSQL connection if present."""
+    global _PG_CONN, _PG_DSN
+    if _PG_CONN is not None:
+        try:
+            _PG_CONN.close()
+        except Exception:
+            pass
+        _PG_CONN = None
+        _PG_DSN = None
+
+
+def _get_pg_connection(pg_dsn: str) -> Any:
+    """Return a persistent psycopg2 connection for Q1, reconnecting if closed or stale."""
+    global _PG_CONN, _PG_DSN
+    import psycopg2
+
+    if _PG_CONN is None or getattr(_PG_CONN, "closed", 1) != 0 or _PG_DSN != pg_dsn:
+        _close_cached_pg_connection()
+        _PG_CONN = psycopg2.connect(pg_dsn)
+        _PG_DSN = pg_dsn
+    return _PG_CONN
 
 
 def pre_dedup_station_latest(rows: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -51,6 +77,7 @@ def _write_batch_to_postgres(
     batch_df: Any,
     batch_id: int,
     pg_dsn: str,
+    reuse_conn: bool = False,
 ) -> None:
     """Persist Q1 micro-batch decisions and latest station statuses to PostgreSQL."""
     spark_session = getattr(batch_df, "sparkSession", None)
@@ -65,7 +92,7 @@ def _write_batch_to_postgres(
     import psycopg2
     from psycopg2.extras import execute_values
 
-    raw_rows = [row.asDict(recursive=True) for row in collected]
+    raw_rows = [row.asDict(recursive=False) for row in collected]
 
     decision_tuples = [
         (
@@ -97,8 +124,7 @@ def _write_batch_to_postgres(
         for r in latest_rows
     ]
 
-    conn = psycopg2.connect(pg_dsn)
-    try:
+    def _execute_writes(conn: Any) -> None:
         with conn:
             with conn.cursor() as cur:
                 execute_values(
@@ -147,8 +173,24 @@ def _write_batch_to_postgres(
                         status_tuples,
                         template="(%s, %s, %s, %s, %s, %s, %s, NOW())",
                     )
-    finally:
-        conn.close()
+
+    if not reuse_conn:
+        conn = psycopg2.connect(pg_dsn)
+        try:
+            _execute_writes(conn)
+        finally:
+            conn.close()
+        return
+
+    for attempt in range(2):
+        conn = _get_pg_connection(pg_dsn)
+        try:
+            _execute_writes(conn)
+            return
+        except Exception:
+            _close_cached_pg_connection()
+            if attempt == 1:
+                raise
 
 
 def _stateful_station_eval(
@@ -168,14 +210,19 @@ def _stateful_station_eval(
 
     events: list[dict[str, Any]] = []
     for pdf in pdf_iter:
-        for rec in pdf.to_dict(orient="records"):
+        for raw_payload, log_append_time, kafka_partition, kafka_offset in zip(
+            pdf["raw_payload"],
+            pdf["log_append_time"],
+            pdf["kafka_partition"],
+            pdf["kafka_offset"],
+        ):
             is_valid, _, parsed = validate_telemetry_record(
-                rec["raw_payload"],
-                rec["log_append_time"],
+                raw_payload,
+                log_append_time,
             )
             if is_valid and parsed is not None:
-                parsed["kafka_offset"] = int(rec["kafka_offset"])
-                parsed["kafka_partition"] = int(rec["kafka_partition"])
+                parsed["kafka_offset"] = int(kafka_offset)
+                parsed["kafka_partition"] = int(kafka_partition)
                 events.append(parsed)
 
     if not events:
@@ -187,7 +234,7 @@ def _stateful_station_eval(
         forecast_dir=forecast_dir,
         forecast_cache=_FORECAST_CACHE,
     )
-    state.update((json.dumps(station_state.to_dict()),))
+    state.update((json.dumps(station_state.to_dict(), separators=(",", ":")),))
 
     out_rows = [
         {
@@ -324,6 +371,6 @@ def start_q1_fast_path(
         decisions_df.writeStream.queryName("q1_fast_path")
         .option("checkpointLocation", checkpoint_dir)
         .trigger(processingTime=trigger_interval)
-        .foreachBatch(lambda df, bid: _write_batch_to_postgres(df, bid, resolved_dsn))
+        .foreachBatch(lambda df, bid: _write_batch_to_postgres(df, bid, resolved_dsn, reuse_conn=True))
         .start()
     )

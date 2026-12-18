@@ -15,6 +15,7 @@ import os
 import re
 import shutil
 import subprocess
+import time
 import urllib.request
 import uuid
 from collections.abc import Sequence
@@ -238,6 +239,52 @@ def check_spark_driver_active(spark_ui_url: str = DEFAULT_SPARK_UI_URL) -> dict[
     if not apps:
         raise AssertionError(f"No active Spark application found at {url}")
     return {"active_apps": len(apps), "app": apps[0]}
+
+
+def wait_for_streaming_queries_ready(
+    queries: Sequence[str] = ("q1_fast", "q2_bronze", "q3_silver"),
+    *,
+    require_commits: bool = True,
+    timeout_sec: float = 120.0,
+    driver_container: str = DEFAULT_SPARK_DRIVER_CONTAINER,
+    checkpoints_root: str = DEFAULT_CHECKPOINTS_ROOT,
+) -> dict[str, bool]:
+    """Wait until Spark UI is active and all query checkpoints have completed their initial batch."""
+    deadline = time.monotonic() + timeout_sec
+    root = checkpoints_root.rstrip("/")
+    query_list = list(queries)
+    status: dict[str, bool] = {q: False for q in query_list}
+
+    while time.monotonic() < deadline:
+        try:
+            check_spark_driver_active()
+            probe_cmd = (
+                "for q in "
+                + " ".join(query_list)
+                + "; do "
+                + (
+                    f'if [ -f "{root}/$q/metadata" ] && [ -d "{root}/$q/commits" ] '
+                    f'&& find "{root}/$q/commits" -maxdepth 1 -type f ! -name ".*" | grep -q .; then '
+                    if require_commits
+                    else f'if [ -f "{root}/$q/metadata" ]; then '
+                )
+                + 'echo "$q:1"; else echo "$q:0"; fi; done'
+            )
+            out = run_cmd(["docker", "exec", driver_container, "sh", "-c", probe_cmd], check=False)
+            for line in out.splitlines():
+                if ":" in line:
+                    qname, flag = line.strip().split(":", 1)
+                    if qname in status:
+                        status[qname] = flag == "1"
+            if all(status.values()):
+                return status
+        except Exception:
+            pass
+        time.sleep(2.0)
+
+    raise AssertionError(
+        f"Timed out after {timeout_sec}s waiting for streaming queries {query_list} ready: {status}"
+    )
 
 
 def get_topic_offsets(

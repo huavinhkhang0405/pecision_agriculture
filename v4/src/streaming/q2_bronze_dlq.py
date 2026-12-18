@@ -114,11 +114,16 @@ def _route_bronze_and_dlq(
     kafka_dlq_topic: str | None = None,
 ) -> None:
     """Validate micro-batch records and write valid rows to Bronze, invalid rows to DLQ."""
-    if batch_df.rdd.isEmpty():
+    spark = batch_df.sparkSession
+    spark_ctx = getattr(spark, "sparkContext", None)
+    if spark_ctx is not None:
+        spark_ctx.setLocalProperty("spark.scheduler.pool", "ingest_silver")
+
+    collected = batch_df.collect()
+    if not collected:
         return
 
-    spark = batch_df.sparkSession
-    bronze_records, dlq_records = classify_bronze_and_dlq_records(batch_df.collect())
+    bronze_records, dlq_records = classify_bronze_and_dlq_records(collected)
 
     if bronze_records:
         bronze_df = spark.createDataFrame(

@@ -30,29 +30,37 @@ def _write_silver_batch(
     silver_path: str,
 ) -> None:
     """Deduplicate micro-batch by event_uuid and append/merge into Delta Silver."""
-    if batch_df.rdd.isEmpty():
-        return
-
-    from delta.tables import DeltaTable
-    from pyspark.sql import functions as F
-
-    cleaned_df = (
-        batch_df.withColumn("raw_event_ts", F.to_timestamp("raw_event_time"))
-        .withColumn("log_append_ts", F.to_timestamp("log_append_time"))
-        .dropDuplicates(["event_uuid"])
-    )
-
     spark = batch_df.sparkSession
-    if DeltaTable.isDeltaTable(spark, silver_path):
-        silver_tbl = DeltaTable.forPath(spark, silver_path)
-        (
-            silver_tbl.alias("target")
-            .merge(cleaned_df.alias("src"), "target.event_uuid = src.event_uuid")
-            .whenNotMatchedInsertAll()
-            .execute()
+    spark_ctx = getattr(spark, "sparkContext", None)
+    if spark_ctx is not None:
+        spark_ctx.setLocalProperty("spark.scheduler.pool", "ingest_silver")
+
+    persisted = batch_df.persist()
+    try:
+        if persisted.rdd.isEmpty():
+            return
+
+        from delta.tables import DeltaTable
+        from pyspark.sql import functions as F
+
+        cleaned_df = (
+            persisted.withColumn("raw_event_ts", F.to_timestamp("raw_event_time"))
+            .withColumn("log_append_ts", F.to_timestamp("log_append_time"))
+            .dropDuplicates(["event_uuid"])
         )
-    else:
-        cleaned_df.coalesce(1).write.format("delta").mode("append").save(silver_path)
+
+        if DeltaTable.isDeltaTable(spark, silver_path):
+            silver_tbl = DeltaTable.forPath(spark, silver_path)
+            (
+                silver_tbl.alias("target")
+                .merge(cleaned_df.alias("src"), "target.event_uuid = src.event_uuid")
+                .whenNotMatchedInsertAll()
+                .execute()
+            )
+        else:
+            cleaned_df.coalesce(1).write.format("delta").mode("append").save(silver_path)
+    finally:
+        persisted.unpersist()
 
 
 def start_q3_silver(
@@ -89,7 +97,7 @@ def start_q3_silver(
     trigger_interval = trigger_interval or getattr(
         app_config,
         "q3_trigger_interval",
-        "30 seconds",
+        "60 seconds",
     )
     max_bytes_per_trigger = max_bytes_per_trigger or getattr(
         app_config,
