@@ -31,6 +31,7 @@ from v4.tests.poc._poc_helpers import (
     produce_kafka_messages,
     read_topic_messages,
     utc_now_iso,
+    wait_for_streaming_queries_ready,
     write_evidence_report,
 )
 
@@ -150,6 +151,11 @@ def run_p4_part_a_steady_state_latency(
             prewarm_batch.append((stn_id, json.dumps(prewarm_payload, separators=(",", ":"))))
         producer.send_batch(prewarm_batch, topic=topic)
         _wait_for_uuids_in_pg(prewarm_uuids, timeout_sec=settle_timeout_sec)
+        wait_for_streaming_queries_ready(
+            queries=("q1_fast", "q2_bronze", "q3_silver"),
+            require_commits=True,
+            timeout_sec=settle_timeout_sec,
+        )
         warmup_count += len(prewarm_batch)
 
         for sec_idx in range(total_ticks):
