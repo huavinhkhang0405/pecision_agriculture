@@ -7,6 +7,8 @@ Kế thừa trực tiếp từ `src/evaluation/metrics.py` (V1-V3):
 - compute_metrics_df
 """
 
+from typing import Any
+
 import numpy as np
 import pandas as pd
 
@@ -131,3 +133,106 @@ def compute_metrics_df(
             )
 
     return pd.DataFrame(rows)
+
+
+def skill_score(
+    y_true: np.ndarray,
+    y_pred: np.ndarray,
+    y_ref: np.ndarray,
+) -> float:
+    """
+    Compute Skill Score relative to a reference forecast (e.g., Persistence).
+
+    SS = 1 - MSE(y_true, y_pred) / MSE(y_true, y_ref).
+    """
+    y_t = np.asarray(y_true, dtype=np.float64)
+    y_p = np.asarray(y_pred, dtype=np.float64)
+    y_r = np.asarray(y_ref, dtype=np.float64)
+
+    mse_model = float(np.mean((y_t - y_p) ** 2))
+    mse_ref = float(np.mean((y_t - y_r) ** 2))
+    if mse_ref == 0.0:
+        return 0.0 if mse_model == 0.0 else float("-inf")
+    return float(1.0 - (mse_model / mse_ref))
+
+
+def classify_moisture_bucket(
+    theta: float,
+    mad: float = 0.28,
+    fc: float = 0.38,
+) -> str:
+    """Classify volumetric soil moisture (m3/m3) into agronomic buckets."""
+    if theta < mad:
+        return "DEFICIT"
+    if theta < fc:
+        return "SUFFICIENT"
+    return "SURPLUS"
+
+
+def compute_class_distribution(
+    values: np.ndarray,
+    mad: float = 0.28,
+    fc: float = 0.38,
+    max_skew_pct: float = 70.0,
+) -> dict[str, Any]:
+    """Compute agronomic class counts, percentages, and skew check (<= max_skew_pct)."""
+    arr = np.asarray(values, dtype=np.float64).ravel()
+    total = int(arr.size)
+    if total == 0:
+        raise ValueError("Cannot compute class distribution on an empty array.")
+
+    deficit = int(np.sum(arr < mad))
+    sufficient = int(np.sum((arr >= mad) & (arr < fc)))
+    surplus = int(np.sum(arr >= fc))
+
+    counts = {
+        "DEFICIT": deficit,
+        "SUFFICIENT": sufficient,
+        "SURPLUS": surplus,
+    }
+    percentages = {
+        label: round((count / total) * 100.0, 2)
+        for label, count in counts.items()
+    }
+    max_class_pct = max(percentages.values())
+    return {
+        "total": total,
+        "thresholds": {"mad": float(mad), "fc": float(fc)},
+        "counts": counts,
+        "percentages": percentages,
+        "max_class_pct": round(max_class_pct, 2),
+        "skew_ok": bool(max_class_pct <= max_skew_pct),
+    }
+
+
+def compute_quantile_distribution(
+    values: np.ndarray,
+    q33: float,
+    q67: float,
+    max_skew_pct: float = 70.0,
+) -> dict[str, Any]:
+    """Compute tertile distribution (DRY / NORMAL / WET) using calibrated cutoffs."""
+    arr = np.asarray(values, dtype=np.float64).ravel()
+    total = int(arr.size)
+    if total == 0:
+        raise ValueError("Cannot compute quantile distribution on an empty array.")
+
+    dry = int(np.sum(arr < q33))
+    normal = int(np.sum((arr >= q33) & (arr < q67)))
+    wet = int(np.sum(arr >= q67))
+
+    counts = {"DRY": dry, "NORMAL": normal, "WET": wet}
+    percentages = {
+        label: round((count / total) * 100.0, 2)
+        for label, count in counts.items()
+    }
+    max_bucket_pct = max(percentages.values())
+    return {
+        "total": total,
+        "cutoffs": {"q33": round(float(q33), 6), "q67": round(float(q67), 6)},
+        "counts": counts,
+        "percentages": percentages,
+        "max_bucket_pct": round(max_bucket_pct, 2),
+        "skew_ok": bool(max_bucket_pct <= max_skew_pct),
+    }
+
