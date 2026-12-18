@@ -494,6 +494,179 @@ def produce_kafka_messages(
     return sent
 
 
+_PERSISTENT_PRODUCER_WORKER_SCRIPT = """
+import json
+import sys
+from confluent_kafka import Producer
+
+bootstrap = sys.argv[1]
+producer = Producer({"bootstrap.servers": bootstrap, "linger.ms": 5})
+sys.stdout.write("READY\\n")
+sys.stdout.flush()
+
+for raw_line in sys.stdin:
+    line = raw_line.strip()
+    if not line:
+        continue
+    req = json.loads(line)
+    topic = req["topic"]
+    msgs = req["messages"]
+    for idx, pair in enumerate(msgs):
+        key, val = pair
+        key_bytes = str(key).encode("utf-8") if key is not None else None
+        val_bytes = str(val).encode("utf-8")
+        while True:
+            try:
+                producer.produce(topic=topic, key=key_bytes, value=val_bytes)
+                break
+            except BufferError:
+                producer.poll(0.05)
+        if (idx + 1) % 500 == 0:
+            producer.poll(0)
+    remaining = producer.flush(timeout=30.0)
+    if remaining != 0:
+        sys.stdout.write(f"ERR:{remaining}\\n")
+    else:
+        sys.stdout.write(f"OK:{len(msgs)}\\n")
+    sys.stdout.flush()
+""".strip()
+
+
+class PersistentKafkaProducer:
+    """Persistent Kafka producer avoiding per-tick JVM respawn overhead.
+
+    Uses host-side `confluent_kafka.Producer` when installed; otherwise keeps a
+    single persistent `/opt/venv/bin/python3` worker open inside `v4-spark-driver`
+    communicating over stdin/stdout JSON lines.
+    """
+
+    def __init__(
+        self,
+        topic: str = DEFAULT_TELEMETRY_TOPIC,
+        bootstrap_external: str = DEFAULT_KAFKA_EXTERNAL_BOOTSTRAP,
+        driver_container: str = DEFAULT_SPARK_DRIVER_CONTAINER,
+        bootstrap_internal: str = DEFAULT_KAFKA_INTERNAL_BOOTSTRAP,
+    ) -> None:
+        self.topic = topic
+        self.bootstrap_external = bootstrap_external
+        self.driver_container = driver_container
+        self.bootstrap_internal = bootstrap_internal
+        self._local_producer: Any = None
+        self._proc: subprocess.Popen[str] | None = None
+
+    def __enter__(self) -> PersistentKafkaProducer:
+        try:
+            from confluent_kafka import Producer  # type: ignore[import-not-found]
+
+            self._local_producer = Producer(
+                {"bootstrap.servers": self.bootstrap_external, "linger.ms": 5}
+            )
+            return self
+        except ImportError:
+            pass
+
+        self._proc = subprocess.Popen(
+            [
+                "docker",
+                "exec",
+                "-i",
+                self.driver_container,
+                "/opt/venv/bin/python3",
+                "-u",
+                "-c",
+                _PERSISTENT_PRODUCER_WORKER_SCRIPT,
+                self.bootstrap_internal,
+            ],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            bufsize=1,
+        )
+        assert self._proc.stdout is not None
+        ready_line = self._proc.stdout.readline().strip()
+        if ready_line != "READY":
+            stderr_out = self._proc.stderr.read() if self._proc.stderr is not None else ""
+            self.__exit__(None, None, None)
+            raise RuntimeError(
+                f"PersistentKafkaProducer worker failed to initialize: "
+                f"stdout={ready_line!r}, stderr={stderr_out.strip()}"
+            )
+        return self
+
+    def send_batch(
+        self,
+        messages: Sequence[tuple[str | None, str]],
+        topic: str | None = None,
+    ) -> int:
+        """Send a batch of `(key, value)` messages and flush to broker."""
+        if not messages:
+            return 0
+        target_topic = topic or self.topic
+
+        if self._local_producer is not None:
+            for idx, (key, val) in enumerate(messages):
+                key_bytes = key.encode("utf-8") if key is not None else None
+                while True:
+                    try:
+                        self._local_producer.produce(
+                            topic=target_topic,
+                            key=key_bytes,
+                            value=val.encode("utf-8"),
+                        )
+                        break
+                    except BufferError:
+                        self._local_producer.poll(0.05)
+                if (idx + 1) % 500 == 0:
+                    self._local_producer.poll(0)
+            remaining = self._local_producer.flush(timeout=30.0)
+            if remaining != 0:
+                raise RuntimeError(f"Kafka producer flush left {remaining} unsent messages")
+            return len(messages)
+
+        if self._proc is None or self._proc.stdin is None or self._proc.stdout is None:
+            raise RuntimeError("PersistentKafkaProducer is not active")
+
+        payload = json.dumps(
+            {
+                "topic": target_topic,
+                "messages": [[k, v] for k, v in messages],
+            },
+            separators=(",", ":"),
+        )
+        self._proc.stdin.write(payload + "\n")
+        self._proc.stdin.flush()
+        ack = self._proc.stdout.readline().strip()
+        if not ack.startswith("OK:"):
+            stderr_out = ""
+            if self._proc.poll() is not None and self._proc.stderr is not None:
+                stderr_out = self._proc.stderr.read().strip()
+            raise RuntimeError(
+                f"PersistentKafkaProducer batch failed: ack={ack!r}, stderr={stderr_out!r}"
+            )
+        return int(ack.split(":", 1)[1])
+
+    def __exit__(self, *_args: object) -> None:
+        proc = self._proc
+        self._proc = None
+        if proc is None:
+            return
+        try:
+            if proc.stdin is not None and not proc.stdin.closed:
+                proc.stdin.close()
+            proc.wait(timeout=5.0)
+        except subprocess.TimeoutExpired:
+            proc.terminate()
+            try:
+                proc.wait(timeout=2.0)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+        finally:
+            for stream in (proc.stdin, proc.stdout, proc.stderr):
+                if stream is not None and not stream.closed:
+                    stream.close()
+
+
 def pg_query_rows(
     sql: str,
     *,

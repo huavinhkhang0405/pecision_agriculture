@@ -53,15 +53,19 @@ def _write_batch_to_postgres(
     pg_dsn: str,
 ) -> None:
     """Persist Q1 micro-batch decisions and latest station statuses to PostgreSQL."""
-    if batch_df.rdd.isEmpty():
+    spark_session = getattr(batch_df, "sparkSession", None)
+    spark_ctx = getattr(spark_session, "sparkContext", None)
+    if spark_ctx is not None:
+        spark_ctx.setLocalProperty("spark.scheduler.pool", "fast")
+
+    collected = batch_df.collect()
+    if not collected:
         return
 
     import psycopg2
     from psycopg2.extras import execute_values
 
-    raw_rows = [row.asDict(recursive=True) for row in batch_df.collect()]
-    if not raw_rows:
-        return
+    raw_rows = [row.asDict(recursive=True) for row in collected]
 
     decision_tuples = [
         (
@@ -274,6 +278,7 @@ def start_q1_fast_path(
         .option("subscribe", topic)
         .option("startingOffsets", "latest")
         .option("failOnDataLoss", "false")
+        .option("kafka.fetch.max.wait.ms", "50")
         .load()
         .select(
             F.coalesce(

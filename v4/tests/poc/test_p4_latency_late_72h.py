@@ -21,6 +21,7 @@ from v4.tests.poc._poc_helpers import (
     DEFAULT_DLQ_TOPIC,
     DEFAULT_TELEMETRY_TOPIC,
     EXPECTED_CONTAINERS,
+    PersistentKafkaProducer,
     assert_no_oom_killed,
     build_telemetry_payload,
     check_spark_driver_active,
@@ -125,41 +126,67 @@ def run_p4_part_a_steady_state_latency(
     measured_sent_epoch: dict[str, float] = {}
     warmup_count = 0
 
-    for sec_idx in range(total_ticks):
-        tick_start = time.monotonic()
-        now_utc = datetime.now(timezone.utc)
-        now_epoch = now_utc.timestamp()
-        batch: list[tuple[str, str]] = []
-        is_warmup = sec_idx < warmup_ticks
-
-        for m_idx in range(msgs_per_sec):
-            global_seq = sec_idx * msgs_per_sec + m_idx + 1
-            stn_num = ((global_seq - 1) % DEFAULT_STATION_COUNT) + 1
-            cell_num = (global_seq - 1) % DEFAULT_CELL_COUNT
-            station_id = f"STN_{stn_num:03d}"
+    with PersistentKafkaProducer(topic=topic) as producer:
+        # Cold-start warmup barrier: settle Catalyst, Python workers, and RocksDB before timing.
+        prewarm_now = datetime.now(timezone.utc)
+        prewarm_batch: list[tuple[str, str]] = []
+        prewarm_uuids: list[str] = []
+        for idx in range(20):
+            stn_id = f"STN_{idx + 1:03d}"
             ev_uuid = str(uuid.uuid4())
-            payload = build_telemetry_payload(
-                station_id=station_id,
-                cell_id=f"CELL_{cell_num:03d}",
-                raw_event_time=now_utc,
+            prewarm_uuids.append(ev_uuid)
+            prewarm_payload = build_telemetry_payload(
+                station_id=stn_id,
+                cell_id=f"CELL_{idx % DEFAULT_CELL_COUNT:03d}",
+                raw_event_time=prewarm_now,
                 ec_w=0.9,
                 vwc=0.31,
                 rain_flag=False,
                 event_uuid=ev_uuid,
-                sequence=global_seq,
-                run_id=run_id,
+                sequence=idx + 1,
+                run_id=f"{run_id}_prewarm",
                 source="SIMULATOR_V4",
             )
-            batch.append((station_id, json.dumps(payload, separators=(",", ":"))))
-            if is_warmup:
-                warmup_count += 1
-            else:
-                measured_sent_epoch[ev_uuid] = now_epoch
+            prewarm_batch.append((stn_id, json.dumps(prewarm_payload, separators=(",", ":"))))
+        producer.send_batch(prewarm_batch, topic=topic)
+        _wait_for_uuids_in_pg(prewarm_uuids, timeout_sec=settle_timeout_sec)
+        warmup_count += len(prewarm_batch)
 
-        produce_kafka_messages(batch, topic=topic, chunk_size=msgs_per_sec)
-        elapsed = time.monotonic() - tick_start
-        if elapsed < 1.0:
-            time.sleep(1.0 - elapsed)
+        for sec_idx in range(total_ticks):
+            tick_start = time.monotonic()
+            now_utc = datetime.now(timezone.utc)
+            now_epoch = now_utc.timestamp()
+            batch: list[tuple[str, str]] = []
+            is_warmup = sec_idx < warmup_ticks
+
+            for m_idx in range(msgs_per_sec):
+                global_seq = sec_idx * msgs_per_sec + m_idx + 1
+                stn_num = ((global_seq - 1) % DEFAULT_STATION_COUNT) + 1
+                cell_num = (global_seq - 1) % DEFAULT_CELL_COUNT
+                station_id = f"STN_{stn_num:03d}"
+                ev_uuid = str(uuid.uuid4())
+                payload = build_telemetry_payload(
+                    station_id=station_id,
+                    cell_id=f"CELL_{cell_num:03d}",
+                    raw_event_time=now_utc,
+                    ec_w=0.9,
+                    vwc=0.31,
+                    rain_flag=False,
+                    event_uuid=ev_uuid,
+                    sequence=global_seq,
+                    run_id=run_id,
+                    source="SIMULATOR_V4",
+                )
+                batch.append((station_id, json.dumps(payload, separators=(",", ":"))))
+                if is_warmup:
+                    warmup_count += 1
+                else:
+                    measured_sent_epoch[ev_uuid] = now_epoch
+
+            producer.send_batch(batch, topic=topic)
+            elapsed = time.monotonic() - tick_start
+            if elapsed < 1.0:
+                time.sleep(1.0 - elapsed)
 
     # Sample up to 2,000 measured UUIDs if run is huge to keep SQL IN clause compact.
     measured_uuids = list(measured_sent_epoch.keys())
@@ -180,6 +207,7 @@ def run_p4_part_a_steady_state_latency(
         latencies_ms.append(delta_ms)
 
     stats = compute_percentiles(latencies_ms)
+    print(f"[PoC P4 Part A] latency_ms={stats}")
     passed = stats["p95"] < p95_max_ms
     if not passed:
         raise AssertionError(
