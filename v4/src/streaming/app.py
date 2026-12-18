@@ -87,7 +87,11 @@ def build_spark_session(config: AppConfig) -> SparkSession:
             "spark.sql.streaming.stateStore.providerClass",
             "org.apache.spark.sql.execution.streaming.state.RocksDBStateStoreProvider",
         )
-        .config("spark.sql.streaming.stateStore.rocksdb.compactOnCommit", "true")
+        .config(
+            "spark.sql.streaming.stateStore.rocksdb.changelogCheckpointing.enabled",
+            "true",
+        )
+        .config("spark.sql.streaming.stateStore.rocksdb.compactOnCommit", "false")
         .config("spark.python.worker.reuse", "true")
         .config("spark.sql.execution.arrow.pyspark.enabled", "true")
     )
